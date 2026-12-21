@@ -421,7 +421,15 @@
         return;
       }
 
-      list.innerHTML = events.map(ev => {
+      const statusOrder = { 'Aktif': 0, 'Selesai': 1, 'Lunas': 2 };
+      const sortedEvents = [...events].sort((a, b) => {
+        const orderA = statusOrder[a.status || 'Aktif'] ?? 0;
+        const orderB = statusOrder[b.status || 'Aktif'] ?? 0;
+        if (orderA !== orderB) return orderA - orderB;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      list.innerHTML = sortedEvents.map(ev => {
         const { tin, tout, balance } = getEventTotals(ev);
         const status = ev.status || 'Aktif';
         return `
