@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Event Finance</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#080808" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#080808',
+            card: '#111111',
+            accent: '#f97316',
+            accentDeep: '#ea580c',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, textarea { user-select: text; }
+    body {
+      background-color: #080808;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .bento-card {
+      background: linear-gradient(145deg, #141414 0%, #0d0d0d 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .bento-glow::after {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 110px;
+      height: 110px;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.22) 0%, rgba(249, 115, 22, 0) 70%);
+      pointer-events: none;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #1a120b 0%, #0f0f0f 55%, #0c0c0c 100%);
+      border: 1px solid rgba(249, 115, 22, 0.28);
+      box-shadow: 0 12px 35px -12px rgba(234, 88, 12, 0.28);
+    }
+    .orange-btn {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      box-shadow: 0 8px 24px -6px rgba(234, 88, 12, 0.55);
+    }
+    .keypad-btn {
+      background: #171717;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+    .keypad-btn:active {
+      transform: scale(0.94);
+      background: #262626;
+    }
+    .sheet-backdrop {
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#080808]">
+  <div id="app" class="w-full max-w-md min-h-screen flex flex-col relative pb-24">
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <div id="view-dashboard" class="flex-1 px-4 pt-6 pb-8">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <p class="text-xs text-zinc-500 uppercase tracking-widest font-medium">Ringkasan Keuangan</p>
+          <h1 class="text-2xl font-bold text-white tracking-tight mt-0.5">Event Finance</h1>
+        </div>
+        <button onclick="openEventModal()" class="orange-btn text-white text-sm font-semibold px-4 py-2.5 rounded-2xl flex items-center gap-1.5 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          Event
+        </button>
+      </div>
+
+      <!-- Bento Summary 2x2 -->
+      <div class="grid grid-cols-2 gap-3 mb-7">
+        <div class="bento-card bento-glow rounded-3xl p-4">
+          <p class="text-xs text-zinc-400">Total Saldo</p>
+          <p id="dash-total-balance" class="text-lg font-bold text-white mt-1.5 truncate">Rp 0</p>
+          <p class="text-[11px] text-orange-400 mt-1">Semua event</p>
+        </div>
+        <div class="bento-card rounded-3xl p-4">
+          <p class="text-xs text-zinc-400">Event Aktif</p>
+          <p id="dash-event-count" class="text-lg font-bold text-white mt-1.5">0</p>
+          <p class="text-[11px] text-zinc-500 mt-1">Tersimpan lokal</p>
+        </div>
+        <div class="bento-card rounded-3xl p-4">
+          <p class="text-xs text-zinc-400">Total Masuk</p>
+          <p id="dash-total-in" class="text-base font-bold text-emerald-400 mt-1.5 truncate">Rp 0</p>
+        </div>
+        <div class="bento-card rounded-3xl p-4">
+          <p class="text-xs text-zinc-400">Total Keluar</p>
+          <p id="dash-total-out" class="text-base font-bold text-rose-400 mt-1.5 truncate">Rp 0</p>
+        </div>
+      </div>
+
+      <!-- List Event -->
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-semibold text-white">Daftar Event</h2>
+        <span class="text-xs text-zinc-500">Klik event untuk input</span>
+      </div>
+      <div id="event-list" class="space-y-3"></div>
+    </div>
+
+    <!-- ==================== VIEW 2: DETAIL EVENT ==================== -->
+    <div id="view-detail" class="hidden flex-1 flex flex-col px-4 pt-5 pb-28">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between mb-5">
+        <button onclick="goDashboard()" class="w-10 h-10 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+        </button>
+        <div class="text-center flex-1 px-2">
+          <h2 id="detail-title" class="text-base font-bold text-white truncate">Nama Event</h2>
+          <p id="detail-date" class="text-[11px] text-zinc-500">Tanggal</p>
+        </div>
+        <button onclick="toggleActionMenu()" class="w-10 h-10 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/></svg>
+        </button>
+      </div>
+
+      <!-- Dropdown Menu Aksi -->
+      <div id="action-menu" class="hidden absolute right-4 top-16 z-30 w-48 bg-[#141414] border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden text-sm">
+        <button onclick="copyWhatsAppReport()" class="w-full text-left px-4 py-3 text-zinc-200 hover:bg-zinc-800 flex items-center gap-2.5">
+          <span>📋</span> Salin Laporan WA
+        </button>
+        <button onclick="exportCSV()" class="w-full text-left px-4 py-3 text-zinc-200 hover:bg-zinc-800 flex items-center gap-2.5 border-t border-zinc-800/70">
+          <span>📊</span> Ekspor CSV
+        </button>
+        <button onclick="deleteCurrentEvent()" class="w-full text-left px-4 py-3 text-rose-400 hover:bg-zinc-800 flex items-center gap-2.5 border-t border-zinc-800/70">
+          <span>🗑️</span> Hapus Event
+        </button>
+      </div>
+
+      <!-- Hero Balance Card -->
+      <div class="hero-card rounded-3xl p-5 mb-5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs text-zinc-400 font-medium">Sisa Saldo / Profit</p>
+          <span id="detail-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30 font-medium">Aktif</span>
+        </div>
+        <p id="detail-balance" class="text-3xl font-extrabold text-white tracking-tight mt-1.5">Rp 0</p>
+        <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/10">
+          <div>
+            <p class="text-[11px] text-zinc-400">Pemasukan</p>
+            <p id="detail-in" class="text-sm font-bold text-emerald-400 mt-0.5">Rp 0</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-zinc-400">Pengeluaran</p>
+            <p id="detail-out" class="text-sm font-bold text-rose-400 mt-0.5">Rp 0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Transaksi -->
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-white">Riwayat Transaksi</h3>
+        <div class="flex gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+          <button onclick="setFilter('all')" id="flt-all" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-orange-500 text-white">Semua</button>
+          <button onclick="setFilter('in')" id="flt-in" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-400">Masuk</button>
+          <button onclick="setFilter('out')" id="flt-out" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-400">Keluar</button>
+        </div>
+      </div>
+
+      <!-- Transaction List -->
+      <div id="tx-list" class="space-y-2.5 flex-1"></div>
+
+      <!-- Floating Bottom Action Bar -->
+      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pb-6 pt-3 bg-gradient-to-t from-[#080808] via-[#080808]/95 to-transparent">
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openTxSheet('in')" class="py-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Pemasukan
+          </button>
+          <button onclick="openTxSheet('out')" class="py-3.5 rounded-2xl orange-btn text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15"/></svg>
+            Pengeluaran
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: TAMBAH EVENT ==================== -->
+    <div id="modal-event" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-[#121212] border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-white">Event Baru</h3>
+          <button onclick="closeEventModal()" class="text-zinc-400 hover:text-white p-1">✕</button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs text-zinc-400 block mb-1">Nama Event</label>
+            <input id="ev-name" type="text" placeholder="Contoh: Gathering BNI Jogja" class="w-full bg-[#1a1a1a] border border-zinc-800 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="text-xs text-zinc-400 block mb-1">Tanggal</label>
+            <input id="ev-date" type="date" class="w-full bg-[#1a1a1a] border border-zinc-800 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-orange-500" />
+          </div>
+          <button onclick="saveNewEvent()" class="w-full orange-btn text-white font-bold py-3.5 rounded-2xl mt-2 active:scale-95 transition">Buat Event</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== BOTTOM SHEET: INPUT TRANSAKSI ==================== -->
+    <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end justify-center">
+      <div class="w-full max-w-md bg-[#111111] border-t border-zinc-800 rounded-t-3xl px-4 pt-3 pb-6">
+        <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3">
+          <span id="sheet-title" class="text-sm font-bold text-orange-400">Tambah Pengeluaran</span>
+          <button onclick="closeTxSheet()" class="text-zinc-400 text-sm px-2 py-1">Batal</button>
+        </div>
+
+        <!-- Nominal Display -->
+        <div class="bg-[#0a0a0a] border border-zinc-800 rounded-2xl px-4 py-3 mb-3 flex items-baseline justify-between">
+          <span class="text-sm text-zinc-500 font-semibold">Rp</span>
+          <span id="amount-display" class="text-3xl font-extrabold text-white tracking-tight">0</span>
+        </div>
+
+        <!-- Input Kategori Manual + Chips -->
+        <input id="tx-category" type="text" placeholder="Pilih atau ketik kategori..." class="w-full bg-[#1a1a1a] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500 mb-2.5" />
+        <div id="category-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
+
+        <!-- Custom Keypad with 000 -->
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <button onclick="pressKey('1')" class="keypad-btn h-12 rounded-xl text-xl font-semibold text-white">1</button>
+          <button onclick="pressKey('2')" class="keypad-btn h-12 rounded-xl text-xl font-semibold text-white">2</button>
+          <button onclick="pressKey('3')" class="keypad-btn h-12 rounded-xl text-xl font-semibold text-white">3</button>
+          <button onclick="pressKey('4')" class="keypad-btn h-12 rounded-xl text-xl font-semibold text-white">4</button>
+          <button onclick="pressKey('5')" class="keypad-btn h-12 rounded-xl text-xl font-semibold text-white">5</button>
+          <button onclick="pressKey('6')" class="keypad-btn h-12 rounded-xl text-xl font-semibold text-white">6</button>
+          <button onclick="pressKey('7')" class="keypad-btn h-12 rounded-xl text-xl font-semibold text-white">7</button>
+          <button onclick="pressKey('8')" class="keypad-btn h-12 rounded-xl text-xl font-semibold text-white">8</button>
+          <button onclick="pressKey('9')" class="keypad-btn h-12 rounded-xl text-xl font-semibold text-white">9</button>
+          <button onclick="pressKey('000')" class="keypad-btn h-12 rounded-xl text-base font-bold text-orange-400">000</button>
+          <button onclick="pressKey('0')" class="keypad-btn h-12 rounded-xl text-xl font-semibold text-white">0</button>
+          <button onclick="pressBackspace()" class="keypad-btn h-12 rounded-xl text-lg font-semibold text-zinc-300">⌫</button>
+        </div>
+
+        <button onclick="saveTx()" id="btn-save-tx" class="w-full orange-btn text-white font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition">Simpan Transaksi</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-zinc-900 border border-orange-500/40 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'event_finance_data_v1';
+    const OUT_CATS = ['Makan', 'Tiket Kereta', 'Grab', 'MRT/KRL', 'Cetak', 'Fee Crew', 'Jajan', 'Kopi'];
+    const IN_CATS = ['Modal dr Devina', 'Modal dr Aryu', 'DP Klien', 'Pelunasan'];
+
+    let events = [];
+    let currentEventId = null;
+    let currentTxType = 'out';
+    let currentFilter = 'all';
+    let rawAmount = '';
+
+    function formatRp(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        events = JSON.parse(saved);
+      } else {
+        events = [
+          {
+            id: 'ev-1',
+            name: 'Gathering BNI KC Gambir',
+            date: '2026-11-20',
+            transactions: [
+              { id: 't1', type: 'in', category: 'Modal dr Devina', amount: 5000000, date: '2026-11-18' },
+              { id: 't2', type: 'out', category: 'Cetak', amount: 650000, date: '2026-11-19' },
+              { id: 't3', type: 'out', category: 'Makan', amount: 185000, date: '2026-11-20' }
+            ]
+          },
+          {
+            id: 'ev-2',
+            name: 'BPOM Workshop K3',
+            date: '2026-12-14',
+            transactions: [
+              { id: 't4', type: 'in', category: 'Modal dr Aryu', amount: 3500000, date: '2026-12-12' },
+              { id: 't5', type: 'out', category: 'Tiket Kereta', amount: 420000, date: '2026-12-13' },
+              { id: 't6', type: 'out', category: 'Grab', amount: 85000, date: '2026-12-14' }
+            ]
+          }
+        ];
+        saveData();
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    }
+
+    function getEventTotals(ev) {
+      let tin = 0, tout = 0;
+      ev.transactions.forEach(tx => {
+        if (tx.type === 'in') tin += tx.amount;
+        else tout += tx.amount;
+      });
+      return { tin, tout, balance: tin - tout };
+    }
+
+    function renderDashboard() {
+      let grandIn = 0, grandOut = 0;
+      events.forEach(ev => {
+        const { tin, tout } = getEventTotals(ev);
+        grandIn += tin;
+        grandOut += tout;
+      });
+
+      document.getElementById('dash-total-balance').textContent = formatRp(grandIn - grandOut);
+      document.getElementById('dash-event-count').textContent = events.length;
+      document.getElementById('dash-total-in').textContent = formatRp(grandIn);
+      document.getElementById('dash-total-out').textContent = formatRp(grandOut);
+
+      const list = document.getElementById('event-list');
+      if (events.length === 0) {
+        list.innerHTML = `<div class="bento-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Belum ada event. Tekan <b>+ Event</b> untuk mulai.</div>`;
+        return;
+      }
+
+      list.innerHTML = events.map(ev => {
+        const { tin, tout, balance } = getEventTotals(ev);
+        return `
+          <div onclick="openEvent('${ev.id}')" class="bento-card bento-glow rounded-3xl p-4 cursor-pointer active:scale-[0.98] transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-base font-bold text-white truncate">${ev.name}</h3>
+                <p class="text-[11px] text-zinc-500 mt-0.5">${ev.date || '-'} · ${ev.transactions.length} transaksi</p>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-xl ${balance >= 0 ? 'bg-orange-500/15 text-orange-400' : 'bg-rose-500/15 text-rose-400'} shrink-0">
+                ${formatRp(balance)}
+              </span>
+            </div>
+            <div class="flex items-center gap-4 mt-3 pt-3 border-t border-white/5 text-xs">
+              <span class="text-emerald-400 font-medium">+ ${formatRp(tin)}</span>
+              <span class="text-rose-400 font-medium">- ${formatRp(tout)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEvent(id) {
+      currentEventId = id;
+      currentFilter = 'all';
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('view-detail').classList.remove('hidden');
+      document.getElementById('action-menu').classList.add('hidden');
+      renderDetail();
+    }
+
+    function goDashboard() {
+      currentEventId = null;
+      document.getElementById('view-detail').classList.add('hidden');
+      document.getElementById('view-dashboard').classList.remove('hidden');
+      document.getElementById('action-menu').classList.add('hidden');
+      renderDashboard();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      ['all', 'in', 'out'].forEach(k => {
+        const el = document.getElementById('flt-' + k);
+        if (k === f) {
+          el.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-orange-500 text-white';
+        } else {
+          el.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-400';
+        }
+      });
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+      const { tin, tout, balance } = getEventTotals(ev);
+
+      document.getElementById('detail-title').textContent = ev.name;
+      document.getElementById('detail-date').textContent = ev.date || '-';
+      document.getElementById('detail-balance').textContent = formatRp(balance);
+      document.getElementById('detail-in').textContent = formatRp(tin);
+      document.getElementById('detail-out').textContent = formatRp(tout);
+
+      const list = document.getElementById('tx-list');
+      const filtered = ev.transactions.filter(t => currentFilter === 'all' ? true : t.type === currentFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="text-center text-zinc-600 text-sm py-10">Belum ada transaksi di sini.</div>`;
+        return;
+      }
+
+      list.innerHTML = [...filtered].reverse().map(tx => `
+        <div class="bento-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold ${tx.type === 'in' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-orange-500/15 text-orange-400'}">
+              ${tx.type === 'in' ? '↓' : '↑'}
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-white truncate">${tx.category}</p>
+              <p class="text-[11px] text-zinc-500">${tx.date}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-sm font-bold ${tx.type === 'in' ? 'text-emerald-400' : 'text-zinc-100'}">
+              ${tx.type === 'in' ? '+' : '-'}${Number(tx.amount).toLocaleString('id-ID')}
+            </span>
+            <button onclick="deleteTx('${tx.id}')" class="text-zinc-600 hover:text-rose-400 p-1 text-xs">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openEventModal() {
+      document.getElementById('ev-name').value = '';
+      document.getElementById('ev-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('modal-event').classList.remove('hidden');
+    }
+
+    function closeEventModal() {
+      document.getElementById('modal-event').classList.add('hidden');
+    }
+
+    function saveNewEvent() {
+      const name = document.getElementById('ev-name').value.trim();
+      const date = document.getElementById('ev-date').value;
+      if (!name) {
+        showToast('Isi nama event dulu');
+        return;
+      }
+      events.unshift({
+        id: 'ev-' + Date.now(),
+        name,
+        date,
+        transactions: []
+      });
+      saveData();
+      closeEventModal();
+      renderDashboard();
+      showToast('Event berhasil dibuat');
+    }
+
+    function openTxSheet(type) {
+      currentTxType = type;
+      rawAmount = '';
+      document.getElementById('amount-display').textContent = '0';
+      document.getElementById('tx-category').value = '';
+
+      const title = document.getElementById('sheet-title');
+      const saveBtn = document.getElementById('btn-save-tx');
+      if (type === 'in') {
+        title.textContent = '+ Tambah Pemasukan';
+        title.className = 'text-sm font-bold text-emerald-400';
+        saveBtn.className = 'w-full bg-emerald-500 text-black font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition';
+      } else {
+        title.textContent = '- Tambah Pengeluaran';
+        title.className = 'text-sm font-bold text-orange-400';
+        saveBtn.className = 'w-full orange-btn text-white font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition';
+      }
+
+      const cats = type === 'in' ? IN_CATS : OUT_CATS;
+      document.getElementById('category-chips').innerHTML = cats.map(c => `
+        <button type="button" onclick="selectChip('${c}')" class="chip-item shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-zinc-900 border border-zinc-700 text-zinc-200 active:bg-orange-500 active:border-orange-500 active:text-white transition">
+          ${c}
+        </button>
+      `).join('');
+
+      document.getElementById('sheet-tx').classList.remove('hidden');
+    }
+
+    function closeTxSheet() {
+      document.getElementById('sheet-tx').classList.add('hidden');
+    }
+
+    function selectChip(cat) {
+      document.getElementById('tx-category').value = cat;
+    }
+
+    function pressKey(val) {
+      if (rawAmount === '0') rawAmount = '';
+      if ((rawAmount + val).length > 12) return;
+      rawAmount += val;
+      updateAmountDisplay();
+    }
+
+    function pressBackspace() {
+      rawAmount = rawAmount.slice(0, -1);
+      updateAmountDisplay();
+    }
+
+    function updateAmountDisplay() {
+      const num = parseInt(rawAmount || '0', 10);
+      document.getElementById('amount-display').textContent = num.toLocaleString('id-ID');
+    }
+
+    function saveTx() {
+      const amount = parseInt(rawAmount || '0', 10);
+      const category = document.getElementById('tx-category').value.trim();
+      if (amount <= 0) {
+        showToast('Masukkan nominal dulu');
+        return;
+      }
+      if (!category) {
+        showToast('Pilih atau ketik kategori');
+        return;
+      }
+
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+
+      ev.transactions.push({
+        id: 'tx-' + Date.now(),
+        type: currentTxType,
+        category,
+        amount,
+        date: new Date().toISOString().split('T')[0]
+      });
+      saveData();
+      closeTxSheet();
+      renderDetail();
+      showToast('Transaksi tersimpan');
+    }
+
+    function deleteTx(txId) {
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+      ev.transactions = ev.transactions.filter(t => t.id !== txId);
+      saveData();
+      renderDetail();
+      showToast('Transaksi dihapus');
+    }
+
+    function toggleActionMenu() {
+      document.getElementById('action-menu').classList.toggle('hidden');
+    }
+
+    function deleteCurrentEvent() {
+      if (!confirm('Hapus event ini beserta semua transaksinya?')) return;
+      events = events.filter(e => e.id !== currentEventId);
+      saveData();
+      goDashboard();
+      showToast('Event dihapus');
+    }
+
+    function copyWhatsAppReport() {
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+      const { tin, tout, balance } = getEventTotals(ev);
+      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nTanggal: ${ev.date}\n\n`;
+      text += `Pemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(balance)}*\n\n`;
+      text += `*Rincian:*\n`;
+      ev.transactions.forEach(t => {
+        text += `${t.type === 'in' ? '➕' : '➖'} ${t.category}: ${formatRp(t.amount)}\n`;
+      });
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Laporan WA disalin!');
+        document.getElementById('action-menu').classList.add('hidden');
+      });
+    }
+
+    function exportCSV() {
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+      let csv = 'Tanggal,Tipe,Kategori,Nominal\n';
+      ev.transactions.forEach(t => {
+        csv += `${t.date},${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${ev.name.replace(/\s+/g, '_')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('action-menu').classList.add('hidden');
+      showToast('CSV berhasil diunduh');
+    }
+
+    // Init
+    loadData();
+    renderDashboard();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
