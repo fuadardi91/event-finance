@@ -130,7 +130,7 @@
           <div class="bento-card rounded-3xl p-4">
             <p class="text-xs text-zinc-400">Event Aktif</p>
             <p id="dash-event-count" class="text-lg font-bold text-white mt-1.5">0</p>
-            <p class="text-[11px] text-zinc-500 mt-1">Cloud Firestore</p>
+            <p id="dash-event-total-sub" class="text-[11px] text-zinc-500 mt-1">Cloud Firestore</p>
           </div>
           <div class="bento-card rounded-3xl p-4">
             <p class="text-xs text-zinc-400">Total Masuk</p>
@@ -175,7 +175,9 @@
         <div class="hero-card rounded-3xl p-5 mb-4">
           <div class="flex items-center justify-between">
             <p class="text-xs text-zinc-400 font-medium">Sisa Saldo / Profit</p>
-            <span id="detail-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30 font-medium">Aktif</span>
+            <button onclick="window.cycleEventStatus()" id="detail-status-badge" title="Ketuk untuk ubah status" class="text-[11px] px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30 font-medium active:scale-95 transition cursor-pointer">
+              Aktif
+            </button>
           </div>
           <p id="detail-balance" class="text-3xl font-extrabold text-white tracking-tight mt-1.5">Rp 0</p>
           <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/10">
@@ -320,6 +322,7 @@
 
     const OUT_CATS = ['Makan', 'Tiket Kereta', 'Grab', 'MRT/KRL', 'Cetak', 'Fee Crew', 'Jajan', 'Kopi'];
     const IN_CATS = ['Modal dr Devina', 'Modal dr Aryu', 'DP Klien', 'Pelunasan'];
+    const STATUS_LIST = ['Aktif', 'Selesai', 'Lunas'];
 
     let events = [];
     let currentEventId = null;
@@ -327,6 +330,16 @@
     let editingTxId = null;
     let currentFilter = 'all';
     let rawAmount = '';
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Selesai') {
+        return 'bg-zinc-800 text-zinc-300 border border-zinc-700';
+      }
+      if (status === 'Lunas') {
+        return 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      }
+      return 'bg-orange-500/15 text-orange-400 border border-orange-500/30';
+    }
 
     function formatRp(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
@@ -355,7 +368,12 @@
     // Real-time Listener Firestore
     const q = query(collection(db, 'events'), orderBy('createdAt', 'desc'));
     onSnapshot(q, (snapshot) => {
-      events = snapshot.docs.map(d => ({ id: d.id, ...d.data(), transactions: d.data().transactions || [] }));
+      events = snapshot.docs.map(d => ({
+        id: d.id,
+        ...d.data(),
+        status: d.data().status || 'Aktif',
+        transactions: d.data().transactions || []
+      }));
       setSyncStatus(true, 'Online Sync');
       if (currentEventId) {
         const stillExists = events.find(e => e.id === currentEventId);
@@ -380,15 +398,17 @@
     }
 
     function renderDashboard() {
-      let grandIn = 0, grandOut = 0;
+      let grandIn = 0, grandOut = 0, activeCount = 0;
       events.forEach(ev => {
         const { tin, tout } = getEventTotals(ev);
         grandIn += tin;
         grandOut += tout;
+        if ((ev.status || 'Aktif') === 'Aktif') activeCount++;
       });
 
       document.getElementById('dash-total-balance').textContent = formatRp(grandIn - grandOut);
-      document.getElementById('dash-event-count').textContent = events.length;
+      document.getElementById('dash-event-count').textContent = activeCount;
+      document.getElementById('dash-event-total-sub').textContent = `dari ${events.length} total event`;
       document.getElementById('dash-total-in').textContent = formatRp(grandIn);
       document.getElementById('dash-total-out').textContent = formatRp(grandOut);
 
@@ -400,11 +420,15 @@
 
       list.innerHTML = events.map(ev => {
         const { tin, tout, balance } = getEventTotals(ev);
+        const status = ev.status || 'Aktif';
         return `
           <div onclick="window.openEvent('${ev.id}')" class="bento-card bento-glow rounded-3xl p-4 cursor-pointer active:scale-[0.98] transition">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <h3 class="text-base font-bold text-white truncate">${ev.name}</h3>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-bold text-white truncate">${ev.name}</h3>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0 ${getStatusBadgeClass(status)}">${status}</span>
+                </div>
                 <p class="text-[11px] text-zinc-500 mt-0.5">${ev.date || '-'} · ${(ev.transactions || []).length} transaksi</p>
               </div>
               <span class="text-xs font-bold px-2.5 py-1 rounded-xl ${balance >= 0 ? 'bg-orange-500/15 text-orange-400' : 'bg-rose-500/15 text-rose-400'} shrink-0">
@@ -424,12 +448,17 @@
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
       const { tin, tout, balance } = getEventTotals(ev);
+      const status = ev.status || 'Aktif';
 
       document.getElementById('detail-title').textContent = ev.name;
       document.getElementById('detail-date').textContent = ev.date || '-';
       document.getElementById('detail-balance').textContent = formatRp(balance);
       document.getElementById('detail-in').textContent = formatRp(tin);
       document.getElementById('detail-out').textContent = formatRp(tout);
+
+      const badge = document.getElementById('detail-status-badge');
+      badge.textContent = status;
+      badge.className = `text-[11px] px-2.5 py-0.5 rounded-full font-medium active:scale-95 transition cursor-pointer ${getStatusBadgeClass(status)}`;
 
       const list = document.getElementById('tx-list');
       const filtered = (ev.transactions || []).filter(t => currentFilter === 'all' ? true : t.type === currentFilter);
@@ -461,6 +490,20 @@
         </div>
       `).join('');
     }
+
+    window.cycleEventStatus = async function() {
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+      const curIdx = STATUS_LIST.indexOf(ev.status || 'Aktif');
+      const nextStatus = STATUS_LIST[(curIdx + 1) % STATUS_LIST.length];
+      try {
+        await updateDoc(doc(db, 'events', ev.id), { status: nextStatus });
+        showToast(`Status diubah ke ${nextStatus}`);
+      } catch (e) {
+        console.error(e);
+        showToast('Gagal mengubah status');
+      }
+    };
 
     // ==================== CSV IMPORT (Home Screen) ====================
     window.triggerImportCSV = function() {
@@ -558,6 +601,7 @@
             await addDoc(collection(db, 'events'), {
               name,
               date: grouped[name].date,
+              status: 'Aktif',
               transactions: grouped[name].transactions,
               createdAt: Date.now()
             });
@@ -625,6 +669,7 @@
         await addDoc(collection(db, 'events'), {
           name,
           date,
+          status: 'Aktif',
           transactions: [],
           createdAt: Date.now()
         });
@@ -797,7 +842,7 @@
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
       const { tin, tout, balance } = getEventTotals(ev);
-      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nTanggal: ${ev.date}\n\n`;
+      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nTanggal: ${ev.date}\nStatus: ${ev.status || 'Aktif'}\n\n`;
       text += `Pemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(balance)}*\n\n`;
       text += `*Rincian:*\n`;
       (ev.transactions || []).forEach(t => {
