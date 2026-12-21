@@ -125,7 +125,7 @@
           <div class="bento-card bento-glow rounded-3xl p-4">
             <p class="text-xs text-zinc-400">Total Saldo</p>
             <p id="dash-total-balance" class="text-lg font-bold text-white mt-1.5 truncate">Rp 0</p>
-            <p class="text-[11px] text-orange-400 mt-1">Semua event</p>
+            <p class="text-[11px] text-orange-400 mt-1">Event belum lunas</p>
           </div>
           <div class="bento-card rounded-3xl p-4">
             <p class="text-xs text-zinc-400">Event Aktif</p>
@@ -400,10 +400,13 @@
     function renderDashboard() {
       let grandIn = 0, grandOut = 0, activeCount = 0;
       events.forEach(ev => {
+        const status = ev.status || 'Aktif';
         const { tin, tout } = getEventTotals(ev);
-        grandIn += tin;
-        grandOut += tout;
-        if ((ev.status || 'Aktif') === 'Aktif') activeCount++;
+        if (status !== 'Lunas') {
+          grandIn += tin;
+          grandOut += tout;
+        }
+        if (status === 'Aktif') activeCount++;
       });
 
       document.getElementById('dash-total-balance').textContent = formatRp(grandIn - grandOut);
