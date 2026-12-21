@@ -28,14 +28,19 @@
   <style>
     * { -webkit-tap-highlight-color: transparent; user-select: none; }
     input, textarea { user-select: text; }
-    body {
+    html, body {
+      height: 100%;
+      overflow: hidden;
       background-color: #080808;
       color: #f4f4f5;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overscroll-behavior-y: none;
     }
     .safe-top {
-      padding-top: max(1.5rem, env(safe-area-inset-top));
+      padding-top: max(1.25rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
     }
     .bento-card {
       background: linear-gradient(145deg, #141414 0%, #0d0d0d 100%);
@@ -77,69 +82,109 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .scroll-area {
+      -webkit-overflow-scrolling: touch;
+    }
   </style>
 </head>
-<body class="min-h-screen flex justify-center bg-[#080808]">
-  <div id="app" class="w-full max-w-md min-h-screen flex flex-col relative pb-24">
+<body class="h-[100dvh] w-full flex justify-center bg-[#080808] overflow-hidden">
+  <div id="app" class="w-full max-w-md h-[100dvh] flex flex-col relative overflow-hidden">
 
     <!-- ==================== VIEW 1: DASHBOARD ==================== -->
-    <div id="view-dashboard" class="flex-1 px-4 safe-top pb-8">
-      <!-- Header -->
-      <div class="flex items-center justify-between mb-6">
-        <div>
-          <p class="text-xs text-zinc-500 uppercase tracking-widest font-medium">Ringkasan Keuangan</p>
-          <h1 class="text-2xl font-bold text-white tracking-tight mt-0.5">Event Finance</h1>
-        </div>
-        <button onclick="openEventModal()" class="orange-btn text-white text-sm font-semibold px-4 py-2.5 rounded-2xl flex items-center gap-1.5 active:scale-95 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-          Event
-        </button>
-      </div>
-
-      <!-- Bento Summary 2x2 -->
-      <div class="grid grid-cols-2 gap-3 mb-7">
-        <div class="bento-card bento-glow rounded-3xl p-4">
-          <p class="text-xs text-zinc-400">Total Saldo</p>
-          <p id="dash-total-balance" class="text-lg font-bold text-white mt-1.5 truncate">Rp 0</p>
-          <p class="text-[11px] text-orange-400 mt-1">Semua event</p>
-        </div>
-        <div class="bento-card rounded-3xl p-4">
-          <p class="text-xs text-zinc-400">Event Aktif</p>
-          <p id="dash-event-count" class="text-lg font-bold text-white mt-1.5">0</p>
-          <p class="text-[11px] text-zinc-500 mt-1">Tersimpan lokal</p>
-        </div>
-        <div class="bento-card rounded-3xl p-4">
-          <p class="text-xs text-zinc-400">Total Masuk</p>
-          <p id="dash-total-in" class="text-base font-bold text-emerald-400 mt-1.5 truncate">Rp 0</p>
-        </div>
-        <div class="bento-card rounded-3xl p-4">
-          <p class="text-xs text-zinc-400">Total Keluar</p>
-          <p id="dash-total-out" class="text-base font-bold text-rose-400 mt-1.5 truncate">Rp 0</p>
+    <div id="view-dashboard" class="flex-1 flex flex-col h-full overflow-hidden">
+      <!-- Fixed Header -->
+      <div class="shrink-0 px-4 safe-top pb-4 bg-[#080808] border-b border-white/[0.04] z-10">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs text-zinc-500 uppercase tracking-widest font-medium">Ringkasan Keuangan</p>
+            <h1 class="text-2xl font-bold text-white tracking-tight mt-0.5">Event Finance</h1>
+          </div>
+          <button onclick="openEventModal()" class="orange-btn text-white text-sm font-semibold px-4 py-2.5 rounded-2xl flex items-center gap-1.5 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Event
+          </button>
         </div>
       </div>
 
-      <!-- List Event -->
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-semibold text-white">Daftar Event</h2>
-        <span class="text-xs text-zinc-500">Klik event untuk input</span>
+      <!-- Scrollable Content (Bento + List Event) -->
+      <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 pt-5 safe-bottom">
+        <!-- Bento Summary 2x2 -->
+        <div class="grid grid-cols-2 gap-3 mb-7">
+          <div class="bento-card bento-glow rounded-3xl p-4">
+            <p class="text-xs text-zinc-400">Total Saldo</p>
+            <p id="dash-total-balance" class="text-lg font-bold text-white mt-1.5 truncate">Rp 0</p>
+            <p class="text-[11px] text-orange-400 mt-1">Semua event</p>
+          </div>
+          <div class="bento-card rounded-3xl p-4">
+            <p class="text-xs text-zinc-400">Event Aktif</p>
+            <p id="dash-event-count" class="text-lg font-bold text-white mt-1.5">0</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Tersimpan lokal</p>
+          </div>
+          <div class="bento-card rounded-3xl p-4">
+            <p class="text-xs text-zinc-400">Total Masuk</p>
+            <p id="dash-total-in" class="text-base font-bold text-emerald-400 mt-1.5 truncate">Rp 0</p>
+          </div>
+          <div class="bento-card rounded-3xl p-4">
+            <p class="text-xs text-zinc-400">Total Keluar</p>
+            <p id="dash-total-out" class="text-base font-bold text-rose-400 mt-1.5 truncate">Rp 0</p>
+          </div>
+        </div>
+
+        <!-- List Event -->
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-semibold text-white">Daftar Event</h2>
+          <span class="text-xs text-zinc-500">Klik event untuk input</span>
+        </div>
+        <div id="event-list" class="space-y-3 pb-4"></div>
       </div>
-      <div id="event-list" class="space-y-3"></div>
     </div>
 
     <!-- ==================== VIEW 2: DETAIL EVENT ==================== -->
-    <div id="view-detail" class="hidden flex-1 flex flex-col px-4 safe-top pb-28">
-      <!-- Top Bar -->
-      <div class="flex items-center justify-between mb-5">
-        <button onclick="goDashboard()" class="w-10 h-10 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 active:scale-95 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
-        </button>
-        <div class="text-center flex-1 px-2">
-          <h2 id="detail-title" class="text-base font-bold text-white truncate">Nama Event</h2>
-          <p id="detail-date" class="text-[11px] text-zinc-500">Tanggal</p>
+    <div id="view-detail" class="hidden flex-1 flex flex-col h-full overflow-hidden relative">
+      <!-- Fixed Top Section -->
+      <div class="shrink-0 px-4 safe-top bg-[#080808] z-10">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between mb-4">
+          <button onclick="goDashboard()" class="w-10 h-10 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+          </button>
+          <div class="text-center flex-1 px-2">
+            <h2 id="detail-title" class="text-base font-bold text-white truncate">Nama Event</h2>
+            <p id="detail-date" class="text-[11px] text-zinc-500">Tanggal</p>
+          </div>
+          <button onclick="toggleActionMenu()" class="w-10 h-10 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/></svg>
+          </button>
         </div>
-        <button onclick="toggleActionMenu()" class="w-10 h-10 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 active:scale-95 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/></svg>
-        </button>
+
+        <!-- Hero Balance Card -->
+        <div class="hero-card rounded-3xl p-5 mb-4">
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-zinc-400 font-medium">Sisa Saldo / Profit</p>
+            <span id="detail-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30 font-medium">Aktif</span>
+          </div>
+          <p id="detail-balance" class="text-3xl font-extrabold text-white tracking-tight mt-1.5">Rp 0</p>
+          <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/10">
+            <div>
+              <p class="text-[11px] text-zinc-400">Pemasukan</p>
+              <p id="detail-in" class="text-sm font-bold text-emerald-400 mt-0.5">Rp 0</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-zinc-400">Pengeluaran</p>
+              <p id="detail-out" class="text-sm font-bold text-rose-400 mt-0.5">Rp 0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Transaksi (Fixed Header for List) -->
+        <div class="flex items-center justify-between pb-3 border-b border-white/[0.04]">
+          <h3 class="text-sm font-semibold text-white">Riwayat Transaksi</h3>
+          <div class="flex gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+            <button onclick="setFilter('all')" id="flt-all" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-orange-500 text-white">Semua</button>
+            <button onclick="setFilter('in')" id="flt-in" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-400">Masuk</button>
+            <button onclick="setFilter('out')" id="flt-out" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-400">Keluar</button>
+          </div>
+        </div>
       </div>
 
       <!-- Dropdown Menu Aksi -->
@@ -155,40 +200,13 @@
         </button>
       </div>
 
-      <!-- Hero Balance Card -->
-      <div class="hero-card rounded-3xl p-5 mb-5">
-        <div class="flex items-center justify-between">
-          <p class="text-xs text-zinc-400 font-medium">Sisa Saldo / Profit</p>
-          <span id="detail-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30 font-medium">Aktif</span>
-        </div>
-        <p id="detail-balance" class="text-3xl font-extrabold text-white tracking-tight mt-1.5">Rp 0</p>
-        <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/10">
-          <div>
-            <p class="text-[11px] text-zinc-400">Pemasukan</p>
-            <p id="detail-in" class="text-sm font-bold text-emerald-400 mt-0.5">Rp 0</p>
-          </div>
-          <div>
-            <p class="text-[11px] text-zinc-400">Pengeluaran</p>
-            <p id="detail-out" class="text-sm font-bold text-rose-400 mt-0.5">Rp 0</p>
-          </div>
-        </div>
+      <!-- Scrollable Transaction List ONLY -->
+      <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 py-3">
+        <div id="tx-list" class="space-y-2.5 pb-2"></div>
       </div>
 
-      <!-- Filter Transaksi -->
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-semibold text-white">Riwayat Transaksi</h3>
-        <div class="flex gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
-          <button onclick="setFilter('all')" id="flt-all" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-orange-500 text-white">Semua</button>
-          <button onclick="setFilter('in')" id="flt-in" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-400">Masuk</button>
-          <button onclick="setFilter('out')" id="flt-out" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-400">Keluar</button>
-        </div>
-      </div>
-
-      <!-- Transaction List -->
-      <div id="tx-list" class="space-y-2.5 flex-1"></div>
-
-      <!-- Floating Bottom Action Bar -->
-      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pb-6 pt-3 bg-gradient-to-t from-[#080808] via-[#080808]/95 to-transparent">
+      <!-- Fixed Bottom Action Bar -->
+      <div class="shrink-0 px-4 pt-3 safe-bottom bg-[#080808] border-t border-white/[0.04] z-10">
         <div class="grid grid-cols-2 gap-3">
           <button onclick="openTxSheet('in')" class="py-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -204,7 +222,7 @@
 
     <!-- ==================== MODAL: TAMBAH EVENT ==================== -->
     <div id="modal-event" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center">
-      <div class="w-full max-w-md bg-[#121212] border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl p-5">
+      <div class="w-full max-w-md bg-[#121212] border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl p-5 safe-bottom">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-bold text-white">Event Baru</h3>
           <button onclick="closeEventModal()" class="text-zinc-400 hover:text-white p-1">✕</button>
@@ -225,7 +243,7 @@
 
     <!-- ==================== BOTTOM SHEET: INPUT TRANSAKSI ==================== -->
     <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end justify-center">
-      <div class="w-full max-w-md bg-[#111111] border-t border-zinc-800 rounded-t-3xl px-4 pt-3 pb-6">
+      <div class="w-full max-w-md bg-[#111111] border-t border-zinc-800 rounded-t-3xl px-4 pt-3 safe-bottom">
         <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-3"></div>
         <div class="flex items-center justify-between mb-3">
           <span id="sheet-title" class="text-sm font-bold text-orange-400">Tambah Pengeluaran</span>
@@ -263,7 +281,7 @@
     </div>
 
     <!-- Toast -->
-    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-zinc-900 border border-orange-500/40 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl"></div>
+    <div id="toast" class="hidden fixed top-12 left-1/2 -translate-x-1/2 z-[60] bg-zinc-900 border border-orange-500/40 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl"></div>
   </div>
 
   <script>
