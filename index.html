@@ -1321,7 +1321,7 @@
         document.getElementById('users-count-badge').textContent = `${list.length} user`;
         document.getElementById('admin-users-list').innerHTML = list.map(u => {
           const isSelf = u.id === currentUser.uid;
-          const uRole = u.role === 'admin' ? 'admin' : 'crew';
+          const uRole = (u.role === 'admin' || u.role === 'pa') ? u.role : 'crew';
           return `
             <div class="px-4 py-3 flex items-center justify-between gap-2">
               <div class="min-w-0">
@@ -1584,28 +1584,10 @@
         const mobIn = document.getElementById('mob-dash-in');
         if (mobOut) mobOut.textContent = formatRp(activeOutSum);
         if (mobIn) mobIn.textContent = formatRp(activeInSum);
-
-        if (crewDeskHero) {
-          crewDeskHero.classList.toggle('hidden', !isDesktopMode());
-          const cName = document.getElementById('crew-desk-name');
-          const cSaldo = document.getElementById('crew-desk-saldo');
-          const cOut = document.getElementById('crew-desk-out');
-          const cIn = document.getElementById('crew-desk-in');
-          const cImg = document.getElementById('crew-desk-avatar');
-          const cFb = document.getElementById('crew-desk-avatar-fallback');
-          const uname = currentUser?.displayName || currentUser?.email || 'Crew';
-          if (cName) cName.textContent = uname;
-          if (cSaldo) cSaldo.textContent = formatRp(activeSaldoSum);
-          if (cOut) cOut.textContent = formatRp(activeOutSum);
-          if (cIn) cIn.textContent = formatRp(activeInSum);
-          if (currentUser?.photoURL && cImg && cFb) {
-            cImg.src = currentUser.photoURL;
-            cImg.classList.remove('hidden');
-            cFb.classList.add('hidden');
-          } else if (cFb) {
-            cFb.textContent = uname.charAt(0).toUpperCase();
-          }
-        }
+        if (crewBoxes) { crewBoxes.classList.add('hidden'); crewBoxes.innerHTML = ''; }
+        if (crewDeskHero) crewDeskHero.classList.add('hidden');
+        list.innerHTML = '';
+        return;
       } else {
         if (crewDeskHero) crewDeskHero.classList.add('hidden');
         if (primaryLabel) primaryLabel.textContent = 'Total Daftar Event';
@@ -1944,34 +1926,6 @@
     }
 
     function renderDetailHeader() {
-      if (txTargetMode === 'pa') {
-        const p = paPeriods.find(x => x.id === currentPaId);
-        if (!p) return;
-        const btnPa = document.getElementById('btn-save-tx');
-        btnPa.disabled = true; btnPa.textContent = 'Menyimpan...';
-        try {
-          const paCol = collection(db, 'pa_periods', currentPaId, 'transactions');
-          if (editingTxId) {
-            await updateDoc(doc(paCol, editingTxId), { category, amount });
-          } else {
-            await addDoc(paCol, {
-              type: currentTxType, category, amount,
-              date: new Date().toISOString().split('T')[0],
-              ownerId: currentUser.uid,
-              ownerName: currentUser.displayName || currentUser.email,
-              createdAt: Date.now()
-            });
-          }
-          closeTxSheet();
-          showToast('Transaksi PA tersimpan');
-        } catch (e) {
-          showToast('Gagal menyimpan transaksi PA');
-        } finally {
-          btnPa.disabled = false;
-          applySheetTheme(currentTxType, Boolean(editingTxId));
-        }
-        return;
-      }
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
       document.getElementById('detail-title').textContent = ev.name;
@@ -2606,6 +2560,35 @@
       const category = document.getElementById('tx-category').value.trim();
       if (amount <= 0) return showToast('Masukkan nominal dulu');
       if (!category) return showToast('Pilih atau ketik kategori');
+
+      if (txTargetMode === 'pa') {
+        const p = paPeriods.find(x => x.id === currentPaId);
+        if (!p) return;
+        const btnPa = document.getElementById('btn-save-tx');
+        btnPa.disabled = true; btnPa.textContent = 'Menyimpan...';
+        try {
+          const paCol = collection(db, 'pa_periods', currentPaId, 'transactions');
+          if (editingTxId) {
+            await updateDoc(doc(paCol, editingTxId), { category, amount });
+          } else {
+            await addDoc(paCol, {
+              type: currentTxType, category, amount,
+              date: new Date().toISOString().split('T')[0],
+              ownerId: currentUser.uid,
+              ownerName: currentUser.displayName || currentUser.email,
+              createdAt: Date.now()
+            });
+          }
+          closeTxSheet();
+          showToast('Transaksi PA tersimpan');
+        } catch (e) {
+          showToast('Gagal menyimpan transaksi PA');
+        } finally {
+          btnPa.disabled = false;
+          applySheetTheme(currentTxType, Boolean(editingTxId));
+        }
+        return;
+      }
 
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
