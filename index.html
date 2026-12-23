@@ -25,227 +25,6 @@
         }
       }
     }
-
-    function subscribeNotes(uid) {
-      if (notesUnsubscribe) { notesUnsubscribe(); notesUnsubscribe = null; }
-      draftNotes = [];
-      noteDrafts = {};
-      if (!uid) { userNotes = []; renderNotes(); return; }
-      const q = query(collection(db, 'users', uid, 'notes'), orderBy('updatedAt', 'desc'));
-      notesUnsubscribe = onSnapshot(q, (snapshot) => {
-        userNotes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        userNotes.forEach(n => {
-          if (!noteDrafts[n.id]) {
-            noteDrafts[n.id] = {
-              title: n.title || '',
-              body: n.body || '',
-              dirty: false,
-              expanded: true
-            };
-          } else if (!noteDrafts[n.id].dirty) {
-            noteDrafts[n.id].title = n.title || '';
-            noteDrafts[n.id].body = n.body || '';
-          }
-        });
-        renderNotes();
-      }, () => {
-        userNotes = [];
-        renderNotes();
-      });
-    }
-
-    function escapeAttr(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function autoResizeNoteTextarea(el) {
-      if (!el) return;
-      el.style.height = 'auto';
-      el.style.height = Math.max(72, el.scrollHeight) + 'px';
-    }
-
-    window.addInlineNote = function() {
-      if (!currentUser) return;
-      const draftId = 'draft_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      draftNotes.unshift({ id: draftId, isDraft: true, createdAt: Date.now() });
-      noteDrafts[draftId] = { title: '', body: '', dirty: false, expanded: true };
-      renderNotes();
-      requestAnimationFrame(() => {
-        const titleEl = document.getElementById('note-title-' + draftId);
-        if (titleEl) {
-          titleEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          titleEl.focus();
-        }
-      });
-    };
-
-    window.toggleNoteExpand = function(id) {
-      if (!noteDrafts[id]) return;
-      noteDrafts[id].expanded = !noteDrafts[id].expanded;
-      renderNotes();
-    };
-
-    window.onNoteInput = function(id, field, value) {
-      const existing = userNotes.find(n => n.id === id);
-      const baseTitle = existing ? (existing.title || '') : '';
-      const baseBody = existing ? (existing.body || '') : '';
-      if (!noteDrafts[id]) {
-        noteDrafts[id] = { title: baseTitle, body: baseBody, dirty: false, expanded: true };
-      }
-      noteDrafts[id][field] = value;
-
-      const isDraft = draftNotes.some(d => d.id === id);
-      const curTitle = noteDrafts[id].title.trim();
-      const curBody = noteDrafts[id].body.trim();
-      const isDirty = isDraft
-        ? (curTitle.length > 0 || curBody.length > 0)
-        : (noteDrafts[id].title !== baseTitle || noteDrafts[id].body !== baseBody);
-
-      noteDrafts[id].dirty = isDirty;
-
-      const saveBtn = document.getElementById('note-save-' + id);
-      if (saveBtn) {
-        saveBtn.classList.toggle('hidden', !isDirty);
-      }
-      if (field === 'body') {
-        autoResizeNoteTextarea(document.getElementById('note-body-' + id));
-      }
-    };
-
-    window.saveInlineNote = async function(id) {
-      if (!currentUser) return;
-      const state = noteDrafts[id];
-      if (!state) return;
-      const title = (state.title || '').trim();
-      const body = (state.body || '').trim();
-      if (!title && !body) return showToast('Isi judul atau catatan dulu');
-
-      const btn = document.getElementById('note-save-' + id);
-      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
-
-      const isDraft = draftNotes.some(d => d.id === id);
-      try {
-        const notesCol = collection(db, 'users', currentUser.uid, 'notes');
-        if (isDraft) {
-          const docRef = await addDoc(notesCol, {
-            title,
-            body,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-            updatedAtServer: serverTimestamp()
-          });
-          draftNotes = draftNotes.filter(d => d.id !== id);
-          delete noteDrafts[id];
-          noteDrafts[docRef.id] = { title, body, dirty: false, expanded: true };
-          showToast('Catatan tersimpan');
-        } else {
-          await updateDoc(doc(notesCol, id), {
-            title,
-            body,
-            updatedAt: Date.now(),
-            updatedAtServer: serverTimestamp()
-          });
-          state.dirty = false;
-          showToast('Catatan diperbarui');
-        }
-        renderNotes();
-      } catch (e) {
-        showToast('Gagal menyimpan catatan');
-        if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
-      }
-    };
-
-    window.deleteInlineNote = async function(id) {
-      if (!currentUser) return;
-      const isDraft = draftNotes.some(d => d.id === id);
-      if (isDraft) {
-        draftNotes = draftNotes.filter(d => d.id !== id);
-        delete noteDrafts[id];
-        renderNotes();
-        return;
-      }
-      if (!confirm('Hapus catatan ini?')) return;
-      try {
-        await deleteDoc(doc(db, 'users', currentUser.uid, 'notes', id));
-        delete noteDrafts[id];
-        showToast('Catatan dihapus');
-      } catch (e) {
-        showToast('Gagal menghapus catatan');
-      }
-    };
-
-    window.renderNotes = function() {
-      const listEl = document.getElementById('note-list');
-      const countEl = document.getElementById('note-count-label');
-      if (!listEl) return;
-
-      if (countEl) {
-        countEl.textContent = `${userNotes.length} catatan tersimpan di akun Anda`;
-      }
-
-      const combined = [
-        ...draftNotes.map(d => ({ id: d.id, isDraft: true })),
-        ...userNotes.map(n => ({ id: n.id, isDraft: false }))
-      ];
-
-      if (!combined.length) {
-        listEl.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs">Belum ada catatan. Tekan tombol <b>+</b> di kanan bawah untuk mulai menulis.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = combined.map(item => {
-        const id = item.id;
-        const st = noteDrafts[id] || { title: '', body: '', dirty: false, expanded: true };
-        const expanded = st.expanded !== false;
-        return `
-          <div class="surface-card rounded-2xl p-4 flex flex-col gap-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <input id="note-title-${id}" type="text" value="${escapeAttr(st.title)}"
-                oninput="window.onNoteInput('${id}', 'title', this.value)"
-                placeholder="${item.isDraft ? 'Judul catatan baru...' : 'Judul catatan'}"
-                class="flex-1 min-w-0 bg-transparent text-sm font-bold text-zinc-900 dark:text-zinc-100 focus:outline-none" />
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="window.toggleNoteExpand('${id}')" title="${expanded ? 'Tutup catatan' : 'Buka catatan'}"
-                  class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center active:scale-90 transition">
-                  <svg class="w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
-                  </svg>
-                </button>
-                <button type="button" onclick="window.deleteInlineNote('${id}')" title="Hapus catatan"
-                  class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center active:scale-90 transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            ${expanded ? `
-              <textarea id="note-body-${id}" rows="3"
-                oninput="window.onNoteInput('${id}', 'body', this.value)"
-                placeholder="Tulis catatan di sini..."
-                class="note-body-area w-full bg-zinc-100/80 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800 rounded-xl px-3 py-2.5 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200 focus:outline-none focus:border-orange-500 resize-none overflow-hidden">${escapeAttr(st.body)}</textarea>
-              <div class="flex justify-end pt-0.5">
-                <button id="note-save-${id}" type="button" onclick="window.saveInlineNote('${id}')"
-                  class="${st.dirty ? '' : 'hidden '}orange-btn text-white text-xs font-bold px-4 py-2 rounded-xl active:scale-95 transition">
-                  Simpan
-                </button>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-
-      combined.forEach(item => {
-        const ta = document.getElementById('note-body-' + item.id);
-        if (ta) autoResizeNoteTextarea(ta);
-      });
-    };
-
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -490,6 +269,10 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .scroll-area { -webkit-overflow-scrolling: touch; }
+    .note-body-area {
+      field-sizing: content;
+      min-height: 4.5rem;
+    }
   </style>
 </head>
 <body class="h-[100dvh] w-full flex justify-center overflow-hidden">
@@ -510,7 +293,7 @@
         <button onclick="window.loginWithGoogle()" id="btn-google-login" class="w-full bg-white text-zinc-900 font-bold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-3 active:scale-95 transition shadow-lg">
           <svg class="w-5 h-5" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 728-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
             <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
           </svg>
@@ -984,30 +767,30 @@
           </div>
         </section>
 
-
         <!-- ===== TAB 3B: NOTE (PRIVAT PER AKUN) ===== -->
-        <section id="tab-note" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-          <div class="shrink-0 px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-10">
+        <section id="tab-note" class="hidden flex-1 flex flex-col h-full overflow-hidden relative">
+          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-36 main-scroll-pad space-y-4">
             <div class="hero-gradient rounded-[28px] p-5 text-white flex items-center justify-between gap-3">
-              <div class="min-w-0">
+              <div>
                 <p class="text-[10px] font-bold uppercase tracking-widest text-white/75">Catatan Pribadi</p>
-                <h1 class="text-xl font-extrabold tracking-tight mt-0.5">Note</h1>
+                <h1 class="text-xl font-extrabold tracking-tight mt-0.5">My Notes</h1>
                 <p id="note-count-label" class="text-xs text-white/80 mt-1">0 catatan tersimpan di akun Anda</p>
               </div>
-              <button onclick="openNoteModal()" class="glass-pill text-white text-xs font-bold px-3.5 py-2 rounded-2xl active:scale-95 transition shrink-0">
-                + Catatan
-              </button>
+              <span class="glass-pill text-[10px] font-bold px-3 py-1 rounded-full shrink-0">Privat</span>
             </div>
-            <div class="mt-2.5">
-              <input id="note-search" oninput="window.renderNotes()" type="text" placeholder="Cari catatan..." class="w-full surface-card rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
+
+            <div id="note-list" class="space-y-2.5">
+              <div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs">Memuat catatan...</div>
             </div>
           </div>
 
-          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1 pb-28 main-scroll-pad">
-            <div id="note-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              <div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs col-span-full">Memuat catatan...</div>
-            </div>
-          </div>
+          <!-- Tombol Tambah Lingkaran (di atas tab menu) -->
+          <button type="button" onclick="window.addInlineNote()" title="Tambah Catatan" aria-label="Tambah Catatan"
+            class="fixed md:absolute right-5 bottom-24 md:bottom-7 z-30 w-14 h-14 rounded-full orange-btn text-white flex items-center justify-center active:scale-95 transition shadow-xl">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+          </button>
         </section>
 
         <!-- ===== TAB 4: SETTING ===== -->
@@ -1074,7 +857,7 @@
           </div>
         </section>
 
-        <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR (4 MENU) ===== -->
+        <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR (5 MENU) ===== -->
         <div id="mobile-bottom-nav" class="absolute bottom-0 left-0 right-0 flex justify-center px-3 safe-bottom-nav pointer-events-none z-20">
           <nav class="floating-nav w-full rounded-3xl p-1 flex items-center gap-1 pointer-events-auto">
             <button onclick="switchTab('event')" id="nav-event" class="mob-tab-btn mob-tab-active">
@@ -1174,22 +957,6 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL: CATATAN PRIBADI ==================== -->
-    <div id="modal-note" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4">
-      <div class="w-full max-w-md surface-card rounded-[28px] p-5 max-h-[90dvh] overflow-y-auto">
-        <div class="flex items-center justify-between mb-3">
-          <h3 id="note-modal-title" class="text-base font-bold">Catatan Baru</h3>
-          <button onclick="closeNoteModal()" class="text-zinc-400 text-sm px-2 py-1">Tutup</button>
-        </div>
-        <input id="note-title" type="text" placeholder="Judul catatan (opsional)" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-2.5 text-sm mb-2.5 focus:outline-none focus:border-orange-500" />
-        <textarea id="note-body" rows="6" placeholder="Tulis catatan bebas di sini..." class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-3 focus:outline-none focus:border-orange-500 resize-none"></textarea>
-        <div class="flex gap-2.5">
-          <button onclick="closeNoteModal()" class="flex-1 bg-zinc-200 dark:bg-zinc-800 py-3 rounded-2xl text-sm font-semibold">Batal</button>
-          <button onclick="saveNote()" id="btn-save-note" class="flex-1 orange-btn text-white py-3 rounded-2xl text-sm font-bold">Simpan</button>
-        </div>
-      </div>
-    </div>
-
     <div id="toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-[60] bg-zinc-900 text-white border border-orange-500/40 text-xs font-medium px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
   </div>
 
@@ -1234,7 +1001,8 @@
     let usersUnsubscribe = null;
     let notesUnsubscribe = null;
     let userNotes = [];
-    let editingNoteId = null;
+    let draftNotes = [];
+    let noteDrafts = {}; // key -> { title, body, dirty, expanded }
 
     let activeTab = 'event';
     let events = [];
@@ -1490,9 +1258,10 @@
       if (eventsUnsubscribe) { eventsUnsubscribe(); eventsUnsubscribe = null; }
       if (txUnsubscribe) { txUnsubscribe(); txUnsubscribe = null; }
       if (usersUnsubscribe) { usersUnsubscribe(); usersUnsubscribe = null; }
-        if (notesUnsubscribe) { notesUnsubscribe(); notesUnsubscribe = null; }
-        userNotes = [];
       if (notesUnsubscribe) { notesUnsubscribe(); notesUnsubscribe = null; }
+      userNotes = [];
+      draftNotes = [];
+      noteDrafts = {};
       await signOut(auth);
       showToast('Berhasil keluar');
     };
@@ -1528,6 +1297,9 @@
         events = [];
         currentEventId = null;
         currentTransactions = [];
+        userNotes = [];
+        draftNotes = [];
+        noteDrafts = {};
         document.getElementById('main-shell').classList.add('hidden');
         document.getElementById('view-login').classList.remove('hidden');
         return;
@@ -1560,6 +1332,7 @@
         if (eventsUnsubscribe) { eventsUnsubscribe(); eventsUnsubscribe = null; }
         if (txUnsubscribe) { txUnsubscribe(); txUnsubscribe = null; }
         if (usersUnsubscribe) { usersUnsubscribe(); usersUnsubscribe = null; }
+        if (notesUnsubscribe) { notesUnsubscribe(); notesUnsubscribe = null; }
         await signOut(auth);
         document.getElementById('main-shell').classList.add('hidden');
         document.getElementById('view-login').classList.remove('hidden');
@@ -2222,7 +1995,6 @@
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
       const closed = !isAdmin() && isEventClosedForUser(ev.id, currentUser?.uid);
-      const closedUids = Object.keys(eventClosures[ev.id] || {});
       document.getElementById('detail-title').textContent = ev.name;
       document.getElementById('detail-status-badge').textContent = ev.status || 'Aktif';
 
@@ -2661,7 +2433,6 @@
 
     window.openTxSheet = function(type) {
       if (!currentEventId) return showToast('Pilih event terlebih dahulu');
-      const curEv = events.find(e => e.id === currentEventId);
       if (isCurrentEventClosed()) return showToast('Laporan akun Anda sudah ditutup (Closed)');
       editingTxId = null; currentTxType = type; rawAmount = '';
       selectedNotaFile = null; existingNotaUrl = '';
@@ -2918,6 +2689,229 @@
       XLSX.writeFile(wb, `${ev.name.replace(/\s+/g, '_')}.xlsx`);
       document.getElementById('share-menu').classList.add('hidden');
       showToast('XLSX berhasil diunduh');
+    };
+
+    // ==================== MY NOTES (INLINE ACCORDION) ====================
+    function subscribeNotes(uid) {
+      if (notesUnsubscribe) { notesUnsubscribe(); notesUnsubscribe = null; }
+      draftNotes = [];
+      noteDrafts = {};
+      if (!uid) { userNotes = []; renderNotes(); return; }
+      const q = query(collection(db, 'users', uid, 'notes'), orderBy('updatedAt', 'desc'));
+      notesUnsubscribe = onSnapshot(q, (snapshot) => {
+        userNotes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        userNotes.forEach(n => {
+          if (!noteDrafts[n.id]) {
+            noteDrafts[n.id] = {
+              title: n.title || '',
+              body: n.body || '',
+              dirty: false,
+              expanded: true
+            };
+          } else if (!noteDrafts[n.id].dirty) {
+            noteDrafts[n.id].title = n.title || '';
+            noteDrafts[n.id].body = n.body || '';
+          }
+        });
+        renderNotes();
+      }, (err) => {
+        console.error('subscribeNotes error:', err);
+        userNotes = [];
+        renderNotes();
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function autoResizeNoteTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.max(72, el.scrollHeight) + 'px';
+    }
+
+    window.addInlineNote = function() {
+      if (!currentUser) return showToast('Silakan login dulu');
+      const draftId = 'draft_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      draftNotes.unshift({ id: draftId, isDraft: true, createdAt: Date.now() });
+      noteDrafts[draftId] = { title: '', body: '', dirty: false, expanded: true };
+      renderNotes();
+      requestAnimationFrame(() => {
+        const titleEl = document.getElementById('note-title-' + draftId);
+        if (titleEl) {
+          titleEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          titleEl.focus();
+        }
+      });
+    };
+
+    window.toggleNoteExpand = function(id) {
+      if (!noteDrafts[id]) return;
+      noteDrafts[id].expanded = !noteDrafts[id].expanded;
+      renderNotes();
+    };
+
+    window.onNoteInput = function(id, field, value) {
+      const existing = userNotes.find(n => n.id === id);
+      const baseTitle = existing ? (existing.title || '') : '';
+      const baseBody = existing ? (existing.body || '') : '';
+      if (!noteDrafts[id]) {
+        noteDrafts[id] = { title: baseTitle, body: baseBody, dirty: false, expanded: true };
+      }
+      noteDrafts[id][field] = value;
+
+      const isDraft = draftNotes.some(d => d.id === id);
+      const curTitle = noteDrafts[id].title.trim();
+      const curBody = noteDrafts[id].body.trim();
+      const isDirty = isDraft
+        ? (curTitle.length > 0 || curBody.length > 0)
+        : (noteDrafts[id].title !== baseTitle || noteDrafts[id].body !== baseBody);
+
+      noteDrafts[id].dirty = isDirty;
+
+      const saveBtn = document.getElementById('note-save-' + id);
+      if (saveBtn) {
+        saveBtn.classList.toggle('hidden', !isDirty);
+      }
+      if (field === 'body') {
+        autoResizeNoteTextarea(document.getElementById('note-body-' + id));
+      }
+    };
+
+    window.saveInlineNote = async function(id) {
+      if (!currentUser) return;
+      const state = noteDrafts[id];
+      if (!state) return;
+      const title = (state.title || '').trim();
+      const body = (state.body || '').trim();
+      if (!title && !body) return showToast('Isi judul atau catatan dulu');
+
+      const btn = document.getElementById('note-save-' + id);
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+
+      const isDraft = draftNotes.some(d => d.id === id);
+      try {
+        const notesCol = collection(db, 'users', currentUser.uid, 'notes');
+        if (isDraft) {
+          const docRef = await addDoc(notesCol, {
+            title,
+            body,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            updatedAtServer: serverTimestamp()
+          });
+          draftNotes = draftNotes.filter(d => d.id !== id);
+          delete noteDrafts[id];
+          noteDrafts[docRef.id] = { title, body, dirty: false, expanded: true };
+          showToast('Catatan tersimpan');
+        } else {
+          await updateDoc(doc(notesCol, id), {
+            title,
+            body,
+            updatedAt: Date.now(),
+            updatedAtServer: serverTimestamp()
+          });
+          state.dirty = false;
+          showToast('Catatan diperbarui');
+        }
+        renderNotes();
+      } catch (e) {
+        console.error('saveInlineNote error:', e);
+        showToast('Gagal menyimpan catatan');
+        if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
+      }
+    };
+
+    window.deleteInlineNote = async function(id) {
+      if (!currentUser) return;
+      const isDraft = draftNotes.some(d => d.id === id);
+      if (isDraft) {
+        draftNotes = draftNotes.filter(d => d.id !== id);
+        delete noteDrafts[id];
+        renderNotes();
+        return;
+      }
+      if (!confirm('Hapus catatan ini?')) return;
+      try {
+        await deleteDoc(doc(db, 'users', currentUser.uid, 'notes', id));
+        delete noteDrafts[id];
+        showToast('Catatan dihapus');
+      } catch (e) {
+        showToast('Gagal menghapus catatan');
+      }
+    };
+
+    window.renderNotes = function() {
+      const listEl = document.getElementById('note-list');
+      const countEl = document.getElementById('note-count-label');
+      if (!listEl) return;
+
+      if (countEl) {
+        countEl.textContent = `${userNotes.length} catatan tersimpan di akun Anda`;
+      }
+
+      const combined = [
+        ...draftNotes.map(d => ({ id: d.id, isDraft: true })),
+        ...userNotes.map(n => ({ id: n.id, isDraft: false }))
+      ];
+
+      if (!combined.length) {
+        listEl.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs">Belum ada catatan. Tekan tombol <b>+</b> di kanan bawah untuk mulai menulis.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = combined.map(item => {
+        const id = item.id;
+        const st = noteDrafts[id] || { title: '', body: '', dirty: false, expanded: true };
+        const expanded = st.expanded !== false;
+        return `
+          <div class="surface-card rounded-2xl p-4 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <input id="note-title-${id}" type="text" value="${escapeAttr(st.title)}"
+                oninput="window.onNoteInput('${id}', 'title', this.value)"
+                placeholder="${item.isDraft ? 'Judul catatan baru...' : 'Judul catatan'}"
+                class="flex-1 min-w-0 bg-transparent text-sm font-bold text-zinc-900 dark:text-zinc-100 focus:outline-none" />
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="window.toggleNoteExpand('${id}')" title="${expanded ? 'Tutup catatan' : 'Buka catatan'}"
+                  class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center active:scale-90 transition">
+                  <svg class="w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                  </svg>
+                </button>
+                <button type="button" onclick="window.deleteInlineNote('${id}')" title="Hapus catatan"
+                  class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center active:scale-90 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            ${expanded ? `
+              <textarea id="note-body-${id}" rows="3"
+                oninput="window.onNoteInput('${id}', 'body', this.value)"
+                placeholder="Tulis catatan di sini..."
+                class="note-body-area w-full bg-zinc-100/80 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800 rounded-xl px-3 py-2.5 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200 focus:outline-none focus:border-orange-500 resize-none overflow-hidden">${escapeAttr(st.body)}</textarea>
+              <div class="flex justify-end pt-0.5">
+                <button id="note-save-${id}" type="button" onclick="window.saveInlineNote('${id}')"
+                  class="${st.dirty ? '' : 'hidden '}orange-btn text-white text-xs font-bold px-4 py-2 rounded-xl active:scale-95 transition">
+                  Simpan
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      combined.forEach(item => {
+        const ta = document.getElementById('note-body-' + item.id);
+        if (ta) autoResizeNoteTextarea(ta);
+      });
     };
   </script>
 </body>
