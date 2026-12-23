@@ -522,6 +522,23 @@
               </div>
             </div>
 
+            <!-- SETTLEMENT BANNER (Visible when event is Selesai / Lunas or has settlement data) -->
+            <div id="settlement-banner" class="hidden surface-card rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3 border border-orange-500/30">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="settlement-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-600 dark:text-orange-400">Status</span>
+                  <span id="settlement-title" class="text-xs font-extrabold">Keterangan Settlement</span>
+                </div>
+                <p id="settlement-subtitle" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">-</p>
+                <div id="settlement-per-user" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-toggle-settled" onclick="window.toggleSettlementDone()" class="hidden px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500 text-white active:scale-95 transition">
+                  Tandai Selesai Cair
+                </button>
+              </div>
+            </div>
+
             <!-- MOBILE ACTION BUTTONS (Previous Style) -->
             <div class="mobile-only-flex gap-3 mb-4">
               <button onclick="openTxSheet('out')" class="flex-1 orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-white active:scale-95 transition">
@@ -1175,6 +1192,11 @@
                   </div>
                   <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>
                 </div>
+                ${(ev.status === 'Selesai' || ev.status === 'Lunas') && ev.settlementSnapshot ? `
+                  <div class="text-[10px] font-bold px-2.5 py-1 rounded-xl ${getSettlementMeta(ev.settlementSnapshot.balance).badgeClass}">
+                    ${ev.settlementSnapshot.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)'} • ${formatRp(ev.settlementSnapshot.amount)}
+                  </div>
+                ` : ''}
                 <div class="flex items-center justify-between pt-2 border-t border-zinc-200/70 dark:border-zinc-800">
                   <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Saldo</span>
                   <span id="ev-bal-${ev.id}" class="text-sm font-extrabold ${balColor}">${balText}</span>
@@ -1416,9 +1438,13 @@
         labelEl.textContent = 'Sisa Saldo Saya';
       }
 
-      document.getElementById('detail-balance').textContent = formatRp(tin - tout);
+      const netBalance = tin - tout;
+      const netMeta = getSettlementMeta(netBalance);
+      document.getElementById('detail-balance-label').textContent = `${labelEl.textContent} • ${netMeta.shortLabel}`;
+      document.getElementById('detail-balance').textContent = formatRp(netBalance);
       document.getElementById('detail-in').textContent = formatRp(tin);
       document.getElementById('detail-out').textContent = formatRp(tout);
+      renderSettlementBanner(netBalance);
 
       const list = document.getElementById('tx-list');
       const filtered = baseList.filter(t => currentFilter === 'all' ? true : t.type === currentFilter);
@@ -1464,12 +1490,162 @@
       renderDetail();
     };
 
+    function getSettlementMeta(balance) {
+      const n = Number(balance || 0);
+      if (n < 0) {
+        return {
+          type: 'reimburse',
+          shortLabel: 'Perlu Reimburse',
+          longLabel: 'Masuk Reimburse (Admin -> Crew)',
+          isReimburse: true,
+          amount: Math.abs(n),
+          badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+        };
+      }
+      if (n > 0) {
+        return {
+          type: 'return',
+          shortLabel: 'Kembalikan Operasional',
+          longLabel: 'Bukan Reimburse (Pengembalian Sisa Operasional)',
+          isReimburse: false,
+          amount: n,
+          badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30'
+        };
+      }
+      return {
+        type: 'balanced',
+        shortLabel: 'Impas',
+        longLabel: 'Bukan Reimburse (Saldo Impas)',
+        isReimburse: false,
+        amount: 0,
+        badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+      };
+    }
+
+    function computePerUserSettlement(txList) {
+      const map = {};
+      txList.forEach(t => {
+        const key = t.ownerId || t.ownerName || 'unknown';
+        if (!map[key]) {
+          map[key] = { ownerId: t.ownerId || '', ownerName: t.ownerName || 'User', inSum: 0, outSum: 0, balance: 0 };
+        }
+        const amt = Number(t.amount || 0);
+        if (t.type === 'in') map[key].inSum += amt;
+        else map[key].outSum += amt;
+        map[key].balance = map[key].inSum - map[key].outSum;
+      });
+      return Object.values(map).map(u => {
+        const meta = getSettlementMeta(u.balance);
+        return { ...u, settlementType: meta.type, settlementAmount: meta.amount, isReimburse: meta.isReimburse };
+      });
+    }
+
+    function renderSettlementBanner(currentBalance) {
+      const ev = events.find(e => e.id === currentEventId);
+      const banner = document.getElementById('settlement-banner');
+      if (!ev || !banner) return;
+
+      const status = ev.status || 'Aktif';
+      const isClosed = status === 'Selesai' || status === 'Lunas';
+      const snap = ev.settlementSnapshot;
+
+      if (!isClosed && !snap) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      const badge = document.getElementById('settlement-badge');
+      const title = document.getElementById('settlement-title');
+      const subtitle = document.getElementById('settlement-subtitle');
+      const perUserEl = document.getElementById('settlement-per-user');
+      const btnDone = document.getElementById('btn-toggle-settled');
+
+      const meta = isClosed && snap
+        ? getSettlementMeta(snap.balance)
+        : getSettlementMeta(currentBalance);
+
+      badge.textContent = status;
+      badge.className = `text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${getStatusBadgeClass(status)}`;
+
+      const amtText = formatRp(meta.amount);
+      if (meta.type === 'reimburse') {
+        title.textContent = `Masuk Reimburse — ${amtText}`;
+        title.className = 'text-xs font-extrabold text-rose-600 dark:text-rose-400';
+        subtitle.textContent = status === 'Lunas'
+          ? `Reimburse ${amtText} sudah ditandai selesai/lunas.`
+          : `Saldo minus: Admin perlu me-reimburse ${amtText} ke crew.`;
+      } else if (meta.type === 'return') {
+        title.textContent = `Bukan Reimburse (Kembalikan Operasional) — ${amtText}`;
+        title.className = 'text-xs font-extrabold text-sky-600 dark:text-sky-400';
+        subtitle.textContent = status === 'Lunas'
+          ? `Pengembalian sisa operasional ${amtText} sudah diterima/lunas.`
+          : `Ada sisa operasional ${amtText}: Crew perlu mengembalikan ke kas/admin.`;
+      } else {
+        title.textContent = 'Bukan Reimburse — Saldo Impas (Rp 0)';
+        title.className = 'text-xs font-extrabold text-emerald-600 dark:text-emerald-400';
+        subtitle.textContent = 'Tidak ada reimburse maupun pengembalian operasional.';
+      }
+
+      if (isAdmin() && snap && Array.isArray(snap.perUser) && snap.perUser.length > 0) {
+        perUserEl.classList.remove('hidden');
+        perUserEl.innerHTML = snap.perUser.map(u => {
+          const uMeta = getSettlementMeta(u.balance);
+          const tag = uMeta.type === 'reimburse' ? 'Reimburse' : (uMeta.type === 'return' ? 'Kembali' : 'Impas');
+          return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-lg ${uMeta.badgeClass}">${u.ownerName}: ${tag} ${formatRp(uMeta.amount)}</span>`;
+        }).join('');
+      } else {
+        perUserEl.classList.add('hidden');
+        perUserEl.innerHTML = '';
+      }
+
+      if (isAdmin() && status === 'Selesai') {
+        btnDone.classList.remove('hidden');
+        btnDone.textContent = meta.type === 'reimburse' ? 'Tandai Reimburse Cair' : 'Tandai Dikembalikan';
+      } else {
+        btnDone.classList.add('hidden');
+      }
+    }
+
+    window.toggleSettlementDone = async function() {
+      if (!isAdmin() || !currentEventId) return;
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+      await updateDoc(doc(db, 'events', ev.id), {
+        status: 'Lunas',
+        'settlementSnapshot.settledDoneAt': Date.now(),
+        'settlementSnapshot.settledDoneBy': currentUser.displayName || currentUser.email
+      });
+      showToast('Status settlement ditandai Lunas');
+    };
+
     window.cycleEventStatus = async function() {
       if (!isAdmin()) return;
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
       const nextStatus = STATUS_LIST[(STATUS_LIST.indexOf(ev.status || 'Aktif') + 1) % STATUS_LIST.length];
-      await updateDoc(doc(db, 'events', ev.id), { status: nextStatus });
+      const payload = { status: nextStatus };
+
+      if (nextStatus === 'Selesai' || nextStatus === 'Lunas') {
+        const txCol = collection(db, 'events', ev.id, 'transactions');
+        const snap = await getDocs(query(txCol));
+        const allTx = snap.docs.map(d => d.data());
+        let tin = 0, tout = 0;
+        allTx.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
+        const balance = tin - tout;
+        const meta = getSettlementMeta(balance);
+        payload.settlementSnapshot = {
+          balance,
+          type: meta.type,
+          isReimburse: meta.isReimburse,
+          amount: meta.amount,
+          perUser: computePerUserSettlement(allTx),
+          settledAt: Date.now(),
+          settledBy: currentUser.displayName || currentUser.email
+        };
+      }
+
+      await updateDoc(doc(db, 'events', ev.id), payload);
       showToast(`Status diubah ke ${nextStatus}`);
     };
 
@@ -1686,7 +1862,13 @@
       let tin = 0, tout = 0;
       list.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
       const scope = isAdmin() ? (adminTxOwnerFilter === 'all' ? 'Semua User' : adminTxOwnerFilter) : (currentUser.displayName || currentUser.email);
-      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nTanggal: ${ev.date}\nData: ${scope}\n\nPemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(tin - tout)}*\n\n*Rincian:*\n`;
+      const bal = tin - tout;
+      const meta = getSettlementMeta(bal);
+      const statusEv = ev.status || 'Aktif';
+      const ketSettlement = meta.type === 'reimburse'
+        ? `MASUK REIMBURSE (${formatRp(meta.amount)})`
+        : (meta.type === 'return' ? `BUKAN REIMBURSE / KEMBALIKAN OPERASIONAL (${formatRp(meta.amount)})` : 'BUKAN REIMBURSE / IMPAS');
+      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nStatus: ${statusEv}\nTanggal: ${ev.date}\nData: ${scope}\n\nPemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(bal)}*\n*Keterangan: ${ketSettlement}*\n\n*Rincian:*\n`;
       list.forEach(t => {
         const who = isAdmin() ? ` (${t.ownerName})` : '';
         text += `${t.type === 'in' ? '➕' : '➖'} ${t.category}${who}: ${formatRp(t.amount)}\n`;
@@ -1701,7 +1883,10 @@
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
       const list = getVisibleTransactions();
-      let csv = `Event,"${ev.name}"\nTanggal,"${ev.date || '-'}"\n\nTanggal,PIC,Tipe,Kategori,Nominal,Nota\n`;
+      const csvBal = list.reduce((a, t) => a + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+      const csvMeta = getSettlementMeta(csvBal);
+      const csvKet = csvMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)';
+      let csv = `Event,"${ev.name}"\nStatus,"${ev.status || 'Aktif'}"\nTanggal,"${ev.date || '-'}"\nKeterangan Settlement,"${csvKet}"\nNominal Settlement,${csvMeta.amount}\n\nTanggal,PIC,Tipe,Kategori,Nominal,Nota\n`;
       list.forEach(t => {
         csv += `${t.date},"${t.ownerName || '-'}",${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount},"${t.receiptUrl || ''}"\n`;
       });
@@ -1726,8 +1911,20 @@
         Nominal: Number(t.amount || 0),
         Nota: t.receiptUrl || ''
       }));
+      const xBal = list.reduce((a, t) => a + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+      const xMeta = getSettlementMeta(xBal);
+      const summaryRows = [
+        { Field: 'Event', Value: ev.name },
+        { Field: 'Status', Value: ev.status || 'Aktif' },
+        { Field: 'Tanggal', Value: ev.date || '-' },
+        { Field: 'Sisa Saldo', Value: xBal },
+        { Field: 'Keterangan Settlement', Value: xMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)' },
+        { Field: 'Nominal Settlement', Value: xMeta.amount }
+      ];
+      const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan');
       XLSX.utils.book_append_sheet(wb, ws, 'Transaksi');
       XLSX.writeFile(wb, `${ev.name.replace(/\s+/g, '_')}.xlsx`);
       document.getElementById('share-menu').classList.add('hidden');
