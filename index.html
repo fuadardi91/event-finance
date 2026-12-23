@@ -88,6 +88,14 @@
       box-shadow: 0 8px 24px -6px rgba(234, 88, 12, 0.5);
     }
 
+    .event-date-badge {
+      background: linear-gradient(160deg, #EA580C 0%, #9A1E0E 100%);
+      box-shadow: 0 6px 14px -6px rgba(234, 88, 12, 0.55);
+    }
+    html.dark .event-date-badge {
+      background: linear-gradient(160deg, #FB923C 0%, #EA580C 55%, #9A1E0E 100%);
+    }
+
     .floating-nav {
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(16px);
@@ -208,7 +216,7 @@
       display: flex;
     }
     .desktop-mode .event-top-grid {
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.35fr 1fr 0.65fr;
     }
     .desktop-mode .event-top-grid.crew-only {
       grid-template-columns: 1fr;
@@ -404,8 +412,9 @@
           <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1.5 pb-28 main-scroll-pad">
             <div id="event-layout-grid" class="event-layout-grid">
               <div class="min-w-0">
-                <!-- DESKTOP 2-BOX HERO ROW -->
+                <!-- DESKTOP TOP ROW (Admin: Hero -> Create Event -> Lihat Nota Event) -->
                 <div id="event-top-grid" class="desktop-only-block event-top-grid grid-cols-1 gap-4 mb-5">
+                  <!-- Box 1: Hero Total Daftar Event -->
                   <div class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                       <div>
@@ -449,6 +458,7 @@
                     </div>
                   </div>
 
+                  <!-- Box 2: Buat Event Baru (Admin Only) -->
                   <div id="inline-create-event-box" class="hidden surface-card rounded-[28px] p-5 flex flex-col justify-between">
                     <div>
                       <div class="flex items-center justify-between mb-3">
@@ -463,13 +473,33 @@
                       </div>
                       <div class="space-y-2.5">
                         <input id="ev-inline-name" type="text" placeholder="Ketik nama event baru..." class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
-                        <input id="ev-inline-date" type="date" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
+                        <div class="grid grid-cols-2 gap-2">
+                          <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1 px-1">Mulai</label>
+                            <input id="ev-inline-start-date" type="date" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:border-orange-500" />
+                          </div>
+                          <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1 px-1">Selesai</label>
+                            <input id="ev-inline-end-date" type="date" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:border-orange-500" />
+                          </div>
+                        </div>
                       </div>
                     </div>
                     <button onclick="window.saveInlineEvent()" id="btn-inline-save-ev" class="w-full orange-btn text-white text-xs font-bold py-3 rounded-2xl mt-3 active:scale-95 transition">
                       + Buat Event
                     </button>
                   </div>
+
+                  <!-- Box 3: Lihat Nota Event (Admin Only, Kanan Create Event) -->
+                  <a id="drive-nota-box" href="https://drive.google.com/drive/folders/1eqERr4IzAwuS8gqrezwNrzHhDB3sO0Yu?usp=share_link" target="_blank" rel="noopener noreferrer" class="hidden surface-card rounded-[28px] p-5 flex flex-col items-center justify-center text-center gap-2.5 hover:border-orange-500/40 active:scale-[0.98] transition cursor-pointer">
+                    <div class="w-12 h-12 rounded-2xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/></svg>
+                    </div>
+                    <div>
+                      <p class="text-sm font-extrabold leading-tight">Lihat Nota Event</p>
+                      <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Folder Google Drive</p>
+                    </div>
+                  </a>
                 </div>
 
                 <!-- Event List Container -->
@@ -536,25 +566,19 @@
                 <!-- Box 1: Main Saldo Box -->
                 <div id="tx-hero-box" class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between relative">
                   <div class="flex items-start justify-between gap-3">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                      <button onclick="switchTab('event')" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0" title="Kembali ke Daftar Event" aria-label="Kembali ke Daftar Event">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                      <button onclick="switchTab('event')" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0 mt-0.5" title="Kembali ke Daftar Event" aria-label="Kembali ke Daftar Event">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
                       </button>
                       <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                          <h2 id="detail-title" class="text-base sm:text-lg font-bold truncate">Nama Event</h2>
-                          <button onclick="window.cycleEventStatus()" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full">
-                            <span id="detail-status-badge">Aktif</span>
-                          </button>
-                        </div>
-                        <p id="detail-date" class="text-[11px] text-white/75 mt-0.5 truncate">-</p>
+                        <h2 id="detail-title" class="text-base sm:text-lg font-bold truncate leading-tight">Nama Event</h2>
+                        <button onclick="window.cycleEventStatus()" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-1 inline-flex items-center">
+                          <span id="detail-status-badge">Aktif</span>
+                        </button>
                       </div>
                     </div>
 
                     <div class="flex items-center gap-1.5 shrink-0 relative">
-                      <button onclick="openDriveFolder()" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition" title="Buka Folder Drive Nota Event" aria-label="Buka Folder Drive Nota Event">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/></svg>
-                      </button>
                       <button onclick="toggleShareMenu()" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition" title="Share / Export" aria-label="Share / Export">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
                       </button>
@@ -634,7 +658,7 @@
 
             <!-- SCROLLABLE LIST AREA (Settlement Banner + Filter User + Riwayat Transaksi) -->
             <div id="tx-scroll-area" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1 pb-40 main-scroll-pad">
-              <!-- SETTLEMENT / NOTIFIKASI REIMBURSE BANNER (IKUT TERSCROLL KE ATAS) -->
+              <!-- SETTLEMENT / NOTIFIKASI REIMBURSE BANNER -->
               <div id="settlement-banner" class="hidden surface-card rounded-2xl px-4 py-3 mb-3 flex flex-wrap items-center justify-between gap-3 border border-orange-500/30">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
@@ -819,7 +843,16 @@
       <div class="w-full max-w-md surface-card rounded-[28px] p-5 max-h-[90dvh] overflow-y-auto">
         <h3 class="text-base font-bold mb-3">Buat Event Baru</h3>
         <input id="ev-name" type="text" placeholder="Nama event (mis. Gala Dinner)" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-3 focus:outline-none focus:border-orange-500" />
-        <input id="ev-date" type="date" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-4 focus:outline-none focus:border-orange-500" />
+        <div class="grid grid-cols-2 gap-2.5 mb-4">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1 px-1">Tanggal Mulai</label>
+            <input id="ev-start-date" type="date" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-3 py-2.5 text-xs focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1 px-1">Tanggal Selesai</label>
+            <input id="ev-end-date" type="date" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-3 py-2.5 text-xs focus:outline-none focus:border-orange-500" />
+          </div>
+        </div>
         <div class="flex gap-2.5">
           <button onclick="closeNewEventModal()" class="flex-1 bg-zinc-200 dark:bg-zinc-800 py-3 rounded-2xl text-sm font-semibold">Batal</button>
           <button onclick="saveEvent()" id="btn-save-ev" class="flex-1 orange-btn text-white py-3 rounded-2xl text-sm font-bold">Simpan</button>
@@ -835,15 +868,12 @@
           <button onclick="closeTxSheet()" class="text-zinc-400 text-sm px-2 py-1">Batal</button>
         </div>
 
-        <div class="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-3 mb-3 flex items-baseline justify-between">
-          <span class="text-sm text-zinc-500 font-semibold">Rp</span>
-          <span id="amount-display" class="text-3xl font-extrabold tracking-tight">0</span>
-        </div>
-
-        <input id="tx-category" type="text" placeholder="Pilih atau ketik kategori..." class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500 mb-2.5" />
+        <!-- 1. Nama Item / Kategori + Chips -->
+        <input id="tx-category" type="text" placeholder="Pilih atau ketik nama item / kategori..." class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500 mb-2" />
         <div id="category-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
 
-        <div class="flex items-center justify-between gap-2 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2 mb-3">
+        <!-- 2. Upload Nota -->
+        <div class="flex items-center justify-between gap-2 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 mb-3">
           <button type="button" onclick="triggerNotaUpload()" class="flex items-center gap-2 text-xs font-bold text-orange-600 dark:text-orange-400 active:scale-95 transition shrink-0">
             <span>📷</span>
             <span id="nota-btn-label">Upload Nota</span>
@@ -853,6 +883,12 @@
             <a id="nota-view-link" href="#" target="_blank" class="hidden text-[11px] font-bold text-emerald-500 shrink-0 underline">Lihat</a>
             <button type="button" id="nota-clear-btn" onclick="clearNotaSelection()" class="hidden text-[11px] text-rose-500 shrink-0 px-1">✕</button>
           </div>
+        </div>
+
+        <!-- 3. Jumlah + Keypad -->
+        <div class="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-3 mb-2.5 flex items-baseline justify-between">
+          <span class="text-sm text-zinc-500 font-semibold">Rp</span>
+          <span id="amount-display" class="text-3xl font-extrabold tracking-tight">0</span>
         </div>
 
         <div class="grid grid-cols-3 gap-2 mb-3">
@@ -904,10 +940,11 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    const OUT_CATS = ['Makan', 'Tiket Kereta', 'Grab', 'MRT/KRL', 'Cetak', 'Fee Crew', 'Jajan', 'Kopi'];
+    const OUT_CATS = ['DP', 'Pelunasan', 'Makan', 'Tiket Kereta', 'Grab', 'MRT/KRL', 'Cetak', 'Fee Crew', 'Jajan', 'Kopi'];
     const IN_CATS = ['Modal dr Devina', 'Modal dr Aryu', 'DP Klien', 'Pelunasan'];
     const STATUS_LIST = ['Aktif', 'Selesai', 'Lunas'];
     const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const MONTH_SHORT = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
     const USER_COLORS = ['#F97316','#10B981','#3B82F6','#EAB308','#EC4899','#8B5CF6','#14B8A6','#F43F5E','#84CC16','#06B6D4'];
 
     let currentUser = null;
@@ -932,8 +969,10 @@
     let existingNotaUrl = '';
 
     const todayStr = new Date().toISOString().split('T')[0];
-    document.getElementById('ev-inline-date').value = todayStr;
-    document.getElementById('ev-date').value = todayStr;
+    document.getElementById('ev-inline-start-date').value = todayStr;
+    document.getElementById('ev-inline-end-date').value = todayStr;
+    document.getElementById('ev-start-date').value = todayStr;
+    document.getElementById('ev-end-date').value = todayStr;
 
     const txScrollArea = document.getElementById('tx-scroll-area');
     const txActiveContent = document.getElementById('tx-active-content');
@@ -946,6 +985,21 @@
       const clean = String(name || '').trim();
       if (!clean) return '-';
       return clean.split(/\s+/)[0];
+    }
+
+    function getEventStartDateStr(ev) {
+      return ev.startDate || ev.date || '';
+    }
+
+    function getEventDateParts(ev) {
+      const raw = getEventStartDateStr(ev);
+      if (!raw) return { day: '--', mon: '---' };
+      const d = new Date(raw + 'T00:00:00');
+      if (isNaN(d.getTime())) return { day: '--', mon: '---' };
+      return {
+        day: String(d.getDate()).padStart(2, '0'),
+        mon: MONTH_SHORT[d.getMonth()] || '---'
+      };
     }
 
     function isDesktopMode() {
@@ -1170,6 +1224,7 @@
 
       const btnNewEv = document.getElementById('btn-new-event');
       const inlineBox = document.getElementById('inline-create-event-box');
+      const driveNotaBox = document.getElementById('drive-nota-box');
       const topGrid = document.getElementById('event-top-grid');
       const btnDelEv = document.getElementById('btn-delete-event-icon');
       const adminUsersSection = document.getElementById('admin-users-section');
@@ -1180,6 +1235,7 @@
       if (isAdmin()) {
         btnNewEv.classList.remove('hidden');
         inlineBox.classList.remove('hidden');
+        driveNotaBox.classList.remove('hidden');
         topGrid.classList.remove('crew-only');
         btnDelEv.classList.remove('hidden');
         adminUsersSection.classList.remove('hidden');
@@ -1190,6 +1246,7 @@
       } else {
         btnNewEv.classList.add('hidden');
         inlineBox.classList.add('hidden');
+        driveNotaBox.classList.add('hidden');
         topGrid.classList.add('crew-only');
         btnDelEv.classList.add('hidden');
         adminUsersSection.classList.add('hidden');
@@ -1290,7 +1347,7 @@
       const balColor = bal < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400';
       document.querySelectorAll(`[data-ev-bal="${evId}"]`).forEach(el => {
         el.textContent = formatRp(bal);
-        el.className = `text-sm font-extrabold ${balColor}`;
+        el.className = `text-sm font-extrabold leading-tight ${balColor}`;
       });
     }
 
@@ -1468,13 +1525,43 @@
     function populateYearFilterOptions() {
       const sel = document.getElementById('ev-filter-year');
       const prev = sel.value || 'all';
-      const years = [...new Set(events.map(e => (e.date || '').slice(0, 4)).filter(Boolean))].sort((a, b) => b - a);
+      const years = [...new Set(events.map(e => getEventStartDateStr(e).slice(0, 4)).filter(Boolean))].sort((a, b) => b - a);
       sel.innerHTML = `<option value="all" class="text-zinc-900">Semua Tahun</option>` +
         years.map(y => `<option value="${y}" class="text-zinc-900">${y}</option>`).join('');
       sel.value = (years.includes(prev) || prev === 'all') ? prev : 'all';
     }
 
     window.onEventFilterChange = () => renderDashboard();
+
+    function buildEventCardHtml(ev) {
+      const bal = eventBalances[ev.id];
+      const balText = bal !== undefined ? formatRp(bal) : '...';
+      const balColor = bal < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400';
+      const { day, mon } = getEventDateParts(ev);
+      const showSnapshot = isAdmin() && (ev.status === 'Selesai' || ev.status === 'Lunas') && ev.settlementSnapshot;
+      return `
+        <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-2xl px-3.5 py-2.5 cursor-pointer active:scale-[0.98] transition flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="event-date-badge w-12 h-12 rounded-xl text-white flex flex-col items-center justify-center shrink-0 leading-none">
+                <span class="text-base font-extrabold tracking-tight">${day}</span>
+                <span class="text-[10px] font-bold tracking-wider mt-0.5 opacity-95">${mon}</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-bold truncate leading-snug text-zinc-900 dark:text-zinc-100">${ev.name}</h3>
+                <span data-ev-bal="${ev.id}" class="text-sm font-extrabold leading-tight ${balColor}">${balText}</span>
+              </div>
+            </div>
+            <span class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>
+          </div>
+          ${showSnapshot ? `
+            <div class="text-[10px] font-bold px-2.5 py-1 rounded-xl ${getSettlementMeta(ev.settlementSnapshot.balance).badgeClass}">
+              ${ev.settlementSnapshot.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)'} • ${formatRp(ev.settlementSnapshot.amount)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
 
     function renderDashboard() {
       updateMobileActiveHeroSummary();
@@ -1483,25 +1570,12 @@
       if (!list) return;
 
       if (!isDesktopMode()) {
-        list.className = 'space-y-1.5';
+        list.className = 'space-y-2';
         if (events.length === 0) {
           list.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">${isAdmin() ? 'Belum ada event. Tekan <b>+ Buat Event</b>.' : 'Belum ada event.'}</div>`;
           return;
         }
-        list.innerHTML = events.map(ev => {
-          const bal = eventBalances[ev.id];
-          const balText = bal !== undefined ? formatRp(bal) : '...';
-          const balColor = bal < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400';
-          return `
-            <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-2xl px-3.5 py-2.5 cursor-pointer active:scale-[0.98] transition flex items-center justify-between gap-2.5">
-              <div class="min-w-0 flex-1">
-                <h3 class="font-bold text-sm truncate leading-tight">${ev.name}</h3>
-                <span data-ev-bal="${ev.id}" class="text-xs font-extrabold ${balColor}">${balText}</span>
-              </div>
-              <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>
-            </div>
-          `;
-        }).join('');
+        list.innerHTML = events.map(ev => buildEventCardHtml(ev)).join('');
         return;
       }
 
@@ -1510,8 +1584,9 @@
       const monthFilter = document.getElementById('ev-filter-month').value;
 
       const filtered = events.filter(ev => {
-        if (!ev.date) return yearFilter === 'all' && monthFilter === 'all';
-        const d = new Date(ev.date + 'T00:00:00');
+        const startStr = getEventStartDateStr(ev);
+        if (!startStr) return yearFilter === 'all' && monthFilter === 'all';
+        const d = new Date(startStr + 'T00:00:00');
         const yMatch = yearFilter === 'all' || String(d.getFullYear()) === yearFilter;
         const mMatch = monthFilter === 'all' || String(d.getMonth()) === monthFilter;
         return yMatch && mMatch;
@@ -1531,7 +1606,8 @@
 
       const grouped = {};
       filtered.forEach(ev => {
-        const d = ev.date ? new Date(ev.date + 'T00:00:00') : new Date();
+        const startStr = getEventStartDateStr(ev);
+        const d = startStr ? new Date(startStr + 'T00:00:00') : new Date();
         const y = isNaN(d.getFullYear()) ? 'Lainnya' : String(d.getFullYear());
         const mIdx = isNaN(d.getMonth()) ? 0 : d.getMonth();
         if (!grouped[y]) grouped[y] = {};
@@ -1543,28 +1619,7 @@
       list.innerHTML = sortedYears.map(year => {
         const months = Object.keys(grouped[year]).sort((a, b) => Number(b) - Number(a));
         const monthsHtml = months.map(mIdx => {
-          const evCards = grouped[year][mIdx].map(ev => {
-            const bal = eventBalances[ev.id];
-            const balText = bal !== undefined ? formatRp(bal) : '...';
-            const balColor = bal < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400';
-            return `
-              <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-2xl px-4 py-3 cursor-pointer active:scale-[0.98] transition flex flex-col justify-between gap-2">
-                <div class="flex items-start justify-between gap-2">
-                  <h3 class="text-sm font-bold truncate">${ev.name}</h3>
-                  <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>
-                </div>
-                ${isAdmin() && (ev.status === 'Selesai' || ev.status === 'Lunas') && ev.settlementSnapshot ? `
-                  <div class="text-[10px] font-bold px-2.5 py-1 rounded-xl ${getSettlementMeta(ev.settlementSnapshot.balance).badgeClass}">
-                    ${ev.settlementSnapshot.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)'} • ${formatRp(ev.settlementSnapshot.amount)}
-                  </div>
-                ` : ''}
-                <div class="flex items-center justify-between pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800">
-                  <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Saldo</span>
-                  <span data-ev-bal="${ev.id}" class="text-sm font-extrabold ${balColor}">${balText}</span>
-                </div>
-              </div>
-            `;
-          }).join('');
+          const evCards = grouped[year][mIdx].map(ev => buildEventCardHtml(ev)).join('');
           return `
             <div class="mb-3">
               <p class="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider mb-2 px-1">${MONTH_NAMES[Number(mIdx)]}</p>
@@ -1591,13 +1646,16 @@
     window.saveEvent = async function() {
       if (!isAdmin()) return;
       const name = document.getElementById('ev-name').value.trim();
-      const date = document.getElementById('ev-date').value;
+      const startDate = document.getElementById('ev-start-date').value;
+      const endDate = document.getElementById('ev-end-date').value || startDate;
       if (!name) return showToast('Nama event wajib diisi');
+      if (!startDate) return showToast('Tanggal mulai wajib diisi');
+      if (endDate < startDate) return showToast('Tanggal selesai tidak boleh sebelum tanggal mulai');
       const btn = document.getElementById('btn-save-ev');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
         await addDoc(collection(db, 'events'), {
-          name, date, status: 'Aktif',
+          name, date: startDate, startDate, endDate, status: 'Aktif',
           createdBy: currentUser.uid,
           createdAt: Date.now()
         });
@@ -1614,15 +1672,19 @@
     window.saveInlineEvent = async function() {
       if (!isAdmin()) return;
       const nameInput = document.getElementById('ev-inline-name');
-      const dateInput = document.getElementById('ev-inline-date');
+      const startInput = document.getElementById('ev-inline-start-date');
+      const endInput = document.getElementById('ev-inline-end-date');
       const name = nameInput.value.trim();
-      const date = dateInput.value;
+      const startDate = startInput.value;
+      const endDate = endInput.value || startDate;
       if (!name) return showToast('Ketik nama event dulu');
+      if (!startDate) return showToast('Tanggal mulai wajib diisi');
+      if (endDate < startDate) return showToast('Tanggal selesai tidak boleh sebelum tanggal mulai');
       const btn = document.getElementById('btn-inline-save-ev');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
         await addDoc(collection(db, 'events'), {
-          name, date, status: 'Aktif',
+          name, date: startDate, startDate, endDate, status: 'Aktif',
           createdBy: currentUser.uid,
           createdAt: Date.now()
         });
@@ -1642,37 +1704,6 @@
       currentTransactions = [];
       switchTab('transaksi');
       subscribeTransactions(id);
-    };
-
-    window.openDriveFolder = function() {
-      const ev = events.find(e => e.id === currentEventId);
-      if (!ev) return showToast('Pilih event terlebih dahulu');
-
-      const localFolder = localStorage.getItem(`ef_drive_folder_${ev.id}`) || '';
-      const folderUrl = ev.driveFolderUrl || localFolder;
-      if (folderUrl) {
-        window.open(folderUrl, '_blank', 'noopener,noreferrer');
-        return;
-      }
-
-      const lastNota = [...currentTransactions].reverse().find(t => t.receiptUrl)?.receiptUrl || '';
-      if (lastNota) {
-        window.open(lastNota, '_blank', 'noopener,noreferrer');
-        showToast('Membuka nota terakhir di Drive');
-        return;
-      }
-
-      if (isAdmin()) {
-        const inputUrl = prompt('Masukkan link folder Google Drive nota untuk event ini:');
-        if (inputUrl && inputUrl.trim()) {
-          const cleanUrl = inputUrl.trim();
-          localStorage.setItem(`ef_drive_folder_${ev.id}`, cleanUrl);
-          updateDoc(doc(db, 'events', ev.id), { driveFolderUrl: cleanUrl }).catch(() => {});
-          window.open(cleanUrl, '_blank', 'noopener,noreferrer');
-        }
-      } else {
-        showToast('Folder Drive nota event belum tersedia');
-      }
     };
 
     function subscribeTransactions(eventId) {
@@ -1807,7 +1838,6 @@
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
       document.getElementById('detail-title').textContent = ev.name;
-      document.getElementById('detail-date').textContent = ev.date || '-';
       document.getElementById('detail-status-badge').textContent = ev.status || 'Aktif';
     }
 
@@ -2186,7 +2216,7 @@
           const txOwner = editingTxId
             ? (currentTransactions.find(t => t.id === editingTxId)?.ownerName || currentUser.displayName)
             : (currentUser.displayName || currentUser.email);
-          receiptUrl = await uploadNotaToDrive(selectedNotaFile, txOwner, ev.name, ev.date, category);
+          receiptUrl = await uploadNotaToDrive(selectedNotaFile, txOwner, ev.name, getEventStartDateStr(ev), category);
         } catch (err) {
           showToast(err.message || 'Gagal upload nota');
           btn.disabled = false;
@@ -2239,10 +2269,13 @@
       const bal = tin - tout;
       const meta = getSettlementMeta(bal);
       const statusEv = ev.status || 'Aktif';
+      const dateStr = ev.startDate && ev.endDate && ev.endDate !== ev.startDate
+        ? `${ev.startDate} s/d ${ev.endDate}`
+        : getEventStartDateStr(ev);
       const ketSettlement = meta.type === 'reimburse'
         ? `MASUK REIMBURSE (${formatRp(meta.amount)})`
         : (meta.type === 'return' ? `BUKAN REIMBURSE / KEMBALIKAN OPERASIONAL (${formatRp(meta.amount)})` : 'BUKAN REIMBURSE / IMPAS');
-      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nStatus: ${statusEv}\nTanggal: ${ev.date}\nData: ${scope}\n\nPemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(bal)}*\n*Keterangan: ${ketSettlement}*\n\n*Rincian:*\n`;
+      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nStatus: ${statusEv}\nTanggal: ${dateStr}\nData: ${scope}\n\nPemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(bal)}*\n*Keterangan: ${ketSettlement}*\n\n*Rincian:*\n`;
       list.forEach(t => {
         const who = isAdmin() ? ` (${getFirstName(t.ownerName)})` : '';
         text += `${t.type === 'in' ? '➕' : '➖'} ${t.category}${who}: ${formatRp(t.amount)}\n`;
@@ -2260,7 +2293,9 @@
       const csvBal = list.reduce((a, t) => a + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
       const csvMeta = getSettlementMeta(csvBal);
       const csvKet = csvMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)';
-      let csv = `Event,"${ev.name}"\nStatus,"${ev.status || 'Aktif'}"\nTanggal,"${ev.date || '-'}"\nKeterangan Settlement,"${csvKet}"\nNominal Settlement,${csvMeta.amount}\n\nTanggal,PIC,Tipe,Kategori,Nominal,Nota\n`;
+      const startStr = getEventStartDateStr(ev);
+      const dateStr = ev.endDate && ev.endDate !== startStr ? `${startStr} s/d ${ev.endDate}` : (startStr || '-');
+      let csv = `Event,"${ev.name}"\nStatus,"${ev.status || 'Aktif'}"\nTanggal,"${dateStr}"\nKeterangan Settlement,"${csvKet}"\nNominal Settlement,${csvMeta.amount}\n\nTanggal,PIC,Tipe,Kategori,Nominal,Nota\n`;
       list.forEach(t => {
         csv += `${t.date},"${t.ownerName || '-'}",${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount},"${t.receiptUrl || ''}"\n`;
       });
@@ -2284,9 +2319,11 @@
       }));
       const xBal = list.reduce((a, t) => a + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
       const xMeta = getSettlementMeta(xBal);
+      const startStr = getEventStartDateStr(ev);
+      const dateStr = ev.endDate && ev.endDate !== startStr ? `${startStr} s/d ${ev.endDate}` : (startStr || '-');
       const summaryRows = [
         { Field: 'Event', Value: ev.name }, { Field: 'Status', Value: ev.status || 'Aktif' },
-        { Field: 'Tanggal', Value: ev.date || '-' }, { Field: 'Sisa Saldo', Value: xBal },
+        { Field: 'Tanggal', Value: dateStr }, { Field: 'Sisa Saldo', Value: xBal },
         { Field: 'Keterangan Settlement', Value: xMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)' },
         { Field: 'Nominal Settlement', Value: xMeta.amount }
       ];
