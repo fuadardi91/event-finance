@@ -2348,7 +2348,7 @@
       const csvKet = csvMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)';
       const startStr = getEventStartDateStr(ev);
       const dateStr = ev.endDate && ev.endDate !== startStr ? `${startStr} s/d ${ev.endDate}` : (startStr || '-');
-      let csv = `Event,"${ev.name}"\nStatus,"${ev.status || 'Aktif'}"\nTanggal,"${dateStr}"\nKeterangan Settlement,"${csvKet}"\nNominal Settlement,${csvMeta.amount}\n\nTanggal,PIC,Tipe,Kategori,Nominal,Nota\n`;
+      let csv = `Event,"${ev.name}"\nStatus,"${ev.status || 'Aktif'}"\nTanggal,"${dateStr}"\nKeterangan Settlement,"${csvKet}"\nNominal Settlement,${csvMeta.amount}\n\nTanggal,PIC,Kategori,Pengeluaran,Pemasukan,Nominal,Nota\n`;
 
       const groups = new Map();
       list.forEach(t => {
@@ -2358,9 +2358,13 @@
       });
 
       groups.forEach((items, name) => {
-        csv += `,,,"Laporan ${name}",,\n`;
+        csv += `,,"Laporan ${name}",,,,\n`;
         items.forEach(t => {
-          csv += `${t.date},"${t.ownerName || '-'}",${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount},"${t.receiptUrl || ''}"\n`;
+          const amt = Number(t.amount || 0);
+          const outVal = t.type === 'out' ? amt : 0;
+          const inVal = t.type === 'in' ? amt : 0;
+          const netVal = inVal - outVal;
+          csv += `${t.date},"${t.ownerName || '-'}","${t.category}",${outVal},${inVal},${netVal},"${t.receiptUrl || ''}"\n`;
         });
       });
 
@@ -2395,16 +2399,21 @@
         groups.get(key).push(t);
       });
 
-      const aoa = [['Tanggal', 'PIC', 'Tipe', 'Kategori', 'Nominal', 'Nota']];
+      const aoa = [['Tanggal', 'PIC', 'Kategori', 'Pengeluaran', 'Pemasukan', 'Nominal', 'Nota']];
       groups.forEach((items, name) => {
-        aoa.push(['', '', '', `Laporan ${name}`, '', '']);
+        aoa.push(['', '', `Laporan ${name}`, '', '', '', '']);
         items.forEach(t => {
+          const amt = Number(t.amount || 0);
+          const outVal = t.type === 'out' ? amt : 0;
+          const inVal = t.type === 'in' ? amt : 0;
+          const netVal = inVal - outVal;
           aoa.push([
             t.date,
             t.ownerName || '-',
-            t.type === 'in' ? 'Pemasukan' : 'Pengeluaran',
             t.category,
-            Number(t.amount || 0),
+            outVal,
+            inVal,
+            netVal,
             t.receiptUrl || ''
           ]);
         });
