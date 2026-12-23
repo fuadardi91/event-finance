@@ -2348,7 +2348,7 @@
       const csvKet = csvMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)';
       const startStr = getEventStartDateStr(ev);
       const dateStr = ev.endDate && ev.endDate !== startStr ? `${startStr} s/d ${ev.endDate}` : (startStr || '-');
-      let csv = `Event,"${ev.name}"\nStatus,"${ev.status || 'Aktif'}"\nTanggal,"${dateStr}"\nKeterangan Settlement,"${csvKet}"\nNominal Settlement,${csvMeta.amount}\n\n`;
+      let csv = `Event,"${ev.name}"\nStatus,"${ev.status || 'Aktif'}"\nTanggal,"${dateStr}"\nKeterangan Settlement,"${csvKet}"\nNominal Settlement,${csvMeta.amount}\n\nTanggal,PIC,Tipe,Kategori,Nominal,Nota\n`;
 
       const groups = new Map();
       list.forEach(t => {
@@ -2358,11 +2358,10 @@
       });
 
       groups.forEach((items, name) => {
-        csv += `"Laporan ${name}:"\nTanggal,PIC,Tipe,Kategori,Nominal,Nota\n`;
+        csv += `"Laporan ${name}"\n`;
         items.forEach(t => {
           csv += `${t.date},"${t.ownerName || '-'}",${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount},"${t.receiptUrl || ''}"\n`;
         });
-        csv += `\n`;
       });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2396,10 +2395,9 @@
         groups.get(key).push(t);
       });
 
-      const aoa = [];
+      const aoa = [['Tanggal', 'PIC', 'Tipe', 'Kategori', 'Nominal', 'Nota']];
       groups.forEach((items, name) => {
-        aoa.push([`Laporan ${name}:`]);
-        aoa.push(['Tanggal', 'PIC', 'Tipe', 'Kategori', 'Nominal', 'Nota']);
+        aoa.push([`Laporan ${name}`]);
         items.forEach(t => {
           aoa.push([
             t.date,
@@ -2410,7 +2408,6 @@
             t.receiptUrl || ''
           ]);
         });
-        aoa.push([]); // jeda 1 baris kosong antar orang
       });
 
       const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
