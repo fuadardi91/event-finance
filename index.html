@@ -276,7 +276,7 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
               <span>Transaksi</span>
             </button>
-            <button onclick="switchTab('pa')" id="side-nav-pa" class="side-nav-btn hidden flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
+            <button onclick="switchTab('pa')" id="side-nav-pa" style="display:none!important" class="side-nav-btn hidden flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
               <span>Personal Assistant</span>
             </button>
@@ -459,7 +459,11 @@
                     </span>
                   </div>
                   <div class="space-y-2.5">
-                    <input id="ev-inline-name" type="text" placeholder="Ketik nama event baru..." class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
+                    <select id="ev-inline-type" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-orange-500">
+                      <option value="event">Kategori: Event</option>
+                      <option value="pa">Kategori: PA</option>
+                    </select>
+                    <input id="ev-inline-name" type="text" placeholder="Ketik nama event / laporan PA..." class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
                     <input id="ev-inline-date" type="date" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
                   </div>
                 </div>
@@ -469,6 +473,12 @@
               </div>
             </div>
 
+            <!-- Category Filter Pills (PA & Admin) -->
+            <div id="ev-category-filter-wrap" class="hidden flex items-center gap-1.5 mb-3">
+              <button onclick="window.setEvCategoryFilter('all')" id="ev-cat-all" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-900 dark:bg-orange-500 text-white">Semua</button>
+              <button onclick="window.setEvCategoryFilter('event')" id="ev-cat-event" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Event</button>
+              <button onclick="window.setEvCategoryFilter('pa')" id="ev-cat-pa" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">PA</button>
+            </div>
             <!-- Event List Container -->
             <div id="event-list" class="space-y-6">
               <div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Memuat daftar event...</div>
@@ -883,7 +893,7 @@
               <span>🔔</span>
               <span>Summary</span>
             </button>
-            <button onclick="switchTab('pa')" id="nav-pa" class="hidden text-zinc-500 dark:text-zinc-400 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95">
+            <button onclick="switchTab('pa')" id="nav-pa" style="display:none!important" class="hidden text-zinc-500 dark:text-zinc-400 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95">
               <span>PA</span>
             </button>
             <button onclick="switchTab('setting')" id="nav-setting" class="text-zinc-500 dark:text-zinc-400 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95">
@@ -900,7 +910,11 @@
       <div class="w-full max-w-md surface-card rounded-t-[32px] p-5 safe-bottom-nav">
         <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
         <h3 class="text-base font-bold mb-3">Buat Event Baru</h3>
-        <input id="ev-name" type="text" placeholder="Nama event (mis. Gala Dinner)" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-3 focus:outline-none focus:border-orange-500" />
+        <select id="ev-type" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm font-bold mb-3 focus:outline-none focus:border-orange-500">
+          <option value="event">Kategori: Event</option>
+          <option value="pa">Kategori: PA</option>
+        </select>
+        <input id="ev-name" type="text" placeholder="Nama event / laporan PA" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-3 focus:outline-none focus:border-orange-500" />
         <input id="ev-date" type="date" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-4 focus:outline-none focus:border-orange-500" />
         <div class="flex gap-2.5">
           <button onclick="closeNewEventModal()" class="flex-1 bg-zinc-200 dark:bg-zinc-800 py-3 rounded-2xl text-sm font-semibold">Batal</button>
@@ -1035,6 +1049,7 @@
     let currentEventId = null;
     let currentTransactions = [];
     let adminTxOwnerFilter = 'all';
+    let evCategoryFilter = 'all';
     let currentTxType = 'out';
     let editingTxId = null;
     let currentFilter = 'all';
@@ -1367,11 +1382,19 @@
       if (eventsUnsubscribe) eventsUnsubscribe();
       const q = query(collection(db, 'events'), orderBy('createdAt', 'desc'));
       eventsUnsubscribe = onSnapshot(q, (snapshot) => {
-        events = snapshot.docs.map(d => ({
+        const rawEvents = snapshot.docs.map(d => ({
           id: d.id,
           ...d.data(),
+          categoryType: d.data().categoryType || 'event',
           status: d.data().status || 'Aktif'
         }));
+        if (isAdmin()) {
+          events = rawEvents;
+        } else if (isPA()) {
+          events = rawEvents; // PA bisa akses kategori Event dan PA
+        } else {
+          events = rawEvents.filter(e => e.categoryType === 'event'); // Crew hanya kategori Event
+        }
         setSyncStatus(true, 'Online');
         populateYearFilterOptions();
         renderDashboard();
@@ -1572,13 +1595,33 @@
     }
 
     window.onEventFilterChange = () => renderDashboard();
+    window.setEvCategoryFilter = function(cat) {
+      evCategoryFilter = cat;
+      ['all', 'event', 'pa'].forEach(k => {
+        const el = document.getElementById('ev-cat-' + k);
+        if (!el) return;
+        el.className = k === cat
+          ? 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-900 dark:bg-orange-500 text-white'
+          : 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300';
+      });
+      renderDashboard();
+    };
+
 
     function renderDashboard() {
       renderEventNotificationPanel();
       const list = document.getElementById('event-list');
       if (!list) return;
 
-      const activeEvents = events.filter(e => (e.status || 'Aktif') === 'Aktif');
+      const catWrap = document.getElementById('ev-category-filter-wrap');
+      if (catWrap) {
+        if (isPA() || isAdmin()) catWrap.classList.remove('hidden');
+        else { catWrap.classList.add('hidden'); evCategoryFilter = 'event'; }
+      }
+      const visibleEvents = (isPA() || isAdmin()) && evCategoryFilter !== 'all'
+        ? events.filter(e => (e.categoryType || 'event') === evCategoryFilter)
+        : events;
+      const activeEvents = visibleEvents.filter(e => (e.status || 'Aktif') === 'Aktif');
       const activeAll = activeEvents.length;
       const activeSaldoSum = activeEvents.reduce((sum, ev) => sum + Number(eventBalances[ev.id] || 0), 0);
 
@@ -1674,7 +1717,7 @@
         }
 
         // MOBILE: flat card list (for crew, exclude active events already shown as hero boxes)
-        const listEvents = !isAdmin() ? events.filter(e => (e.status || 'Aktif') !== 'Aktif') : events;
+        const listEvents = !isAdmin() ? visibleEvents.filter(e => (e.status || 'Aktif') !== 'Aktif') : visibleEvents;
         if (listEvents.length === 0) {
           list.innerHTML = isAdmin()
             ? `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Belum ada event. Tekan <b>+ Buat Event</b>.</div>`
@@ -1700,7 +1743,7 @@
       const yearFilter = document.getElementById('ev-filter-year').value;
       const monthFilter = document.getElementById('ev-filter-month').value;
 
-      const filtered = events.filter(ev => {
+      const filtered = visibleEvents.filter(ev => {
         if (!ev.date) return yearFilter === 'all' && monthFilter === 'all';
         const d = new Date(ev.date + 'T00:00:00');
         const yMatch = yearFilter === 'all' || String(d.getFullYear()) === yearFilter;
@@ -1742,7 +1785,7 @@
               <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-3xl p-4 cursor-pointer active:scale-[0.98] transition flex flex-col justify-between gap-3">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
-                    <h3 class="text-sm font-bold truncate">${ev.name}</h3>
+                    <div class="flex items-center gap-1.5 min-w-0"><h3 class="text-sm font-bold truncate">${ev.name}</h3><span class="text-[9px] px-2 py-0.5 rounded-full font-extrabold uppercase shrink-0 ${ev.categoryType === 'pa' ? 'bg-purple-500/15 text-purple-600 dark:text-purple-400' : 'bg-orange-500/15 text-orange-600 dark:text-orange-400'}">${ev.categoryType === 'pa' ? 'PA' : 'Event'}</span></div>
                     <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">${ev.date || '-'}</p>
                   </div>
                   <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>
@@ -1790,8 +1833,9 @@
       const btn = document.getElementById('btn-save-ev');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
+        const categoryType = document.getElementById('ev-type')?.value || 'event';
         await addDoc(collection(db, 'events'), {
-          name, date, status: 'Aktif',
+          name, date, categoryType, status: 'Aktif',
           createdBy: currentUser.uid,
           createdAt: Date.now()
         });
@@ -1815,8 +1859,9 @@
       const btn = document.getElementById('btn-inline-save-ev');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
+        const categoryType = document.getElementById('ev-inline-type')?.value || 'event';
         await addDoc(collection(db, 'events'), {
-          name, date, status: 'Aktif',
+          name, date, categoryType, status: 'Aktif',
           createdBy: currentUser.uid,
           createdAt: Date.now()
         });
@@ -1830,6 +1875,11 @@
     };
 
     window.openEvent = function(id) {
+      const targetEv = events.find(e => e.id === id);
+      if (targetEv && (targetEv.categoryType || 'event') === 'pa' && !isPA() && !isAdmin()) {
+        showToast('Kategori PA hanya bisa diakses oleh role PA');
+        return;
+      }
       currentEventId = id;
       currentFilter = 'all';
       adminTxOwnerFilter = 'all';
