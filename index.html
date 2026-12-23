@@ -1161,6 +1161,20 @@
       renderEventNotificationPanel();
     }
 
+    function groupByUserForNotif(items) {
+      const grouped = new Map();
+      items.forEach(item => {
+        const key = item.userName || 'Crew';
+        if (!grouped.has(key)) {
+          grouped.set(key, { userName: key, totalAmount: 0, entries: [] });
+        }
+        const g = grouped.get(key);
+        g.totalAmount += Number(item.amount || 0);
+        g.entries.push(item);
+      });
+      return Array.from(grouped.values());
+    }
+
     function renderEventNotificationPanel() {
       const reimEl = document.getElementById('notif-reimburse-list');
       const retEl = document.getElementById('notif-return-list');
@@ -1168,8 +1182,8 @@
       const retCountEl = document.getElementById('notif-return-count');
       if (!reimEl || !retEl) return;
 
-      const reimburseItems = [];
-      const returnItems = [];
+      const reimburseRaw = [];
+      const returnRaw = [];
 
       events.forEach(ev => {
         const evName = ev.name || 'Event';
@@ -1182,7 +1196,7 @@
           users.forEach(u => {
             const bal = Number(u.balance || 0);
             if (bal < 0) {
-              reimburseItems.push({
+              reimburseRaw.push({
                 eventId: ev.id,
                 eventName: evName,
                 userName: u.ownerName || 'Crew',
@@ -1190,7 +1204,7 @@
                 balance: bal
               });
             } else if (bal > 0) {
-              returnItems.push({
+              returnRaw.push({
                 eventId: ev.id,
                 eventName: evName,
                 userName: u.ownerName || 'Crew',
@@ -1202,7 +1216,7 @@
         } else if (eventBalances[ev.id] !== undefined) {
           const bal = Number(eventBalances[ev.id] || 0);
           if (bal < 0) {
-            reimburseItems.push({
+            reimburseRaw.push({
               eventId: ev.id,
               eventName: evName,
               userName: currentUser?.displayName || 'Crew',
@@ -1210,7 +1224,7 @@
               balance: bal
             });
           } else if (bal > 0) {
-            returnItems.push({
+            returnRaw.push({
               eventId: ev.id,
               eventName: evName,
               userName: currentUser?.displayName || 'Crew',
@@ -1221,38 +1235,49 @@
         }
       });
 
-      reimCountEl.textContent = reimburseItems.length;
-      retCountEl.textContent = returnItems.length;
+      const reimburseGroups = groupByUserForNotif(reimburseRaw);
+      const returnGroups = groupByUserForNotif(returnRaw);
 
-      if (reimburseItems.length === 0) {
+      reimCountEl.textContent = reimburseGroups.length;
+      retCountEl.textContent = returnGroups.length;
+
+      if (reimburseGroups.length === 0) {
         reimEl.innerHTML = `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-2.5 text-[11px] text-zinc-500">Tidak ada yang perlu direimburse.</div>`;
       } else {
-        reimEl.innerHTML = reimburseItems.map(item => `
-          <div onclick="window.openEvent('${item.eventId}')" class="cursor-pointer rounded-xl bg-white dark:bg-zinc-900/90 border border-rose-500/20 px-3 py-2.5 active:scale-[0.98] transition">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${item.userName}</span>
-              <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400 shrink-0">${formatRp(item.amount)}</span>
+        reimEl.innerHTML = reimburseGroups.map(grp => `
+          <div class="rounded-xl bg-white dark:bg-zinc-900/90 border border-rose-500/20 px-3 py-2.5">
+            <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-zinc-100 dark:border-zinc-800">
+              <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${grp.userName}</span>
+              <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400 shrink-0">${formatRp(grp.totalAmount)}</span>
             </div>
-            <div class="flex items-center justify-between gap-2 mt-1 text-[10px] text-zinc-500 dark:text-zinc-400">
-              <span class="truncate">${item.eventName}</span>
-              <span class="font-semibold shrink-0">Saldo ${formatRp(item.balance)}</span>
+            <div class="space-y-1">
+              ${grp.entries.map(item => `
+                <div onclick="window.openEvent('${item.eventId}')" class="cursor-pointer flex items-center justify-between gap-2 text-[11px] hover:bg-rose-500/5 rounded-lg px-1 py-0.5 transition">
+                  <span class="text-zinc-600 dark:text-zinc-300 truncate">${item.eventName}</span>
+                  <span class="font-bold text-rose-600 dark:text-rose-400 shrink-0">Saldo ${item.balance}</span>
+                </div>
+              `).join('')}
             </div>
           </div>
         `).join('');
       }
 
-      if (returnItems.length === 0) {
+      if (returnGroups.length === 0) {
         retEl.innerHTML = `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-2.5 text-[11px] text-zinc-500">Tidak ada sisa operasional yang perlu dikembalikan.</div>`;
       } else {
-        retEl.innerHTML = returnItems.map(item => `
-          <div onclick="window.openEvent('${item.eventId}')" class="cursor-pointer rounded-xl bg-white dark:bg-zinc-900/90 border border-sky-500/20 px-3 py-2.5 active:scale-[0.98] transition">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${item.userName}</span>
-              <span class="text-xs font-extrabold text-sky-600 dark:text-sky-400 shrink-0">${formatRp(item.amount)}</span>
+        retEl.innerHTML = returnGroups.map(grp => `
+          <div class="rounded-xl bg-white dark:bg-zinc-900/90 border border-sky-500/20 px-3 py-2.5">
+            <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-zinc-100 dark:border-zinc-800">
+              <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${grp.userName}</span>
+              <span class="text-xs font-extrabold text-sky-600 dark:text-sky-400 shrink-0">${formatRp(grp.totalAmount)}</span>
             </div>
-            <div class="flex items-center justify-between gap-2 mt-1 text-[10px] text-zinc-500 dark:text-zinc-400">
-              <span class="truncate">${item.eventName}</span>
-              <span class="font-semibold shrink-0">Saldo ${formatRp(item.balance)}</span>
+            <div class="space-y-1">
+              ${grp.entries.map(item => `
+                <div onclick="window.openEvent('${item.eventId}')" class="cursor-pointer flex items-center justify-between gap-2 text-[11px] hover:bg-sky-500/5 rounded-lg px-1 py-0.5 transition">
+                  <span class="text-zinc-600 dark:text-zinc-300 truncate">${item.eventName}</span>
+                  <span class="font-bold text-sky-600 dark:text-sky-400 shrink-0">Saldo ${item.balance}</span>
+                </div>
+              `).join('')}
             </div>
           </div>
         `).join('');
