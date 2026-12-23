@@ -1266,7 +1266,7 @@
         const snap = await getDoc(userRef);
         if (snap.exists()) {
           const rawRole = String(snap.data().role || 'crew').trim().toLowerCase();
-          currentUserRole = (rawRole === 'admin' || rawRole === 'pa') ? rawRole : 'crew';
+          currentUserRole = (rawRole === 'admin' || rawRole === 'pa' || rawRole === 'personal assistant') ? (rawRole === 'personal assistant' ? 'pa' : rawRole) : 'crew';
         } else {
           currentUserRole = 'crew';
           await setDoc(userRef, {
@@ -1638,7 +1638,7 @@
         else { catWrap.classList.add('hidden'); evCategoryFilter = 'event'; }
       }
       const visibleEvents = (isPA() || isAdmin()) && evCategoryFilter !== 'all'
-        ? events.filter(e => (e.categoryType || 'event') === evCategoryFilter)
+        ? events.filter(e => String(e.categoryType || 'event').toLowerCase() === evCategoryFilter)
         : events;
       const allActiveEvents = visibleEvents.filter(e => (e.status || 'Aktif') === 'Aktif');
       const statusFilteredEvents = visibleEvents.filter(e => {
@@ -1655,6 +1655,10 @@
       const primaryUnit = document.getElementById('mob-dash-primary-unit');
       const crewBoxes = document.getElementById('crew-active-hero-boxes');
 
+      const overallActiveEvents = events.filter(e => (e.status || 'Aktif') === 'Aktif');
+      const overallActiveSaldoSum = overallActiveEvents.reduce((sum, ev) => sum + Number(eventBalances[ev.id] || 0), 0);
+      const overallActiveOutSum = overallActiveEvents.reduce((sum, ev) => sum + Number((eventTotals[ev.id]?.tout) || 0), 0);
+      const overallActiveInSum = overallActiveEvents.reduce((sum, ev) => sum + Number((eventTotals[ev.id]?.tin) || 0), 0);
       const activeOutSum = activeEvents.reduce((sum, ev) => sum + Number((eventTotals[ev.id]?.tout) || 0), 0);
       const activeInSum = activeEvents.reduce((sum, ev) => sum + Number((eventTotals[ev.id]?.tin) || 0), 0);
       const crewDeskHero = document.getElementById('crew-desktop-hero');
@@ -1662,13 +1666,15 @@
       if (!isAdmin()) {
         const roleLabel = isPA() ? 'Personal Assistant' : 'Crew';
         const saldoLabelText = isPA() ? 'Saldo Event / PA Aktif' : 'Saldo Event Aktif';
+        const topGridEl = document.getElementById('event-top-grid');
+        if (topGridEl) topGridEl.classList.add('hidden');
         if (primaryLabel) primaryLabel.textContent = saldoLabelText;
         if (primaryUnit) primaryUnit.textContent = '';
-        document.getElementById('mob-dash-event-total').textContent = formatRp(activeSaldoSum);
+        document.getElementById('mob-dash-event-total').textContent = formatRp(overallActiveSaldoSum);
         const mobOut = document.getElementById('mob-dash-out');
         const mobIn = document.getElementById('mob-dash-in');
-        if (mobOut) mobOut.textContent = formatRp(activeOutSum);
-        if (mobIn) mobIn.textContent = formatRp(activeInSum);
+        if (mobOut) mobOut.textContent = formatRp(overallActiveOutSum);
+        if (mobIn) mobIn.textContent = formatRp(overallActiveInSum);
         if (crewBoxes) { crewBoxes.classList.add('hidden'); crewBoxes.innerHTML = ''; }
         if (crewDeskHero) {
           crewDeskHero.classList.remove('hidden');
@@ -1684,11 +1690,11 @@
           const displayName = currentUser?.displayName || currentUser?.email || roleLabel;
           if (cName) cName.textContent = displayName;
           if (cRole) cRole.textContent = roleLabel;
-          if (cStatus) cStatus.textContent = `${activeAll} Aktif`;
+          if (cStatus) cStatus.textContent = `${overallActiveEvents.length} Aktif`;
           if (cSaldoLabel) cSaldoLabel.textContent = saldoLabelText;
-          if (cSaldo) cSaldo.textContent = formatRp(activeSaldoSum);
-          if (cIn) cIn.textContent = formatRp(activeInSum);
-          if (cOut) cOut.textContent = formatRp(activeOutSum);
+          if (cSaldo) cSaldo.textContent = formatRp(overallActiveSaldoSum);
+          if (cIn) cIn.textContent = formatRp(overallActiveInSum);
+          if (cOut) cOut.textContent = formatRp(overallActiveOutSum);
           if (currentUser?.photoURL && cAv && cFb) {
             cAv.src = currentUser.photoURL;
             cAv.classList.remove('hidden');
