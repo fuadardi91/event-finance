@@ -206,12 +206,15 @@
       </div>
 
       <!-- Dropdown Menu Aksi -->
-      <div id="action-menu" class="hidden absolute right-4 top-20 z-30 w-48 bg-[#141414] border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden text-sm">
+      <div id="action-menu" class="hidden absolute right-4 top-20 z-30 w-52 bg-[#141414] border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden text-sm">
         <button onclick="copyWhatsAppReport()" class="w-full text-left px-4 py-3 text-zinc-200 hover:bg-zinc-800 flex items-center gap-2.5">
           <span>📋</span> Salin Laporan WA
         </button>
         <button onclick="exportCSV()" class="w-full text-left px-4 py-3 text-zinc-200 hover:bg-zinc-800 flex items-center gap-2.5 border-t border-zinc-800/70">
           <span>📊</span> Ekspor CSV
+        </button>
+        <button onclick="exportXLS()" class="w-full text-left px-4 py-3 text-zinc-200 hover:bg-zinc-800 flex items-center gap-2.5 border-t border-zinc-800/70">
+          <span>📑</span> Ekspor XLS (Excel)
         </button>
         <button onclick="deleteCurrentEvent()" class="w-full text-left px-4 py-3 text-rose-400 hover:bg-zinc-800 flex items-center gap-2.5 border-t border-zinc-800/70">
           <span>🗑️</span> Hapus Event
@@ -332,7 +335,7 @@
       measurementId: "G-DFQVWM0TQG"
     };
 
-    const DRIVE_UPLOAD_URL = "https://script.google.com/macros/s/AKfycby81fJQGJWv0EagsD8mY9n-f1QreZ3yg4aqIZwldNJsBbcOkOFLfMYw6EqVRWYfDogtPw/exec";
+    const DRIVE_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbwyoIhrx7-KKAbNM2RtHmXFKRiyg8H4RXOoVs0Wf11cHP0MnJPrjdvU25y73gp9PiTwgA/exec";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -369,7 +372,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
     function setSyncStatus(ok, text) {
@@ -431,43 +434,57 @@
       updateNotaUI();
     });
 
-    function uploadNotaToDrive(file, eventName, category) {
+    function compressImageToBase64(file, maxWidth = 1024, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = async () => {
-          try {
-            const base64 = reader.result.split(',')[1];
-            const safeCat = (category || 'nota').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
-            const fileName = `${safeCat}_${Date.now()}.jpg`;
-            const res = await fetch(DRIVE_UPLOAD_URL, {
-              method: 'POST',
-              redirect: 'follow',
-              headers: {
-                'Content-Type': 'text/plain;charset=utf-8'
-              },
-              body: JSON.stringify({
-                eventName: eventName,
-                fileName: fileName,
-                mimeType: file.type || 'image/jpeg',
-                base64: base64
-              })
-            });
-            const text = await res.text();
-            let json;
-            try {
-              json = JSON.parse(text);
-            } catch (e) {
-              throw new Error('Respons Drive bukan JSON. Cek deploy Apps Script (Anyone).');
-            }
-            if (!json.ok) throw new Error(json.error || 'Upload nota gagal');
-            resolve(json.url);
-          } catch (err) {
-            reject(err);
-          }
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(dataUrl.split(',')[1]);
+          };
+          img.onerror = () => reject(new Error('Gagal memproses gambar'));
+          img.src = e.target.result;
         };
         reader.onerror = () => reject(new Error('Gagal membaca file foto'));
         reader.readAsDataURL(file);
       });
+    }
+
+    async function uploadNotaToDrive(file, eventName, category) {
+      const base64 = await compressImageToBase64(file);
+      const safeCat = (category || 'nota').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
+      const fileName = `${safeCat}_${Date.now()}.jpg`;
+
+      const res = await fetch(DRIVE_UPLOAD_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify({
+          eventName: eventName,
+          fileName: fileName,
+          mimeType: 'image/jpeg',
+          base64: base64
+        })
+      });
+
+      const text = await res.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch (e) {
+        throw new Error('Respons Drive bukan JSON. Cek deploy Apps Script (Anyone).');
+      }
+      if (!json.ok) throw new Error(json.error || 'Upload nota gagal');
+      return { url: json.url, folderUrl: json.folderUrl || '' };
     }
 
     // Real-time Listener Firestore
@@ -477,6 +494,7 @@
         id: d.id,
         ...d.data(),
         status: d.data().status || 'Aktif',
+        notaFolderUrl: d.data().notaFolderUrl || '',
         transactions: d.data().transactions || []
       }));
       setSyncStatus(true, 'Online Sync');
@@ -789,6 +807,7 @@
           name,
           date,
           status: 'Aktif',
+          notaFolderUrl: '',
           transactions: [],
           createdAt: Date.now()
         });
@@ -908,10 +927,14 @@
       btn.disabled = true;
 
       let receiptUrl = existingNotaUrl || '';
+      let notaFolderUrl = ev.notaFolderUrl || '';
+
       if (selectedNotaFile) {
-        btn.textContent = 'Mengupload nota...';
+        btn.textContent = 'Mengompres & upload nota...';
         try {
-          receiptUrl = await uploadNotaToDrive(selectedNotaFile, ev.name, category);
+          const uploadRes = await uploadNotaToDrive(selectedNotaFile, ev.name, category);
+          receiptUrl = uploadRes.url;
+          if (uploadRes.folderUrl) notaFolderUrl = uploadRes.folderUrl;
         } catch (err) {
           console.error(err);
           showToast(err.message || 'Gagal upload nota ke Drive');
@@ -941,7 +964,9 @@
             }
           ];
         }
-        await updateDoc(doc(db, 'events', ev.id), { transactions: updatedTx });
+        const updatePayload = { transactions: updatedTx };
+        if (notaFolderUrl) updatePayload.notaFolderUrl = notaFolderUrl;
+        await updateDoc(doc(db, 'events', ev.id), updatePayload);
         const wasEdit = Boolean(editingTxId);
         closeTxSheet();
         showToast(selectedNotaFile ? 'Transaksi & nota tersimpan' : (wasEdit ? 'Perubahan disimpan' : 'Transaksi tersimpan'));
@@ -987,8 +1012,11 @@
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
       const { tin, tout, balance } = getEventTotals(ev);
-      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nTanggal: ${ev.date}\nStatus: ${ev.status || 'Aktif'}\n\n`;
-      text += `Pemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(balance)}*\n\n`;
+      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nTanggal: ${ev.date}\nStatus: ${ev.status || 'Aktif'}\n`;
+      if (ev.notaFolderUrl) {
+        text += `Folder Nota: ${ev.notaFolderUrl}\n`;
+      }
+      text += `\nPemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(balance)}*\n\n`;
       text += `*Rincian:*\n`;
       (ev.transactions || []).forEach(t => {
         text += `${t.type === 'in' ? '➕' : '➖'} ${t.category}: ${formatRp(t.amount)}\n`;
@@ -1002,9 +1030,15 @@
     window.exportCSV = function() {
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
-      let csv = 'Tanggal,Tipe,Kategori,Nominal,Nota\n';
+      const { tin, tout, balance } = getEventTotals(ev);
+      let csv = `Event,"${ev.name}"\n`;
+      csv += `Tanggal,"${ev.date || '-'}"\n`;
+      csv += `Status,"${ev.status || 'Aktif'}"\n`;
+      csv += `Folder Nota,"${ev.notaFolderUrl || ''}"\n`;
+      csv += `Pemasukan,${tin}\nPengeluaran,${tout}\nSisa Saldo,${balance}\n\n`;
+      csv += 'Tanggal,Tipe,Kategori,Nominal\n';
       (ev.transactions || []).forEach(t => {
-        csv += `${t.date},${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount},"${t.receiptUrl || ''}"\n`;
+        csv += `${t.date},${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount}\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -1015,6 +1049,56 @@
       URL.revokeObjectURL(url);
       document.getElementById('action-menu').classList.add('hidden');
       showToast('CSV berhasil diunduh');
+    };
+
+    window.exportXLS = function() {
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+      const { tin, tout, balance } = getEventTotals(ev);
+      const folderRow = ev.notaFolderUrl
+        ? `<tr><td><b>Folder Nota</b></td><td colspan="3"><a href="${ev.notaFolderUrl}">${ev.notaFolderUrl}</a></td></tr>`
+        : `<tr><td><b>Folder Nota</b></td><td colspan="3">-</td></tr>`;
+
+      const txRows = (ev.transactions || []).map(t => `
+        <tr>
+          <td>${t.date}</td>
+          <td>${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'}</td>
+          <td>${t.category}</td>
+          <td>${t.amount}</td>
+        </tr>
+      `).join('');
+
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8" /></head>
+        <body>
+          <table border="1" cellspacing="0" cellpadding="6">
+            <tr><td><b>Event</b></td><td colspan="3">${ev.name}</td></tr>
+            <tr><td><b>Tanggal</b></td><td colspan="3">${ev.date || '-'}</td></tr>
+            <tr><td><b>Status</b></td><td colspan="3">${ev.status || 'Aktif'}</td></tr>
+            ${folderRow}
+            <tr><td><b>Total Pemasukan</b></td><td colspan="3">${tin}</td></tr>
+            <tr><td><b>Total Pengeluaran</b></td><td colspan="3">${tout}</td></tr>
+            <tr><td><b>Sisa Saldo</b></td><td colspan="3">${balance}</td></tr>
+            <tr><td colspan="4"></td></tr>
+            <tr style="background:#f97316;color:#ffffff;font-weight:bold;">
+              <td>Tanggal</td><td>Tipe</td><td>Kategori</td><td>Nominal</td>
+            </tr>
+            ${txRows}
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${ev.name.replace(/\s+/g, '_')}.xls`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('action-menu').classList.add('hidden');
+      showToast('XLS berhasil diunduh');
     };
 
     if ('serviceWorker' in navigator) {
