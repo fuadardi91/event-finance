@@ -1140,6 +1140,10 @@
     }
 
     window.switchTab = function(tab) {
+      if ((tab === 'pa' || tab === 'pa-transaksi') && !canAccessPA()) {
+        showToast('Akses Personal Assistant hanya untuk PA & Admin');
+        tab = 'event';
+      }
       activeTab = tab;
       ['event', 'transaksi', 'setting', 'notifikasi', 'pa', 'pa-transaksi'].forEach(k => {
         const sec = document.getElementById('tab-' + k);
@@ -1238,7 +1242,8 @@
         const userRef = doc(db, 'users', user.uid);
         const snap = await getDoc(userRef);
         if (snap.exists()) {
-          currentUserRole = snap.data().role || 'crew';
+          const rawRole = String(snap.data().role || 'crew').trim().toLowerCase();
+          currentUserRole = (rawRole === 'admin' || rawRole === 'pa') ? rawRole : 'crew';
         } else {
           currentUserRole = 'crew';
           await setDoc(userRef, {
@@ -1277,8 +1282,14 @@
         document.getElementById('nav-transaksi')?.classList.remove('hidden');
         subscribePaPeriods();
       } else {
+        if (paUnsubscribe) { paUnsubscribe(); paUnsubscribe = null; }
+        if (paTxUnsubscribe) { paTxUnsubscribe(); paTxUnsubscribe = null; }
+        paPeriods = [];
+        currentPaId = null;
         document.getElementById('side-nav-pa')?.classList.add('hidden');
         document.getElementById('nav-pa')?.classList.add('hidden');
+        document.getElementById('tab-pa')?.classList.add('hidden');
+        document.getElementById('tab-pa-transaksi')?.classList.add('hidden');
         if (activeTab === 'pa' || activeTab === 'pa-transaksi') switchTab('event');
       }
 
@@ -2428,6 +2439,7 @@
     let txTargetMode = 'event';
 
     function subscribePaPeriods() {
+      if (!canAccessPA()) return;
       if (paUnsubscribe) paUnsubscribe();
       const q = query(collection(db, 'pa_periods'), orderBy('createdAt', 'desc'));
       paUnsubscribe = onSnapshot(q, (snapshot) => {
@@ -2454,7 +2466,8 @@
     window.closeNewPaModal = () => document.getElementById('modal-pa').classList.add('hidden');
 
     window.savePaPeriod = async function() {
-      if (!canAccessPA()) return;
+      if (!canAccessPA()) return showToast('Role Anda tidak punya akses buat laporan PA');
+      if (!currentUser) return showToast('Sesi login belum siap');
       const monthIdx = Number(document.getElementById('pa-month').value);
       const year = String(document.getElementById('pa-year').value || new Date().getFullYear()).trim();
       const label = document.getElementById('pa-label').value.trim();
@@ -2465,13 +2478,16 @@
       try {
         await addDoc(collection(db, 'pa_periods'), {
           title, monthIdx, monthName, year, label,
+          status: 'Aktif',
           createdBy: currentUser.uid,
+          createdByName: currentUser.displayName || currentUser.email || '',
           createdAt: Date.now()
         });
         closeNewPaModal();
-        showToast('Bulan PA berhasil dibuat');
+        showToast('Laporan bulanan PA berhasil dibuat');
       } catch (e) {
-        showToast('Gagal membuat Bulan PA');
+        console.error('savePaPeriod error:', e);
+        showToast(`Gagal membuat laporan PA: ${e?.code || e?.message || 'cek rules Firestore'}`);
       } finally {
         btn.disabled = false; btn.textContent = 'Simpan';
       }
