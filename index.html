@@ -329,7 +329,7 @@
                   <span id="mob-sync-text" class="text-[10px] font-semibold">Sync</span>
                 </div>
               </div>
-              <p id="mob-dash-primary-label" class="text-xs text-white/80">Total Daftar Event</p>
+              <p id="mob-dash-primary-label" class="text-xs text-white/80">Total Daftar Catatan Keuangan</p>
               <div class="flex items-baseline gap-2 mt-0.5">
                 <span id="mob-dash-event-total" class="text-4xl font-extrabold tracking-tight">0</span>
                 <span id="mob-dash-primary-unit" class="text-sm font-medium text-white/80">Event</span>
@@ -362,9 +362,9 @@
             <!-- MOBILE HEADER DAFTAR EVENT + BUTTON -->
             <div class="mobile-only-block mb-3">
               <div class="flex items-center justify-between">
-                <h2 class="text-base font-bold">Daftar Event</h2>
+                <h2 class="text-base font-bold">Daftar Catatan Keuangan</h2>
                 <button id="btn-new-event" onclick="openNewEventModal()" class="hidden orange-btn text-white text-xs font-bold px-3.5 py-2 rounded-full active:scale-95 transition">
-                  + Buat Event
+                  + Buat Catatan Keuangan
                 </button>
               </div>
             </div>
@@ -401,11 +401,11 @@
 
             <!-- DESKTOP 2-BOX HERO ROW -->
             <div id="event-top-grid" class="desktop-only-block event-top-grid grid-cols-1 gap-4 mb-5">
-              <!-- Box 1: Total Daftar Event (No User Profile) -->
+              <!-- Box 1: Total Daftar Catatan Keuangan (No User Profile) -->
               <div class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-white/75">Total Daftar Event</p>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-white/75">Total Daftar Catatan Keuangan</p>
                     <div class="flex items-baseline gap-2 mt-1">
                       <span id="dash-event-total" class="text-4xl font-extrabold tracking-tight">0</span>
                       <span class="text-sm font-medium text-white/80">Event</span>
@@ -451,7 +451,7 @@
                   <div class="flex items-center justify-between mb-3">
                     <h2 class="text-sm font-bold flex items-center gap-2">
                       <span class="w-7 h-7 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center text-sm font-extrabold">+</span>
-                      Buat Event Baru
+                      Buat Catatan Keuangan Baru
                     </h2>
                     <span id="sync-badge-wrap" class="flex items-center gap-1.5">
                       <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
@@ -468,16 +468,23 @@
                   </div>
                 </div>
                 <button onclick="window.saveInlineEvent()" id="btn-inline-save-ev" class="w-full orange-btn text-white text-xs font-bold py-3 rounded-2xl mt-3 active:scale-95 transition">
-                  + Buat Event
+                  + Buat Catatan Keuangan
                 </button>
               </div>
             </div>
 
-            <!-- Category Filter Pills (PA & Admin) -->
-            <div id="ev-category-filter-wrap" class="hidden flex items-center gap-1.5 mb-3">
-              <button onclick="window.setEvCategoryFilter('all')" id="ev-cat-all" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-900 dark:bg-orange-500 text-white">Semua</button>
-              <button onclick="window.setEvCategoryFilter('event')" id="ev-cat-event" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Event</button>
-              <button onclick="window.setEvCategoryFilter('pa')" id="ev-cat-pa" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">PA</button>
+            <!-- Filter Bar: Status (All Roles) + Category (PA & Admin) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div id="ev-status-filter-wrap" class="flex items-center gap-1.5">
+                <button onclick="window.setEvStatusFilter('active')" id="ev-st-active" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-900 dark:bg-orange-500 text-white">Aktif</button>
+                <button onclick="window.setEvStatusFilter('inactive')" id="ev-st-inactive" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Tidak Aktif</button>
+                <button onclick="window.setEvStatusFilter('all')" id="ev-st-all" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Semua</button>
+              </div>
+              <div id="ev-category-filter-wrap" class="hidden flex items-center gap-1.5">
+                <button onclick="window.setEvCategoryFilter('all')" id="ev-cat-all" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-900 dark:bg-orange-500 text-white">Semua</button>
+                <button onclick="window.setEvCategoryFilter('event')" id="ev-cat-event" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Event</button>
+                <button onclick="window.setEvCategoryFilter('pa')" id="ev-cat-pa" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">PA</button>
+              </div>
             </div>
             <!-- Event List Container -->
             <div id="event-list" class="space-y-6">
@@ -546,7 +553,7 @@
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                      <button onclick="switchTab('event')" class="w-7 h-7 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0" title="Kembali ke Daftar Event">
+                      <button onclick="switchTab('event')" class="w-7 h-7 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0" title="Kembali ke Daftar Catatan Keuangan">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
                       </button>
                       <h2 id="detail-title" class="text-base font-bold truncate">Nama Event</h2>
@@ -890,8 +897,8 @@
               <span>Transaksi</span>
             </button>
             <button onclick="switchTab('notifikasi')" id="nav-notifikasi" class="hidden text-zinc-500 dark:text-zinc-400 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95">
-              <span>🔔</span>
-              <span>Summary</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+              <span>SUM</span>
             </button>
             <button onclick="switchTab('pa')" id="nav-pa" style="display:none!important" class="hidden text-zinc-500 dark:text-zinc-400 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95">
               <span>PA</span>
@@ -909,7 +916,7 @@
     <div id="modal-event" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end justify-center">
       <div class="w-full max-w-md surface-card rounded-t-[32px] p-5 safe-bottom-nav">
         <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
-        <h3 class="text-base font-bold mb-3">Buat Event Baru</h3>
+        <h3 class="text-base font-bold mb-3">Buat Catatan Keuangan Baru</h3>
         <select id="ev-type" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm font-bold mb-3 focus:outline-none focus:border-orange-500">
           <option value="event">Kategori: Event</option>
           <option value="pa">Kategori: PA</option>
@@ -1050,6 +1057,7 @@
     let currentTransactions = [];
     let adminTxOwnerFilter = 'all';
     let evCategoryFilter = 'all';
+    let evStatusFilter = 'active';
     let currentTxType = 'out';
     let editingTxId = null;
     let currentFilter = 'all';
@@ -1606,6 +1614,17 @@
       });
       renderDashboard();
     };
+    window.setEvStatusFilter = function(st) {
+      evStatusFilter = st;
+      ['active', 'inactive', 'all'].forEach(k => {
+        const el = document.getElementById('ev-st-' + k);
+        if (!el) return;
+        el.className = k === st
+          ? 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-900 dark:bg-orange-500 text-white'
+          : 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300';
+      });
+      renderDashboard();
+    };
 
 
     function renderDashboard() {
@@ -1621,9 +1640,16 @@
       const visibleEvents = (isPA() || isAdmin()) && evCategoryFilter !== 'all'
         ? events.filter(e => (e.categoryType || 'event') === evCategoryFilter)
         : events;
-      const activeEvents = visibleEvents.filter(e => (e.status || 'Aktif') === 'Aktif');
-      const activeAll = activeEvents.length;
-      const activeSaldoSum = activeEvents.reduce((sum, ev) => sum + Number(eventBalances[ev.id] || 0), 0);
+      const allActiveEvents = visibleEvents.filter(e => (e.status || 'Aktif') === 'Aktif');
+      const statusFilteredEvents = visibleEvents.filter(e => {
+        const st = e.status || 'Aktif';
+        if (evStatusFilter === 'active') return st === 'Aktif';
+        if (evStatusFilter === 'inactive') return st !== 'Aktif';
+        return true;
+      });
+      const activeEvents = statusFilteredEvents.filter(e => (e.status || 'Aktif') === 'Aktif');
+      const activeAll = allActiveEvents.length;
+      const activeSaldoSum = allActiveEvents.reduce((sum, ev) => sum + Number(eventBalances[ev.id] || 0), 0);
 
       const primaryLabel = document.getElementById('mob-dash-primary-label');
       const primaryUnit = document.getElementById('mob-dash-primary-unit');
@@ -1644,11 +1670,14 @@
         if (crewBoxes) { crewBoxes.classList.add('hidden'); crewBoxes.innerHTML = ''; }
         if (crewDeskHero) crewDeskHero.classList.add('hidden');
 
-        const activeHeading = `<div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold">Daftar Event Aktif</h3><span class="text-[11px] font-bold text-orange-500">${activeEvents.length} Event</span></div>`;
-        if (activeEvents.length === 0) {
-          list.innerHTML = activeHeading + `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs">Tidak ada event aktif saat ini.</div>`;
+        const headingLabel = evStatusFilter === 'active'
+          ? 'Daftar Catatan Keuangan Aktif'
+          : (evStatusFilter === 'inactive' ? 'Daftar Catatan Keuangan Tidak Aktif' : 'Semua Daftar Catatan Keuangan');
+        const activeHeading = `<div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold">${headingLabel}</h3><span class="text-[11px] font-bold text-orange-500">${statusFilteredEvents.length} Data</span></div>`;
+        if (statusFilteredEvents.length === 0) {
+          list.innerHTML = activeHeading + `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs">Tidak ada data pada filter ini.</div>`;
         } else {
-          list.innerHTML = activeHeading + `<div class="ev-cards-grid grid grid-cols-1 gap-3">` + activeEvents.map(ev => {
+          list.innerHTML = activeHeading + `<div class="ev-cards-grid grid grid-cols-1 gap-3">` + statusFilteredEvents.map(ev => {
             const tot = eventTotals[ev.id] || { tin: 0, tout: 0, balance: eventBalances[ev.id] || 0 };
             return `
               <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-3xl p-4 cursor-pointer active:scale-[0.98] transition flex flex-col justify-between gap-2.5">
@@ -1670,7 +1699,7 @@
         return;
       } else {
         if (crewDeskHero) crewDeskHero.classList.add('hidden');
-        if (primaryLabel) primaryLabel.textContent = 'Total Daftar Event';
+        if (primaryLabel) primaryLabel.textContent = 'Total Daftar Catatan Keuangan';
         if (primaryUnit) primaryUnit.textContent = 'Event';
         document.getElementById('mob-dash-event-total').textContent = events.length;
       }
@@ -1717,10 +1746,10 @@
         }
 
         // MOBILE: flat card list (for crew, exclude active events already shown as hero boxes)
-        const listEvents = !isAdmin() ? visibleEvents.filter(e => (e.status || 'Aktif') !== 'Aktif') : visibleEvents;
+        const listEvents = statusFilteredEvents;
         if (listEvents.length === 0) {
           list.innerHTML = isAdmin()
-            ? `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Belum ada event. Tekan <b>+ Buat Event</b>.</div>`
+            ? `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Belum ada event. Tekan <b>+ Buat Catatan Keuangan</b>.</div>`
             : '';
           return;
         }
@@ -1743,7 +1772,7 @@
       const yearFilter = document.getElementById('ev-filter-year').value;
       const monthFilter = document.getElementById('ev-filter-month').value;
 
-      const filtered = visibleEvents.filter(ev => {
+      const filtered = statusFilteredEvents.filter(ev => {
         if (!ev.date) return yearFilter === 'all' && monthFilter === 'all';
         const d = new Date(ev.date + 'T00:00:00');
         const yMatch = yearFilter === 'all' || String(d.getFullYear()) === yearFilter;
@@ -1759,7 +1788,7 @@
       document.getElementById('dash-event-unpaid').textContent = unpaidCount;
 
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="surface-card rounded-3xl p-8 text-center text-zinc-500 text-sm">${isAdmin() ? 'Belum ada event di periode ini. Gunakan box <b>Buat Event Baru</b> di atas.' : 'Belum ada event di periode ini.'}</div>`;
+        list.innerHTML = `<div class="surface-card rounded-3xl p-8 text-center text-zinc-500 text-sm">${isAdmin() ? 'Belum ada event di periode ini. Gunakan box <b>Buat Catatan Keuangan Baru</b> di atas.' : 'Belum ada event di periode ini.'}</div>`;
         return;
       }
 
@@ -1870,7 +1899,7 @@
       } catch (e) {
         showToast('Gagal membuat event');
       } finally {
-        btn.disabled = false; btn.textContent = '+ Buat Event';
+        btn.disabled = false; btn.textContent = '+ Buat Catatan Keuangan';
       }
     };
 
