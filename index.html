@@ -372,29 +372,29 @@
             <!-- DESKTOP MAIN + RIGHT NOTIFIKASI PANEL -->
             <div class="event-layout-grid">
               <div class="min-w-0">
-            <!-- CREW DESKTOP SINGLE HERO BOX -->
+            <!-- CREW & PA HERO BOX -->
             <div id="crew-desktop-hero" class="hidden hero-gradient rounded-[28px] p-5 text-white mb-5">
               <div class="flex items-center justify-between gap-3 mb-4">
                 <div class="flex items-center gap-3 min-w-0">
                   <img id="crew-desk-avatar" src="" alt="" class="w-11 h-11 rounded-full object-cover border-2 border-white/40 bg-white/20 shrink-0 hidden" />
                   <div id="crew-desk-avatar-fallback" class="w-11 h-11 rounded-full bg-white/25 border border-white/30 flex items-center justify-center font-bold text-base shrink-0">U</div>
                   <div class="min-w-0">
-                    <p id="crew-desk-name" class="text-base font-bold truncate">Crew</p>
-                    <span class="inline-block mt-0.5 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 text-white">Crew</span>
+                    <p id="crew-desk-name" class="text-base font-bold truncate">User</p>
+                    <span id="crew-desk-role" class="inline-block mt-0.5 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 text-white">Crew</span>
                   </div>
                 </div>
-                <span class="glass-pill text-[10px] font-bold px-3 py-1 rounded-full">Event Aktif</span>
+                <span id="crew-desk-status" class="glass-pill text-[10px] font-bold px-3 py-1 rounded-full">Aktif</span>
               </div>
-              <p class="text-xs text-white/80">Saldo Event Aktif</p>
+              <p id="crew-desk-saldo-label" class="text-xs text-white/80">Saldo Event / PA Aktif</p>
               <p id="crew-desk-saldo" class="text-4xl font-extrabold tracking-tight mt-0.5">Rp 0</p>
               <div class="grid grid-cols-2 gap-3 mt-4">
                 <div class="glass-pill rounded-2xl px-4 py-2.5">
-                  <p class="text-[10px] text-white/75 uppercase tracking-wider">Pengeluaran</p>
-                  <p id="crew-desk-out" class="text-sm font-bold text-amber-100 mt-0.5 truncate">Rp 0</p>
-                </div>
-                <div class="glass-pill rounded-2xl px-4 py-2.5">
                   <p class="text-[10px] text-white/75 uppercase tracking-wider">Pemasukan</p>
                   <p id="crew-desk-in" class="text-sm font-bold text-emerald-200 mt-0.5 truncate">Rp 0</p>
+                </div>
+                <div class="glass-pill rounded-2xl px-4 py-2.5">
+                  <p class="text-[10px] text-white/75 uppercase tracking-wider">Pengeluaran</p>
+                  <p id="crew-desk-out" class="text-sm font-bold text-amber-100 mt-0.5 truncate">Rp 0</p>
                 </div>
               </div>
             </div>
@@ -476,9 +476,9 @@
             <!-- Filter Bar: Status (All Roles) + Category (PA & Admin) -->
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div id="ev-status-filter-wrap" class="flex items-center gap-1.5">
-                <button onclick="window.setEvStatusFilter('active')" id="ev-st-active" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-900 dark:bg-orange-500 text-white">Aktif</button>
+                <button onclick="window.setEvStatusFilter('all')" id="ev-st-all" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-900 dark:bg-orange-500 text-white">Semua</button>
+                <button onclick="window.setEvStatusFilter('active')" id="ev-st-active" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Aktif</button>
                 <button onclick="window.setEvStatusFilter('inactive')" id="ev-st-inactive" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Tidak Aktif</button>
-                <button onclick="window.setEvStatusFilter('all')" id="ev-st-all" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Semua</button>
               </div>
               <div id="ev-category-filter-wrap" class="hidden flex items-center gap-1.5">
                 <button onclick="window.setEvCategoryFilter('all')" id="ev-cat-all" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-900 dark:bg-orange-500 text-white">Semua</button>
@@ -1057,7 +1057,7 @@
     let currentTransactions = [];
     let adminTxOwnerFilter = 'all';
     let evCategoryFilter = 'all';
-    let evStatusFilter = 'active';
+    let evStatusFilter = 'all';
     let currentTxType = 'out';
     let editingTxId = null;
     let currentFilter = 'all';
@@ -1660,7 +1660,9 @@
       const crewDeskHero = document.getElementById('crew-desktop-hero');
 
       if (!isAdmin()) {
-        if (primaryLabel) primaryLabel.textContent = 'Saldo Event Aktif';
+        const roleLabel = isPA() ? 'Personal Assistant' : 'Crew';
+        const saldoLabelText = isPA() ? 'Saldo Event / PA Aktif' : 'Saldo Event Aktif';
+        if (primaryLabel) primaryLabel.textContent = saldoLabelText;
         if (primaryUnit) primaryUnit.textContent = '';
         document.getElementById('mob-dash-event-total').textContent = formatRp(activeSaldoSum);
         const mobOut = document.getElementById('mob-dash-out');
@@ -1668,7 +1670,34 @@
         if (mobOut) mobOut.textContent = formatRp(activeOutSum);
         if (mobIn) mobIn.textContent = formatRp(activeInSum);
         if (crewBoxes) { crewBoxes.classList.add('hidden'); crewBoxes.innerHTML = ''; }
-        if (crewDeskHero) crewDeskHero.classList.add('hidden');
+        if (crewDeskHero) {
+          crewDeskHero.classList.remove('hidden');
+          const cName = document.getElementById('crew-desk-name');
+          const cRole = document.getElementById('crew-desk-role');
+          const cStatus = document.getElementById('crew-desk-status');
+          const cSaldoLabel = document.getElementById('crew-desk-saldo-label');
+          const cSaldo = document.getElementById('crew-desk-saldo');
+          const cIn = document.getElementById('crew-desk-in');
+          const cOut = document.getElementById('crew-desk-out');
+          const cAv = document.getElementById('crew-desk-avatar');
+          const cFb = document.getElementById('crew-desk-avatar-fallback');
+          const displayName = currentUser?.displayName || currentUser?.email || roleLabel;
+          if (cName) cName.textContent = displayName;
+          if (cRole) cRole.textContent = roleLabel;
+          if (cStatus) cStatus.textContent = `${activeAll} Aktif`;
+          if (cSaldoLabel) cSaldoLabel.textContent = saldoLabelText;
+          if (cSaldo) cSaldo.textContent = formatRp(activeSaldoSum);
+          if (cIn) cIn.textContent = formatRp(activeInSum);
+          if (cOut) cOut.textContent = formatRp(activeOutSum);
+          if (currentUser?.photoURL && cAv && cFb) {
+            cAv.src = currentUser.photoURL;
+            cAv.classList.remove('hidden');
+            cFb.classList.add('hidden');
+          } else if (cFb) {
+            cFb.textContent = displayName.charAt(0).toUpperCase();
+            cFb.classList.remove('hidden');
+          }
+        }
 
         const headingLabel = evStatusFilter === 'active'
           ? 'Daftar Catatan Keuangan Aktif'
