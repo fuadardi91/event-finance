@@ -1016,6 +1016,14 @@
     }
 
     function isAdmin() { return currentUserRole === 'admin'; }
+    function isFirestorePermissionDenied(err) {
+      return err && (err.code === 'permission-denied' || String(err.message || '').toLowerCase().includes('permission'));
+    }
+    function isCurrentEventClosed() {
+      if (!currentEventId) return false;
+      const ev = events.find(e => e.id === currentEventId);
+      return Boolean(ev && ev.isClosed);
+    }
 
     function applyPreferences() {
       const savedTheme = localStorage.getItem('ef_theme') || 'light';
@@ -1589,7 +1597,10 @@
                 <span data-ev-bal="${ev.id}" class="text-sm font-extrabold leading-tight ${balColor}">${balText}</span>
               </div>
             </div>
-            <span class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>
+            ${ev.isClosed
+              ? `<span class="inline-flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30"><svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg><span>${ev.status}</span></span>`
+              : `<span class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>`
+            }
           </div>
           ${showSnapshot ? `
             <div class="text-[10px] font-bold px-2.5 py-1 rounded-xl ${getSettlementMeta(ev.settlementSnapshot.balance).badgeClass}">
@@ -1874,7 +1885,6 @@
     function renderDetailHeader() {
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
-      if (ev.isClosed) return showToast('Laporan sudah ditutup (Closed)');
       const closed = Boolean(ev.isClosed);
       document.getElementById('detail-title').textContent = ev.name;
       document.getElementById('detail-status-badge').textContent = ev.status || 'Aktif';
@@ -1932,7 +1942,7 @@
           });
           showToast('Laporan ditutup');
         } catch (e) {
-          showToast('Gagal menutup laporan');
+          showToast(isFirestorePermissionDenied(e) ? 'Akses ditolak server saat menutup laporan.' : 'Gagal menutup laporan');
         }
       }
     };
@@ -1970,8 +1980,9 @@
         return;
       }
 
+      const lockedForCrew = !isAdmin() && isCurrentEventClosed();
       list.innerHTML = [...filtered].reverse().map(tx => `
-        <div onclick="window.editTx('${tx.id}')" class="surface-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 cursor-pointer active:scale-[0.98] transition">
+        <div onclick="window.editTx('${tx.id}')" class="surface-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 ${lockedForCrew ? 'opacity-85 cursor-default' : 'cursor-pointer active:scale-[0.98]'} transition">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold ${tx.type === 'in' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-orange-500/15 text-orange-600 dark:text-orange-400'}">
               ${tx.type === 'in' ? '↙' : '↗'}
@@ -1989,7 +2000,10 @@
             <span class="text-sm font-bold ${tx.type === 'in' ? 'text-emerald-600 dark:text-emerald-400' : ''}">
               ${tx.type === 'in' ? '+' : '-'}${Number(tx.amount).toLocaleString('id-ID')}
             </span>
-            <button onclick="event.stopPropagation(); window.deleteTx('${tx.id}')" class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center text-xs active:scale-90 transition">✕</button>
+            ${lockedForCrew
+              ? `<span title="Terkunci" class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs">🔒</span>`
+              : `<button onclick="event.stopPropagation(); window.deleteTx('${tx.id}')" class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center text-xs active:scale-90 transition">✕</button>`
+            }
           </div>
         </div>
       `).join('');
@@ -2267,6 +2281,9 @@
     };
 
     window.editTx = function(txId) {
+      if (!isAdmin() && isCurrentEventClosed()) {
+        return showToast('Laporan sudah dikunci (Closed). Crew tidak bisa mengedit transaksi.');
+      }
       const tx = currentTransactions.find(t => t.id === txId);
       if (!tx) return;
       editingTxId = txId; currentTxType = tx.type; rawAmount = String(tx.amount);
@@ -2304,6 +2321,10 @@
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
 
+      if (!isAdmin() && ev.isClosed) {
+        return showToast('Laporan sudah dikunci (Closed). Crew tidak bisa mengubah transaksi.');
+      }
+
       const btn = document.getElementById('btn-save-tx');
       btn.disabled = true;
       let receiptUrl = existingNotaUrl || '';
@@ -2340,7 +2361,11 @@
         closeTxSheet();
         showToast('Transaksi tersimpan');
       } catch (e) {
-        showToast('Gagal menyimpan transaksi');
+        if (isFirestorePermissionDenied(e)) {
+          showToast('Laporan sudah dikunci, perubahan ditolak server.');
+        } else {
+          showToast('Gagal menyimpan transaksi');
+        }
       } finally {
         btn.disabled = false;
         applySheetTheme(currentTxType, Boolean(editingTxId));
@@ -2348,12 +2373,19 @@
     };
 
     window.deleteTx = async function(txId) {
+      if (!isAdmin() && isCurrentEventClosed()) {
+        return showToast('Laporan sudah dikunci (Closed). Crew tidak bisa menghapus transaksi.');
+      }
       if (!confirm('Hapus transaksi ini?')) return;
       try {
         await deleteDoc(doc(db, 'events', currentEventId, 'transactions', txId));
         showToast('Transaksi dihapus');
       } catch (e) {
-        showToast('Gagal menghapus');
+        if (isFirestorePermissionDenied(e)) {
+          showToast('Laporan sudah dikunci, hapus ditolak server.');
+        } else {
+          showToast('Gagal menghapus');
+        }
       }
     };
 
