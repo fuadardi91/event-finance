@@ -276,6 +276,10 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
               <span>Transaksi</span>
             </button>
+            <button onclick="switchTab('pa')" id="side-nav-pa" class="side-nav-btn hidden flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+              <span>Personal Assistant</span>
+            </button>
             <button onclick="switchTab('setting')" id="side-nav-setting" class="side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               <span>Setting</span>
@@ -788,6 +792,81 @@
           </div>
         </section>
 
+        <!-- ===== TAB 5: PERSONAL ASSISTANT (DAFTAR PA BULANAN) ===== -->
+        <section id="tab-pa" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-28 main-scroll-pad">
+            <div class="hero-gradient rounded-[28px] p-5 text-white mb-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-widest text-white/75">Personal Assistant</p>
+                  <h2 class="text-2xl font-extrabold tracking-tight mt-0.5">Daftar PA Bulanan</h2>
+                  <p class="text-xs text-white/80 mt-0.5">Kelola kas & transaksi bulanan Personal Assistant per bulan.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="pa-filter-year" onchange="window.renderPaList()" class="glass-pill text-xs font-bold px-3 py-2 rounded-xl text-white focus:outline-none">
+                    <option value="all" class="text-zinc-900">Semua Tahun</option>
+                  </select>
+                  <button onclick="openNewPaModal()" class="bg-white text-zinc-900 text-xs font-extrabold px-4 py-2 rounded-xl active:scale-95 transition">
+                    + Buat Bulan PA
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="pa-list" class="ev-cards-grid grid grid-cols-1 gap-3">
+              <div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Memuat daftar PA...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== TAB 6: TRANSAKSI PA ===== -->
+        <section id="tab-pa-transaksi" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-28 main-scroll-pad">
+            <div class="hero-gradient rounded-[28px] p-5 text-white mb-4">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="switchTab('pa')" class="w-7 h-7 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0" title="Kembali ke Daftar PA">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                    </button>
+                    <h2 id="pa-detail-title" class="text-base font-bold truncate">Bulan PA</h2>
+                    <span id="pa-detail-month-badge" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full">Januari</span>
+                  </div>
+                  <p id="pa-detail-subtitle" class="text-[11px] text-white/75 mt-1 pl-9">-</p>
+                </div>
+                <button onclick="deleteCurrentPa()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center hover:bg-rose-500/40 active:scale-95 transition" title="Hapus Bulan PA">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                </button>
+              </div>
+              <div class="mt-4">
+                <p class="text-[11px] text-white/75 uppercase tracking-wider">Sisa Saldo PA</p>
+                <p id="pa-detail-balance" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5">Rp 0</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 mt-4">
+                <div class="glass-pill rounded-2xl px-3.5 py-2">
+                  <p class="text-[10px] text-white/75 uppercase tracking-wider">Pemasukan</p>
+                  <p id="pa-detail-in" class="text-sm font-bold text-emerald-200 mt-0.5 truncate">Rp 0</p>
+                </div>
+                <div class="glass-pill rounded-2xl px-3.5 py-2">
+                  <p class="text-[10px] text-white/75 uppercase tracking-wider">Pengeluaran</p>
+                  <p id="pa-detail-out" class="text-sm font-bold text-amber-100 mt-0.5 truncate">Rp 0</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex gap-3 mb-4">
+              <button onclick="openPaTxSheet('out')" class="flex-1 orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-white active:scale-95 transition">
+                <span>↗</span> Pengeluaran PA
+              </button>
+              <button onclick="openPaTxSheet('in')" class="flex-1 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition">
+                <span>↙</span> Pemasukan PA
+              </button>
+            </div>
+
+            <div id="pa-tx-list" class="tx-cards-grid grid grid-cols-1 gap-2.5"></div>
+          </div>
+        </section>
+
         <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR ===== -->
         <div id="mobile-bottom-nav" class="absolute bottom-0 left-0 right-0 flex justify-center px-5 safe-bottom-nav pointer-events-none z-20">
           <nav class="floating-nav rounded-full p-1.5 flex items-center gap-1.5 pointer-events-auto">
@@ -802,6 +881,9 @@
             <button onclick="switchTab('notifikasi')" id="nav-notifikasi" class="hidden text-zinc-500 dark:text-zinc-400 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95">
               <span>🔔</span>
               <span>Summary</span>
+            </button>
+            <button onclick="switchTab('pa')" id="nav-pa" class="hidden text-zinc-500 dark:text-zinc-400 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95">
+              <span>PA</span>
             </button>
             <button onclick="switchTab('setting')" id="nav-setting" class="text-zinc-500 dark:text-zinc-400 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -822,6 +904,36 @@
         <div class="flex gap-2.5">
           <button onclick="closeNewEventModal()" class="flex-1 bg-zinc-200 dark:bg-zinc-800 py-3 rounded-2xl text-sm font-semibold">Batal</button>
           <button onclick="saveEvent()" id="btn-save-ev" class="flex-1 orange-btn text-white py-3 rounded-2xl text-sm font-bold">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: BUAT BULAN PA ==================== -->
+    <div id="modal-pa" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end justify-center">
+      <div class="w-full max-w-md surface-card rounded-t-[32px] p-5 safe-bottom-nav">
+        <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+        <h3 class="text-base font-bold mb-3">Buat Bulan Personal Assistant</h3>
+        <label class="block text-xs font-semibold text-zinc-500 mb-1">Bulan</label>
+        <select id="pa-month" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-3 focus:outline-none focus:border-orange-500">
+          <option value="0">Januari</option>
+          <option value="1">Februari</option>
+          <option value="2">Maret</option>
+          <option value="3">April</option>
+          <option value="4">Mei</option>
+          <option value="5">Juni</option>
+          <option value="6">Juli</option>
+          <option value="7">Agustus</option>
+          <option value="8">September</option>
+          <option value="9">Oktober</option>
+          <option value="10">November</option>
+          <option value="11">Desember</option>
+        </select>
+        <label class="block text-xs font-semibold text-zinc-500 mb-1">Tahun</label>
+        <input id="pa-year" type="number" value="2026" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-3 focus:outline-none focus:border-orange-500" />
+        <input id="pa-label" type="text" placeholder="Catatan opsional (mis. Kas Bulanan PA)" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-4 focus:outline-none focus:border-orange-500" />
+        <div class="flex gap-2.5">
+          <button onclick="closeNewPaModal()" class="flex-1 bg-zinc-200 dark:bg-zinc-800 py-3 rounded-2xl text-sm font-semibold">Batal</button>
+          <button onclick="savePaPeriod()" id="btn-save-pa" class="flex-1 orange-btn text-white py-3 rounded-2xl text-sm font-bold">Simpan</button>
         </div>
       </div>
     </div>
@@ -989,6 +1101,8 @@
     applyPreferences();
 
     function isAdmin() { return currentUserRole === 'admin'; }
+    function isPA() { return currentUserRole === 'pa'; }
+    function canAccessPA() { return currentUserRole === 'admin' || currentUserRole === 'pa'; }
 
     function getStatusBadgeClass(status) {
       if (status === 'Selesai') return 'bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300';
@@ -1026,7 +1140,7 @@
 
     window.switchTab = function(tab) {
       activeTab = tab;
-      ['event', 'transaksi', 'setting', 'notifikasi'].forEach(k => {
+      ['event', 'transaksi', 'setting', 'notifikasi', 'pa', 'pa-transaksi'].forEach(k => {
         const sec = document.getElementById('tab-' + k);
         const nav = document.getElementById('nav-' + k);
         const sideNav = document.getElementById('side-nav-' + k);
@@ -1138,7 +1252,7 @@
         currentUserRole = 'crew';
       }
 
-      const roleText = isAdmin() ? 'Super Admin' : 'Crew';
+      const roleText = isAdmin() ? 'Super Admin' : (isPA() ? 'Personal Assistant' : 'Crew');
       document.getElementById('dash-role-badge').textContent = roleText;
       document.getElementById('set-role-badge').textContent = roleText;
       document.getElementById('side-role-badge').textContent = roleText;
@@ -1155,6 +1269,16 @@
       const crewDeskHero = document.getElementById('crew-desktop-hero');
       const mobSubgrid = document.getElementById('mob-dash-subgrid');
       const mobAdminSubgrid = document.getElementById('mob-admin-subgrid');
+      if (canAccessPA()) {
+        document.getElementById('side-nav-pa')?.classList.remove('hidden');
+        document.getElementById('nav-pa')?.classList.remove('hidden');
+        subscribePaPeriods();
+      } else {
+        document.getElementById('side-nav-pa')?.classList.add('hidden');
+        document.getElementById('nav-pa')?.classList.add('hidden');
+        if (activeTab === 'pa' || activeTab === 'pa-transaksi') switchTab('event');
+      }
+
       if (isAdmin()) {
         btnNewEv.classList.remove('hidden');
         inlineBox.classList.remove('hidden');
@@ -1206,6 +1330,7 @@
               </div>
               <select onchange="window.changeUserRole('${u.id}', this.value)" ${isSelf ? 'disabled' : ''} class="text-xs font-bold px-2.5 py-1.5 rounded-xl border ${uRole === 'admin' ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'} focus:outline-none">
                 <option value="crew" ${uRole === 'crew' ? 'selected' : ''}>Crew</option>
+                <option value="pa" ${uRole === 'pa' ? 'selected' : ''}>PA</option>
                 <option value="admin" ${uRole === 'admin' ? 'selected' : ''}>Admin</option>
               </select>
             </div>
@@ -1819,6 +1944,34 @@
     }
 
     function renderDetailHeader() {
+      if (txTargetMode === 'pa') {
+        const p = paPeriods.find(x => x.id === currentPaId);
+        if (!p) return;
+        const btnPa = document.getElementById('btn-save-tx');
+        btnPa.disabled = true; btnPa.textContent = 'Menyimpan...';
+        try {
+          const paCol = collection(db, 'pa_periods', currentPaId, 'transactions');
+          if (editingTxId) {
+            await updateDoc(doc(paCol, editingTxId), { category, amount });
+          } else {
+            await addDoc(paCol, {
+              type: currentTxType, category, amount,
+              date: new Date().toISOString().split('T')[0],
+              ownerId: currentUser.uid,
+              ownerName: currentUser.displayName || currentUser.email,
+              createdAt: Date.now()
+            });
+          }
+          closeTxSheet();
+          showToast('Transaksi PA tersimpan');
+        } catch (e) {
+          showToast('Gagal menyimpan transaksi PA');
+        } finally {
+          btnPa.disabled = false;
+          applySheetTheme(currentTxType, Boolean(editingTxId));
+        }
+        return;
+      }
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
       document.getElementById('detail-title').textContent = ev.name;
@@ -2245,6 +2398,7 @@
     }
 
     window.openTxSheet = function(type) {
+      txTargetMode = "event";
       if (!currentEventId) return showToast('Pilih event terlebih dahulu');
       editingTxId = null; currentTxType = type; rawAmount = '';
       selectedNotaFile = null; existingNotaUrl = '';
@@ -2283,6 +2437,168 @@
     window.pressBackspace = () => {
       rawAmount = rawAmount.slice(0, -1);
       document.getElementById('amount-display').textContent = parseInt(rawAmount || '0', 10).toLocaleString('id-ID');
+    };
+
+
+    let paPeriods = [];
+    let currentPaId = null;
+    let currentPaTransactions = [];
+    let paUnsubscribe = null;
+    let paTxUnsubscribe = null;
+    let txTargetMode = 'event';
+
+    function subscribePaPeriods() {
+      if (paUnsubscribe) paUnsubscribe();
+      const q = query(collection(db, 'pa_periods'), orderBy('createdAt', 'desc'));
+      paUnsubscribe = onSnapshot(q, (snapshot) => {
+        paPeriods = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        const sel = document.getElementById('pa-filter-year');
+        if (sel) {
+          const years = [...new Set(paPeriods.map(p => String(p.year || '')).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+          const prev = sel.value || 'all';
+          sel.innerHTML = `<option value="all" class="text-zinc-900">Semua Tahun</option>` + years.map(y => `<option value="${y}" class="text-zinc-900">${y}</option>`).join('');
+          sel.value = (years.includes(prev) || prev === 'all') ? prev : 'all';
+        }
+        window.renderPaList();
+      });
+    }
+
+    window.openNewPaModal = () => {
+      if (!canAccessPA()) return;
+      const now = new Date();
+      document.getElementById('pa-month').value = String(now.getMonth());
+      document.getElementById('pa-year').value = String(now.getFullYear());
+      document.getElementById('pa-label').value = '';
+      document.getElementById('modal-pa').classList.remove('hidden');
+    };
+    window.closeNewPaModal = () => document.getElementById('modal-pa').classList.add('hidden');
+
+    window.savePaPeriod = async function() {
+      if (!canAccessPA()) return;
+      const monthIdx = Number(document.getElementById('pa-month').value);
+      const year = String(document.getElementById('pa-year').value || new Date().getFullYear()).trim();
+      const label = document.getElementById('pa-label').value.trim();
+      const monthName = MONTH_NAMES[monthIdx] || 'Bulan';
+      const title = label ? `${monthName} ${year} — ${label}` : `${monthName} ${year}`;
+      const btn = document.getElementById('btn-save-pa');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      try {
+        await addDoc(collection(db, 'pa_periods'), {
+          title, monthIdx, monthName, year, label,
+          createdBy: currentUser.uid,
+          createdAt: Date.now()
+        });
+        closeNewPaModal();
+        showToast('Bulan PA berhasil dibuat');
+      } catch (e) {
+        showToast('Gagal membuat Bulan PA');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Simpan';
+      }
+    };
+
+    window.renderPaList = function() {
+      const list = document.getElementById('pa-list');
+      if (!list) return;
+      const yearFilter = document.getElementById('pa-filter-year')?.value || 'all';
+      const filtered = paPeriods.filter(p => yearFilter === 'all' || String(p.year) === yearFilter);
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Belum ada bulan PA. Tekan <b>+ Buat Bulan PA</b>.</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(p => `
+        <div onclick="window.openPaPeriod('${p.id}')" class="surface-card rounded-3xl p-4 cursor-pointer active:scale-[0.98] transition flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="font-bold text-sm truncate">${p.title}</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Bulan ${p.monthName} ${p.year}</p>
+          </div>
+          <span class="text-[11px] px-3 py-1 rounded-full font-bold shrink-0 bg-orange-500/15 text-orange-600 dark:text-orange-400">${p.monthName}</span>
+        </div>
+      `).join('');
+    };
+
+    window.openPaPeriod = function(id) {
+      currentPaId = id;
+      switchTab('pa-transaksi');
+      const p = paPeriods.find(x => x.id === id);
+      if (p) {
+        document.getElementById('pa-detail-title').textContent = p.title;
+        document.getElementById('pa-detail-month-badge').textContent = `${p.monthName} ${p.year}`;
+        document.getElementById('pa-detail-subtitle').textContent = `Catatan bulanan Personal Assistant`;
+      }
+      if (paTxUnsubscribe) paTxUnsubscribe();
+      const q = query(collection(db, 'pa_periods', id, 'transactions'));
+      paTxUnsubscribe = onSnapshot(q, (snap) => {
+        currentPaTransactions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        currentPaTransactions.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        let tin = 0, tout = 0;
+        currentPaTransactions.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
+        document.getElementById('pa-detail-in').textContent = formatRp(tin);
+        document.getElementById('pa-detail-out').textContent = formatRp(tout);
+        document.getElementById('pa-detail-balance').textContent = formatRp(tin - tout);
+        const listEl = document.getElementById('pa-tx-list');
+        if (currentPaTransactions.length === 0) {
+          listEl.innerHTML = `<div class="surface-card rounded-3xl text-center text-zinc-500 text-xs py-10 col-span-full">Belum ada transaksi PA di bulan ini.</div>`;
+          return;
+        }
+        listEl.innerHTML = [...currentPaTransactions].reverse().map(tx => `
+          <div onclick="window.editPaTx('${tx.id}')" class="surface-card rounded-2xl px-4 py-3 flex items-center justify-between gap-2 cursor-pointer active:scale-[0.98] transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold ${tx.type === 'in' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-orange-500/15 text-orange-600 dark:text-orange-400'}">${tx.type === 'in' ? '↙' : '↗'}</div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold truncate">${tx.category}</p>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">${tx.date || '-'} • ${tx.ownerName || '-'}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-bold ${tx.type === 'in' ? 'text-emerald-600 dark:text-emerald-400' : ''}">${tx.type === 'in' ? '+' : '-'}${Number(tx.amount).toLocaleString('id-ID')}</span>
+              <button onclick="event.stopPropagation(); window.deletePaTx('${tx.id}')" class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center text-xs">✕</button>
+            </div>
+          </div>
+        `).join('');
+      });
+    };
+
+    window.deleteCurrentPa = async function() {
+      if (!canAccessPA() || !currentPaId) return;
+      if (!confirm('Hapus bulan PA ini?')) return;
+      await deleteDoc(doc(db, 'pa_periods', currentPaId));
+      currentPaId = null;
+      switchTab('pa');
+      showToast('Bulan PA dihapus');
+    };
+
+    window.openPaTxSheet = function(type) {
+      if (!currentPaId) return;
+      txTargetMode = 'pa';
+      editingTxId = null; currentTxType = type; rawAmount = '';
+      selectedNotaFile = null; existingNotaUrl = '';
+      document.getElementById('nota-file-input').value = '';
+      updateNotaUI();
+      document.getElementById('amount-display').textContent = '0';
+      document.getElementById('tx-category').value = '';
+      applySheetTheme(type, false); renderSheetChips(type);
+      document.getElementById('sheet-tx').classList.remove('hidden');
+    };
+
+    window.editPaTx = function(txId) {
+      const tx = currentPaTransactions.find(t => t.id === txId);
+      if (!tx) return;
+      txTargetMode = 'pa';
+      editingTxId = txId; currentTxType = tx.type; rawAmount = String(tx.amount);
+      selectedNotaFile = null; existingNotaUrl = tx.receiptUrl || '';
+      document.getElementById('nota-file-input').value = '';
+      updateNotaUI();
+      document.getElementById('amount-display').textContent = Number(tx.amount).toLocaleString('id-ID');
+      document.getElementById('tx-category').value = tx.category;
+      applySheetTheme(tx.type, true); renderSheetChips(tx.type);
+      document.getElementById('sheet-tx').classList.remove('hidden');
+    };
+
+    window.deletePaTx = async function(txId) {
+      if (!confirm('Hapus transaksi PA ini?')) return;
+      await deleteDoc(doc(db, 'pa_periods', currentPaId, 'transactions', txId));
+      showToast('Transaksi PA dihapus');
     };
 
     window.saveTx = async function() {
