@@ -89,25 +89,45 @@
     }
 
     .floating-nav {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(24, 24, 27, 0.08);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
     }
     html.dark .floating-nav {
-      background: rgba(24, 24, 27, 0.92);
+      background: rgba(24, 24, 27, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
     }
 
-    .nav-btn-active {
-      background-color: #18181B;
-      color: #FFFFFF;
+    .mob-tab-btn {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 18px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #71717A;
+      transition: all 0.18s ease;
     }
-    html.dark .nav-btn-active {
+    html.dark .mob-tab-btn {
+      color: #A1A1AA;
+    }
+    .mob-tab-active {
+      background-color: #18181B;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 16px -6px rgba(24, 24, 27, 0.45);
+    }
+    html.dark .mob-tab-active {
       background-color: #F97316;
-      color: #FFFFFF;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 18px -6px rgba(249, 115, 22, 0.65);
     }
 
     .side-nav-btn {
@@ -202,6 +222,11 @@
     .desktop-mode .ev-cards-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+    .desktop-mode .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
 
     /* Mobile layout helpers */
     .desktop-only-block {
@@ -224,7 +249,7 @@
     }
 
     .safe-top { padding-top: max(1.25rem, env(safe-area-inset-top)); }
-    .safe-bottom-nav { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    .safe-bottom-nav { padding-bottom: max(0.85rem, env(safe-area-inset-bottom)); }
     .sheet-backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(6px); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -291,6 +316,10 @@
             <button onclick="switchTab('transaksi')" id="side-nav-transaksi" class="side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
               <span>Transaksi</span>
+            </button>
+            <button onclick="switchTab('summary')" id="side-nav-summary" class="side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+              <span>Summary</span>
             </button>
             <button onclick="switchTab('setting')" id="side-nav-setting" class="side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -449,7 +478,7 @@
                     <p class="text-[10px] font-bold uppercase tracking-widest text-orange-500">Ringkasan</p>
                     <h2 class="text-base font-extrabold tracking-tight">Notifikasi</h2>
                   </div>
-                  <span id="notif-updated-badge" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">Live</span>
+                  <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">Live</span>
                 </div>
 
                 <div class="flex-1 flex flex-col gap-5 overflow-y-auto no-scrollbar">
@@ -651,7 +680,43 @@
           </div>
         </section>
 
-        <!-- ===== TAB 3: SETTING ===== -->
+        <!-- ===== TAB 3: SUMMARY ===== -->
+        <section id="tab-summary" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-28 main-scroll-pad space-y-4">
+            <div class="hero-gradient rounded-[28px] p-5 text-white flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-white/75">Reimburse & Operasional</p>
+                <h1 class="text-xl font-extrabold tracking-tight mt-0.5">Summary</h1>
+                <p id="summary-scope-text" class="text-xs text-white/80 mt-1">Menampilkan semua user</p>
+              </div>
+              <span class="glass-pill text-[10px] font-bold px-3 py-1 rounded-full shrink-0">Live</span>
+            </div>
+
+            <div class="summary-grid flex flex-col gap-4">
+              <div class="rounded-3xl bg-rose-500/[0.06] border border-rose-500/25 p-4 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400 uppercase tracking-wide">Perlu Reimburse</span>
+                  <span id="summary-reimburse-count" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400">0</span>
+                </div>
+                <div id="summary-reimburse-list" class="space-y-2.5">
+                  <p class="text-xs text-zinc-500">Memuat data...</p>
+                </div>
+              </div>
+
+              <div class="rounded-3xl bg-sky-500/[0.06] border border-sky-500/25 p-4 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-extrabold text-sky-600 dark:text-sky-400 uppercase tracking-wide">Kembalikan Operasional</span>
+                  <span id="summary-return-count" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400">0</span>
+                </div>
+                <div id="summary-return-list" class="space-y-2.5">
+                  <p class="text-xs text-zinc-500">Memuat data...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== TAB 4: SETTING ===== -->
         <section id="tab-setting" class="hidden flex-1 flex flex-col h-full overflow-hidden">
           <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-28 main-scroll-pad space-y-4">
             <div class="hero-gradient rounded-[28px] p-5 text-white">
@@ -715,18 +780,22 @@
           </div>
         </section>
 
-        <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR ===== -->
-        <div id="mobile-bottom-nav" class="absolute bottom-0 left-0 right-0 flex justify-center px-5 safe-bottom-nav pointer-events-none z-20">
-          <nav class="floating-nav rounded-full p-1.5 flex items-center gap-1.5 pointer-events-auto">
-            <button onclick="switchTab('event')" id="nav-event" class="nav-btn-active flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95">
+        <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR (4 MENU: LOGO ATAS, TEKS KECIL BAWAH) ===== -->
+        <div id="mobile-bottom-nav" class="absolute bottom-0 left-0 right-0 flex justify-center px-3 safe-bottom-nav pointer-events-none z-20">
+          <nav class="floating-nav w-full rounded-3xl p-1 flex items-center gap-1 pointer-events-auto">
+            <button onclick="switchTab('event')" id="nav-event" class="mob-tab-btn mob-tab-active">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
               <span>Event</span>
             </button>
-            <button onclick="switchTab('transaksi')" id="nav-transaksi" class="text-zinc-500 dark:text-zinc-400 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95">
+            <button onclick="switchTab('transaksi')" id="nav-transaksi" class="mob-tab-btn">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
               <span>Transaksi</span>
             </button>
-            <button onclick="switchTab('setting')" id="nav-setting" class="text-zinc-500 dark:text-zinc-400 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95">
+            <button onclick="switchTab('summary')" id="nav-summary" class="mob-tab-btn">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+              <span>Summary</span>
+            </button>
+            <button onclick="switchTab('setting')" id="nav-setting" class="mob-tab-btn">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               <span>Setting</span>
             </button>
@@ -841,6 +910,7 @@
     let events = [];
     let eventBalances = {};
     let eventCashflows = {};
+    let eventUserSummaries = {};
     let currentEventId = null;
     let currentTransactions = [];
     let adminTxOwnerFilter = 'all';
@@ -855,7 +925,6 @@
     document.getElementById('ev-inline-date').value = todayStr;
     document.getElementById('ev-date').value = todayStr;
 
-    // Compact Hero on Scroll (Transaksi): hanya Pemasukan & Pengeluaran hilang, label saldo mengecil
     const txScrollArea = document.getElementById('tx-scroll-area');
     const txActiveContent = document.getElementById('tx-active-content');
     txScrollArea?.addEventListener('scroll', () => {
@@ -908,6 +977,7 @@
       }
 
       renderDashboard();
+      renderSummaryTab();
       if (currentEventId && activeTab === 'transaksi') renderDetail();
     }
 
@@ -961,23 +1031,25 @@
 
     window.switchTab = function(tab) {
       activeTab = tab;
-      ['event', 'transaksi', 'setting'].forEach(k => {
+      ['event', 'transaksi', 'summary', 'setting'].forEach(k => {
         const sec = document.getElementById('tab-' + k);
         const nav = document.getElementById('nav-' + k);
         const sideNav = document.getElementById('side-nav-' + k);
         if (k === tab) {
           sec.classList.remove('hidden');
-          if (nav) nav.className = 'nav-btn-active flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95';
+          if (nav) nav.className = 'mob-tab-btn mob-tab-active';
           if (sideNav) sideNav.className = 'side-nav-btn side-nav-btn-active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left';
         } else {
           sec.classList.add('hidden');
-          if (nav) nav.className = 'text-zinc-500 dark:text-zinc-400 flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all active:scale-95';
+          if (nav) nav.className = 'mob-tab-btn';
           if (sideNav) sideNav.className = 'side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left';
         }
       });
       document.getElementById('share-menu')?.classList.add('hidden');
 
-      if (tab === 'transaksi') {
+      if (tab === 'summary') {
+        renderSummaryTab();
+      } else if (tab === 'transaksi') {
         if (txScrollArea) txScrollArea.scrollTop = 0;
         txActiveContent?.classList.remove('tx-compact');
         if (!currentEventId) {
@@ -1158,7 +1230,8 @@
         events = snapshot.docs.map(d => ({
           id: d.id,
           ...d.data(),
-          status: d.data().status || 'Aktif'
+          status: d.data().status || 'Aktif',
+          settlementAcks: d.data().settlementAcks || {}
         }));
         setSyncStatus(true, 'Online');
         populateYearFilterOptions();
@@ -1175,8 +1248,6 @@
         }
       }, () => setSyncStatus(false, 'Error'));
     }
-
-    let eventUserSummaries = {};
 
     function updateMobileActiveHeroSummary() {
       let totalIn = 0;
@@ -1232,9 +1303,76 @@
       eventUserSummaries = nextSummaries;
       updateMobileActiveHeroSummary();
       renderEventNotificationPanel();
+      renderSummaryTab();
     }
 
-    function groupByUserForNotif(items) {
+    function isItemOwnedByCurrentUser(item) {
+      if (!currentUser) return false;
+      if (item.ownerId && item.ownerId === currentUser.uid) return true;
+      const myName = (currentUser.displayName || '').trim().toLowerCase();
+      const myEmail = (currentUser.email || '').trim().toLowerCase();
+      const itemName = (item.userName || '').trim().toLowerCase();
+      return Boolean(itemName && (itemName === myName || itemName === myEmail));
+    }
+
+    function buildSummaryBuckets() {
+      const reimburseItems = [];
+      const returnItems = [];
+
+      events.forEach(ev => {
+        const evName = ev.name || 'Event';
+        const acks = ev.settlementAcks || {};
+        const snapUsers = (ev.status === 'Selesai' || ev.status === 'Lunas') && ev.settlementSnapshot?.perUser;
+        const users = Array.isArray(snapUsers) && snapUsers.length > 0
+          ? snapUsers
+          : (eventUserSummaries[ev.id] || []);
+
+        if (users.length > 0) {
+          users.forEach(u => {
+            const bal = Number(u.balance || 0);
+            if (bal === 0) return;
+            const ownerKey = u.ownerId || (u.ownerName || 'crew').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+            const ackKey = `${bal < 0 ? 'reim' : 'ret'}_${ownerKey}`;
+            const item = {
+              eventId: ev.id,
+              eventName: evName,
+              ownerId: u.ownerId || '',
+              userName: u.ownerName || 'Crew',
+              amount: Math.abs(bal),
+              balance: bal,
+              ackKey,
+              checked: Boolean(acks[ackKey]?.checked),
+              checkedBy: acks[ackKey]?.checkedBy || ''
+            };
+            if (!isAdmin() && !isItemOwnedByCurrentUser(item)) return;
+            if (bal < 0) reimburseItems.push(item);
+            else returnItems.push(item);
+          });
+        } else if (eventBalances[ev.id] !== undefined) {
+          const bal = Number(eventBalances[ev.id] || 0);
+          if (bal === 0) return;
+          const ownerKey = currentUser?.uid || 'user';
+          const ackKey = `${bal < 0 ? 'reim' : 'ret'}_${ownerKey}`;
+          const item = {
+            eventId: ev.id,
+            eventName: evName,
+            ownerId: currentUser?.uid || '',
+            userName: currentUser?.displayName || currentUser?.email || 'Crew',
+            amount: Math.abs(bal),
+            balance: bal,
+            ackKey,
+            checked: Boolean(acks[ackKey]?.checked),
+            checkedBy: acks[ackKey]?.checkedBy || ''
+          };
+          if (bal < 0) reimburseItems.push(item);
+          else returnItems.push(item);
+        }
+      });
+
+      return { reimburseItems, returnItems };
+    }
+
+    function groupByUser(items) {
       const grouped = new Map();
       items.forEach(item => {
         const key = item.userName || 'Crew';
@@ -1246,6 +1384,101 @@
         g.entries.push(item);
       });
       return Array.from(grouped.values());
+    }
+
+    window.toggleSummaryAck = async function(eventId, ackKey, currentChecked) {
+      if (!currentUser) return;
+      const ev = events.find(e => e.id === eventId);
+      if (!ev) return;
+
+      const nextChecked = !currentChecked;
+      const ackPayload = nextChecked
+        ? {
+            checked: true,
+            checkedAt: Date.now(),
+            checkedBy: currentUser.displayName || currentUser.email || 'User',
+            checkedByUid: currentUser.uid
+          }
+        : {
+            checked: false,
+            checkedAt: null,
+            checkedBy: '',
+            checkedByUid: ''
+          };
+
+      ev.settlementAcks = { ...(ev.settlementAcks || {}), [ackKey]: ackPayload };
+      renderSummaryTab();
+      renderEventNotificationPanel();
+
+      try {
+        await updateDoc(doc(db, 'events', eventId), {
+          [`settlementAcks.${ackKey}`]: ackPayload
+        });
+        showToast(nextChecked ? 'Ditandai sudah selesai' : 'Centang dibatalkan');
+      } catch (e) {
+        showToast('Gagal menyimpan status centang');
+      }
+    };
+
+    function renderSummaryBucketList(el, groups, kind) {
+      if (!el) return;
+      if (!groups.length) {
+        el.innerHTML = `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-3 text-xs text-zinc-500">Tidak ada data ${kind === 'reimburse' ? 'reimburse' : 'pengembalian operasional'}.</div>`;
+        return;
+      }
+
+      const accentAmount = kind === 'reimburse'
+        ? 'text-rose-600 dark:text-rose-400'
+        : 'text-sky-600 dark:text-sky-400';
+
+      el.innerHTML = groups.map(grp => `
+        <div class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/70 dark:border-zinc-800 px-3.5 py-3">
+          <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-zinc-100 dark:border-zinc-800">
+            <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${grp.userName}</span>
+            <span class="text-xs font-extrabold ${accentAmount} shrink-0">${formatRp(grp.totalAmount)}</span>
+          </div>
+          <div class="space-y-1.5">
+            ${grp.entries.map(item => `
+              <div class="flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 ${item.checked ? 'bg-emerald-500/10' : 'hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60'} transition">
+                <div onclick="window.openEvent('${item.eventId}')" class="cursor-pointer min-w-0 flex-1">
+                  <p class="text-xs font-semibold truncate ${item.checked ? 'line-through text-zinc-400' : 'text-zinc-800 dark:text-zinc-200'}">${item.eventName}</p>
+                  <p class="text-[10px] ${item.checked ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-zinc-500'}">
+                    ${item.checked ? `Sudah ${kind === 'reimburse' ? 'direimburse' : 'dikembalikan'}${item.checkedBy ? ` • ${item.checkedBy}` : ''}` : `Nominal ${formatRp(item.amount)}`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); window.toggleSummaryAck('${item.eventId}', '${item.ackKey}', ${item.checked})"
+                  title="${item.checked ? 'Batalkan centang' : 'Tandai selesai'}"
+                  aria-label="Centang status"
+                  class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border transition active:scale-90 ${item.checked ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm' : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-500 hover:border-emerald-500 hover:text-emerald-500'}"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSummaryTab() {
+      const scopeEl = document.getElementById('summary-scope-text');
+      if (scopeEl) {
+        scopeEl.textContent = isAdmin()
+          ? 'Menampilkan semua user (Admin)'
+          : `Hanya data milik ${currentUser?.displayName || currentUser?.email || 'Anda'} (Crew)`;
+      }
+
+      const { reimburseItems, returnItems } = buildSummaryBuckets();
+      const reimGroups = groupByUser(reimburseItems);
+      const retGroups = groupByUser(returnItems);
+
+      document.getElementById('summary-reimburse-count').textContent = reimGroups.length;
+      document.getElementById('summary-return-count').textContent = retGroups.length;
+
+      renderSummaryBucketList(document.getElementById('summary-reimburse-list'), reimGroups, 'reimburse');
+      renderSummaryBucketList(document.getElementById('summary-return-list'), retGroups, 'return');
     }
 
     function renderEventNotificationPanel() {
@@ -1262,78 +1495,15 @@
       const retCountEl = document.getElementById('notif-return-count');
       if (!reimEl || !retEl) return;
 
-      const reimburseRaw = [];
-      const returnRaw = [];
-
-      events.forEach(ev => {
-        const evName = ev.name || 'Event';
-        const snapUsers = (ev.status === 'Selesai' || ev.status === 'Lunas') && ev.settlementSnapshot?.perUser;
-        const users = Array.isArray(snapUsers) && snapUsers.length > 0
-          ? snapUsers
-          : (eventUserSummaries[ev.id] || []);
-
-        if (users.length > 0) {
-          users.forEach(u => {
-            const bal = Number(u.balance || 0);
-            if (bal < 0) {
-              reimburseRaw.push({ eventId: ev.id, eventName: evName, userName: u.ownerName || 'Crew', amount: Math.abs(bal), balance: bal });
-            } else if (bal > 0) {
-              returnRaw.push({ eventId: ev.id, eventName: evName, userName: u.ownerName || 'Crew', amount: bal, balance: bal });
-            }
-          });
-        } else if (eventBalances[ev.id] !== undefined) {
-          const bal = Number(eventBalances[ev.id] || 0);
-          if (bal < 0) {
-            reimburseRaw.push({ eventId: ev.id, eventName: evName, userName: currentUser?.displayName || 'Crew', amount: Math.abs(bal), balance: bal });
-          } else if (bal > 0) {
-            returnRaw.push({ eventId: ev.id, eventName: evName, userName: currentUser?.displayName || 'Crew', amount: bal, balance: bal });
-          }
-        }
-      });
-
-      const reimburseGroups = groupByUserForNotif(reimburseRaw);
-      const returnGroups = groupByUserForNotif(returnRaw);
+      const { reimburseItems, returnItems } = buildSummaryBuckets();
+      const reimburseGroups = groupByUser(reimburseItems);
+      const returnGroups = groupByUser(returnItems);
 
       reimCountEl.textContent = reimburseGroups.length;
       retCountEl.textContent = returnGroups.length;
 
-      reimEl.innerHTML = reimburseGroups.length === 0
-        ? `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-2.5 text-[11px] text-zinc-500">Tidak ada yang perlu direimburse.</div>`
-        : reimburseGroups.map(grp => `
-          <div class="rounded-xl bg-white dark:bg-zinc-900/90 border border-rose-500/20 px-3 py-2.5">
-            <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-zinc-100 dark:border-zinc-800">
-              <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${grp.userName}</span>
-              <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400 shrink-0">${formatRp(grp.totalAmount)}</span>
-            </div>
-            <div class="space-y-1">
-              ${grp.entries.map(item => `
-                <div onclick="window.openEvent('${item.eventId}')" class="cursor-pointer flex items-center justify-between gap-2 text-[11px] hover:bg-rose-500/5 rounded-lg px-1 py-0.5 transition">
-                  <span class="text-zinc-600 dark:text-zinc-300 truncate">${item.eventName}</span>
-                  <span class="font-bold text-rose-600 dark:text-rose-400 shrink-0">Saldo ${item.balance}</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `).join('');
-
-      retEl.innerHTML = returnGroups.length === 0
-        ? `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-2.5 text-[11px] text-zinc-500">Tidak ada sisa operasional yang perlu dikembalikan.</div>`
-        : returnGroups.map(grp => `
-          <div class="rounded-xl bg-white dark:bg-zinc-900/90 border border-sky-500/20 px-3 py-2.5">
-            <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-zinc-100 dark:border-zinc-800">
-              <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${grp.userName}</span>
-              <span class="text-xs font-extrabold text-sky-600 dark:text-sky-400 shrink-0">${formatRp(grp.totalAmount)}</span>
-            </div>
-            <div class="space-y-1">
-              ${grp.entries.map(item => `
-                <div onclick="window.openEvent('${item.eventId}')" class="cursor-pointer flex items-center justify-between gap-2 text-[11px] hover:bg-sky-500/5 rounded-lg px-1 py-0.5 transition">
-                  <span class="text-zinc-600 dark:text-zinc-300 truncate">${item.eventName}</span>
-                  <span class="font-bold text-sky-600 dark:text-sky-400 shrink-0">Saldo ${item.balance}</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `).join('');
+      renderSummaryBucketList(reimEl, reimburseGroups, 'reimburse');
+      renderSummaryBucketList(retEl, returnGroups, 'return');
     }
 
     function populateYearFilterOptions() {
@@ -1534,8 +1704,11 @@
         currentTransactions.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
         eventCashflows[eventId] = { in: tin, out: tout };
         eventBalances[eventId] = tin - tout;
+        eventUserSummaries[eventId] = computePerUserSettlement(currentTransactions);
         applyEventBalanceUI(eventId);
         updateMobileActiveHeroSummary();
+        renderEventNotificationPanel();
+        renderSummaryTab();
 
         populateAdminUserFilter();
         renderDetail();
