@@ -27,7 +27,7 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; user-select: none; }
-    input, textarea { user-select: text; }
+    input, textarea, select { user-select: text; }
     html, body {
       height: 100%;
       overflow: hidden;
@@ -95,22 +95,50 @@
     <!-- Hidden File Input for Nota Upload -->
     <input type="file" id="nota-file-input" accept="image/*" class="hidden" />
 
+    <!-- ==================== VIEW 0: LOGIN ==================== -->
+    <div id="view-login" class="flex-1 flex flex-col items-center justify-center px-6 h-full relative">
+      <div class="bento-card bento-glow rounded-3xl p-7 w-full text-center">
+        <div class="w-16 h-16 rounded-2xl orange-btn flex items-center justify-center mx-auto mb-5 text-2xl font-bold text-white shadow-lg">
+          EF
+        </div>
+        <h1 class="text-2xl font-bold text-white tracking-tight">Event Finance</h1>
+        <p class="text-sm text-zinc-400 mt-1.5 mb-7">Catatan keuangan & nota event terpisah aman per akun Google tim.</p>
+
+        <button onclick="window.loginWithGoogle()" id="btn-google-login" class="w-full bg-white text-zinc-900 font-bold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-3 active:scale-95 transition shadow-md">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Masuk dengan Google
+        </button>
+        <p id="login-status" class="text-[11px] text-zinc-500 mt-4">Cukup login sekali — sesi tersimpan otomatis.</p>
+      </div>
+    </div>
+
     <!-- ==================== VIEW 1: DASHBOARD ==================== -->
-    <div id="view-dashboard" class="flex-1 flex flex-col h-full overflow-hidden">
+    <div id="view-dashboard" class="hidden flex-1 flex flex-col h-full overflow-hidden">
       <!-- Fixed Header -->
       <div class="shrink-0 px-4 safe-top pb-4 bg-[#080808] border-b border-white/[0.04] z-10">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-              <p id="sync-text" class="text-[10px] text-zinc-500 uppercase tracking-widest font-medium">Menghubungkan...</p>
+              <p id="sync-text" class="text-[10px] text-zinc-500 uppercase tracking-widest font-medium truncate">Menghubungkan...</p>
             </div>
             <h1 class="text-2xl font-bold text-white tracking-tight mt-0.5 truncate">Event Finance</h1>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <p id="user-display-name" class="text-[11px] text-zinc-400 truncate">-</p>
+              <span id="user-role-badge" class="hidden text-[9px] px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-400 border border-orange-500/30 font-bold uppercase tracking-wider">Admin</span>
+            </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="triggerImportCSV()" title="Import CSV" class="bg-zinc-900 border border-zinc-800 text-zinc-200 text-xs font-semibold px-3 py-2.5 rounded-2xl flex items-center gap-1.5 active:scale-95 transition">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="triggerImportCSV()" title="Import CSV" class="bg-zinc-900 border border-zinc-800 text-zinc-200 text-xs font-semibold px-2.5 py-2.5 rounded-2xl flex items-center gap-1 active:scale-95 transition">
               <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-              Import
+            </button>
+            <button onclick="window.logoutGoogle()" title="Keluar Akun" class="bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-rose-400 text-xs font-semibold px-2.5 py-2.5 rounded-2xl flex items-center active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
             </button>
             <button onclick="openEventModal()" class="orange-btn text-white text-sm font-semibold px-3.5 py-2.5 rounded-2xl flex items-center gap-1 active:scale-95 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -123,7 +151,7 @@
       <!-- Scrollable Content (Bento + List Event) -->
       <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 pt-5 safe-bottom">
         <!-- Bento Summary 2x2 -->
-        <div class="grid grid-cols-2 gap-3 mb-7">
+        <div class="grid grid-cols-2 gap-3 mb-5">
           <div class="bento-card bento-glow rounded-3xl p-4">
             <p class="text-xs text-zinc-400">Total Saldo</p>
             <p id="dash-total-balance" class="text-lg font-bold text-white mt-1.5 truncate">Rp 0</p>
@@ -141,6 +169,16 @@
           <div class="bento-card rounded-3xl p-4">
             <p class="text-xs text-zinc-400">Total Keluar</p>
             <p id="dash-total-out" class="text-base font-bold text-rose-400 mt-1.5 truncate">Rp 0</p>
+          </div>
+        </div>
+
+        <!-- Admin Filter Bar (Only visible for role: admin) -->
+        <div id="admin-filter-bar" class="hidden mb-4">
+          <div class="flex items-center justify-between gap-2 bg-zinc-900/90 border border-zinc-800 rounded-2xl px-3 py-2">
+            <span class="text-[11px] text-orange-400 font-semibold shrink-0">Filter Tim:</span>
+            <select id="admin-owner-select" onchange="window.setAdminOwnerFilter(this.value)" class="flex-1 bg-transparent text-xs text-white font-medium focus:outline-none truncate">
+              <option value="all" class="bg-zinc-900">Semua Anggota</option>
+            </select>
           </div>
         </div>
 
@@ -321,8 +359,11 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, orderBy
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, query, where, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -338,11 +379,18 @@
     const DRIVE_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbwyoIhrx7-KKAbNM2RtHmXFKRiyg8H4RXOoVs0Wf11cHP0MnJPrjdvU25y73gp9PiTwgA/exec";
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
 
     const OUT_CATS = ['Makan', 'Tiket Kereta', 'Grab', 'MRT/KRL', 'Cetak', 'Fee Crew', 'Jajan', 'Kopi'];
     const IN_CATS = ['Modal dr Devina', 'Modal dr Aryu', 'DP Klien', 'Pelunasan'];
     const STATUS_LIST = ['Aktif', 'Selesai', 'Lunas'];
+
+    let currentUser = null;
+    let currentUserRole = 'crew';
+    let eventsUnsubscribe = null;
+    let adminOwnerFilter = 'all';
 
     let events = [];
     let currentEventId = null;
@@ -378,12 +426,152 @@
     function setSyncStatus(ok, text) {
       const dot = document.getElementById('sync-dot');
       const label = document.getElementById('sync-text');
+      if (!dot || !label) return;
       if (ok) {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
         label.textContent = text || 'Online Sync';
       } else {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
         label.textContent = text || 'Offline / Error';
+      }
+    }
+
+    // ==================== AUTHENTICATION ====================
+    window.loginWithGoogle = async function() {
+      const statusEl = document.getElementById('login-status');
+      const btn = document.getElementById('btn-google-login');
+      btn.disabled = true;
+      statusEl.textContent = 'Membuka login Google...';
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = err.message || 'Gagal login Google. Coba lagi.';
+        showToast('Gagal login Google');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.logoutGoogle = async function() {
+      if (!confirm('Keluar dari akun ini?')) return;
+      if (eventsUnsubscribe) {
+        eventsUnsubscribe();
+        eventsUnsubscribe = null;
+      }
+      await signOut(auth);
+      showToast('Berhasil keluar');
+    };
+
+    window.setAdminOwnerFilter = function(val) {
+      adminOwnerFilter = val;
+      renderDashboard();
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        currentUserRole = 'crew';
+        events = [];
+        currentEventId = null;
+        document.getElementById('view-dashboard').classList.add('hidden');
+        document.getElementById('view-detail').classList.add('hidden');
+        document.getElementById('view-login').classList.remove('hidden');
+        return;
+      }
+
+      currentUser = user;
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-dashboard').classList.remove('hidden');
+      document.getElementById('user-display-name').textContent = user.displayName || user.email;
+
+      // Ambil atau buat profil user di koleksi `users`
+      try {
+        const userRef = doc(db, 'users', user.uid);
+        const snap = await getDoc(userRef);
+        if (snap.exists()) {
+          currentUserRole = snap.data().role || 'crew';
+        } else {
+          currentUserRole = 'crew';
+          await setDoc(userRef, {
+            name: user.displayName || user.email,
+            email: user.email || '',
+            role: 'crew',
+            createdAt: Date.now()
+          });
+        }
+      } catch (err) {
+        console.warn('Tidak dapat membaca/menulis users doc, default crew:', err);
+        currentUserRole = 'crew';
+      }
+
+      const roleBadge = document.getElementById('user-role-badge');
+      const adminFilterBar = document.getElementById('admin-filter-bar');
+      if (currentUserRole === 'admin') {
+        roleBadge.classList.remove('hidden');
+        adminFilterBar.classList.remove('hidden');
+      } else {
+        roleBadge.classList.add('hidden');
+        adminFilterBar.classList.add('hidden');
+      }
+
+      subscribeEvents();
+    });
+
+    function subscribeEvents() {
+      if (eventsUnsubscribe) {
+        eventsUnsubscribe();
+        eventsUnsubscribe = null;
+      }
+
+      const eventsCol = collection(db, 'events');
+      const q = currentUserRole === 'admin'
+        ? query(eventsCol, orderBy('createdAt', 'desc'))
+        : query(eventsCol, where('ownerId', '==', currentUser.uid));
+
+      eventsUnsubscribe = onSnapshot(q, (snapshot) => {
+        events = snapshot.docs.map(d => ({
+          id: d.id,
+          ...d.data(),
+          status: d.data().status || 'Aktif',
+          ownerId: d.data().ownerId || '',
+          ownerName: d.data().ownerName || 'Tanpa Nama',
+          notaFolderUrl: d.data().notaFolderUrl || '',
+          transactions: d.data().transactions || []
+        }));
+
+        // Sort client-side agar query `where` tidak butuh composite index Firestore
+        events.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        setSyncStatus(true, 'Online Sync');
+        if (currentUserRole === 'admin') updateAdminFilterOptions();
+
+        if (currentEventId) {
+          const stillExists = events.find(e => e.id === currentEventId);
+          if (stillExists) renderDetail();
+          else goDashboard();
+        } else {
+          renderDashboard();
+        }
+      }, (err) => {
+        console.error(err);
+        setSyncStatus(false, 'Cek Rules Firestore');
+        showToast('Gagal sync ke Firebase');
+      });
+    }
+
+    function updateAdminFilterOptions() {
+      const sel = document.getElementById('admin-owner-select');
+      if (!sel) return;
+      const owners = [...new Set(events.map(e => e.ownerName).filter(Boolean))].sort();
+      const prev = adminOwnerFilter;
+      sel.innerHTML = `<option value="all" class="bg-zinc-900">Semua Anggota (${events.length})</option>` +
+        owners.map(name => `<option value="${name}" class="bg-zinc-900">${name}</option>`).join('');
+      if (owners.includes(prev) || prev === 'all') {
+        sel.value = prev;
+      } else {
+        adminOwnerFilter = 'all';
+        sel.value = 'all';
       }
     }
 
@@ -457,7 +645,7 @@
       });
     }
 
-    async function uploadNotaToDrive(file, eventName, category) {
+    async function uploadNotaToDrive(file, ownerName, eventName, category) {
       const base64 = await compressImageToBase64(file);
       const safeCat = (category || 'nota').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
       const fileName = `${safeCat}_${Date.now()}.jpg`;
@@ -469,6 +657,7 @@
           'Content-Type': 'text/plain;charset=utf-8'
         },
         body: JSON.stringify({
+          ownerName: ownerName || 'Umum',
           eventName: eventName,
           fileName: fileName,
           mimeType: 'image/jpeg',
@@ -487,30 +676,6 @@
       return { url: json.url, folderUrl: json.folderUrl || '' };
     }
 
-    // Real-time Listener Firestore
-    const q = query(collection(db, 'events'), orderBy('createdAt', 'desc'));
-    onSnapshot(q, (snapshot) => {
-      events = snapshot.docs.map(d => ({
-        id: d.id,
-        ...d.data(),
-        status: d.data().status || 'Aktif',
-        notaFolderUrl: d.data().notaFolderUrl || '',
-        transactions: d.data().transactions || []
-      }));
-      setSyncStatus(true, 'Online Sync');
-      if (currentEventId) {
-        const stillExists = events.find(e => e.id === currentEventId);
-        if (stillExists) renderDetail();
-        else goDashboard();
-      } else {
-        renderDashboard();
-      }
-    }, (err) => {
-      console.error(err);
-      setSyncStatus(false, 'Cek Rules Firestore');
-      showToast('Gagal sync ke Firebase');
-    });
-
     function getEventTotals(ev) {
       let tin = 0, tout = 0;
       (ev.transactions || []).forEach(tx => {
@@ -521,8 +686,12 @@
     }
 
     function renderDashboard() {
+      const visibleEvents = (currentUserRole === 'admin' && adminOwnerFilter !== 'all')
+        ? events.filter(ev => ev.ownerName === adminOwnerFilter)
+        : events;
+
       let grandIn = 0, grandOut = 0, activeCount = 0;
-      events.forEach(ev => {
+      visibleEvents.forEach(ev => {
         const status = ev.status || 'Aktif';
         const { tin, tout } = getEventTotals(ev);
         if (status !== 'Lunas') {
@@ -534,18 +703,18 @@
 
       document.getElementById('dash-total-balance').textContent = formatRp(grandIn - grandOut);
       document.getElementById('dash-event-count').textContent = activeCount;
-      document.getElementById('dash-event-total-sub').textContent = `dari ${events.length} total event`;
+      document.getElementById('dash-event-total-sub').textContent = `dari ${visibleEvents.length} total event`;
       document.getElementById('dash-total-in').textContent = formatRp(grandIn);
       document.getElementById('dash-total-out').textContent = formatRp(grandOut);
 
       const list = document.getElementById('event-list');
-      if (events.length === 0) {
+      if (visibleEvents.length === 0) {
         list.innerHTML = `<div class="bento-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Belum ada event. Tekan <b>+ Event</b> atau <b>Import</b> CSV untuk mulai.</div>`;
         return;
       }
 
       const statusOrder = { 'Aktif': 0, 'Selesai': 1, 'Lunas': 2 };
-      const sortedEvents = [...events].sort((a, b) => {
+      const sortedEvents = [...visibleEvents].sort((a, b) => {
         const orderA = statusOrder[a.status || 'Aktif'] ?? 0;
         const orderB = statusOrder[b.status || 'Aktif'] ?? 0;
         if (orderA !== orderB) return orderA - orderB;
@@ -555,6 +724,9 @@
       list.innerHTML = sortedEvents.map(ev => {
         const { tin, tout, balance } = getEventTotals(ev);
         const status = ev.status || 'Aktif';
+        const ownerTag = currentUserRole === 'admin'
+          ? `<span class="text-[10px] text-orange-400/90 font-medium">· ${ev.ownerName}</span>`
+          : '';
         return `
           <div onclick="window.openEvent('${ev.id}')" class="bento-card bento-glow rounded-3xl p-4 cursor-pointer active:scale-[0.98] transition">
             <div class="flex items-start justify-between gap-2">
@@ -563,7 +735,7 @@
                   <h3 class="text-base font-bold text-white truncate">${ev.name}</h3>
                   <span class="text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0 ${getStatusBadgeClass(status)}">${status}</span>
                 </div>
-                <p class="text-[11px] text-zinc-500 mt-0.5">${ev.date || '-'} · ${(ev.transactions || []).length} transaksi</p>
+                <p class="text-[11px] text-zinc-500 mt-0.5">${ev.date || '-'} · ${(ev.transactions || []).length} transaksi ${ownerTag}</p>
               </div>
               <span class="text-xs font-bold px-2.5 py-1 rounded-xl ${balance >= 0 ? 'bg-orange-500/15 text-orange-400' : 'bg-rose-500/15 text-rose-400'} shrink-0">
                 ${formatRp(balance)}
@@ -585,7 +757,9 @@
       const status = ev.status || 'Aktif';
 
       document.getElementById('detail-title').textContent = ev.name;
-      document.getElementById('detail-date').textContent = ev.date || '-';
+      document.getElementById('detail-date').textContent = currentUserRole === 'admin'
+        ? `${ev.date || '-'} · ${ev.ownerName}`
+        : (ev.date || '-');
       document.getElementById('detail-balance').textContent = formatRp(balance);
       document.getElementById('detail-in').textContent = formatRp(tin);
       document.getElementById('detail-out').textContent = formatRp(tout);
@@ -669,7 +843,7 @@
 
     document.getElementById('csv-import-input').addEventListener('change', async (e) => {
       const file = e.target.files[0];
-      if (!file) return;
+      if (!file || !currentUser) return;
       try {
         const text = await file.text();
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -730,7 +904,7 @@
 
         showToast('Mengimpor ke Cloud...');
         for (const name of eventNames) {
-          const existing = events.find(ev => ev.name.toLowerCase() === name.toLowerCase());
+          const existing = events.find(ev => ev.ownerId === currentUser.uid && ev.name.toLowerCase() === name.toLowerCase());
           if (existing) {
             const merged = [...(existing.transactions || []), ...grouped[name].transactions];
             await updateDoc(doc(db, 'events', existing.id), { transactions: merged });
@@ -739,6 +913,9 @@
               name,
               date: grouped[name].date,
               status: 'Aktif',
+              ownerId: currentUser.uid,
+              ownerName: currentUser.displayName || currentUser.email,
+              notaFolderUrl: '',
               transactions: grouped[name].transactions,
               createdAt: Date.now()
             });
@@ -793,6 +970,7 @@
     };
 
     window.saveNewEvent = async function() {
+      if (!currentUser) return;
       const name = document.getElementById('ev-name').value.trim();
       const date = document.getElementById('ev-date').value;
       if (!name) {
@@ -807,6 +985,8 @@
           name,
           date,
           status: 'Aktif',
+          ownerId: currentUser.uid,
+          ownerName: currentUser.displayName || currentUser.email,
           notaFolderUrl: '',
           transactions: [],
           createdAt: Date.now()
@@ -932,7 +1112,7 @@
       if (selectedNotaFile) {
         btn.textContent = 'Mengompres & upload nota...';
         try {
-          const uploadRes = await uploadNotaToDrive(selectedNotaFile, ev.name, category);
+          const uploadRes = await uploadNotaToDrive(selectedNotaFile, ev.ownerName || currentUser.displayName, ev.name, category);
           receiptUrl = uploadRes.url;
           if (uploadRes.folderUrl) notaFolderUrl = uploadRes.folderUrl;
         } catch (err) {
@@ -1012,7 +1192,7 @@
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
       const { tin, tout, balance } = getEventTotals(ev);
-      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nTanggal: ${ev.date}\nStatus: ${ev.status || 'Aktif'}\n`;
+      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nTanggal: ${ev.date}\nPIC: ${ev.ownerName || '-'}\nStatus: ${ev.status || 'Aktif'}\n`;
       if (ev.notaFolderUrl) {
         text += `Folder Nota: ${ev.notaFolderUrl}\n`;
       }
@@ -1033,6 +1213,7 @@
       const { tin, tout, balance } = getEventTotals(ev);
       let csv = `Event,"${ev.name}"\n`;
       csv += `Tanggal,"${ev.date || '-'}"\n`;
+      csv += `PIC,"${ev.ownerName || '-'}"\n`;
       csv += `Status,"${ev.status || 'Aktif'}"\n`;
       csv += `Folder Nota,"${ev.notaFolderUrl || ''}"\n`;
       csv += `Pemasukan,${tin}\nPengeluaran,${tout}\nSisa Saldo,${balance}\n\n`;
@@ -1075,6 +1256,7 @@
           <table border="1" cellspacing="0" cellpadding="6">
             <tr><td><b>Event</b></td><td colspan="3">${ev.name}</td></tr>
             <tr><td><b>Tanggal</b></td><td colspan="3">${ev.date || '-'}</td></tr>
+            <tr><td><b>PIC</b></td><td colspan="3">${ev.ownerName || '-'}</td></tr>
             <tr><td><b>Status</b></td><td colspan="3">${ev.status || 'Aktif'}</td></tr>
             ${folderRow}
             <tr><td><b>Total Pemasukan</b></td><td colspan="3">${tin}</td></tr>
