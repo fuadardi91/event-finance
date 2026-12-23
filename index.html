@@ -576,9 +576,14 @@
                       </button>
                       <div class="min-w-0">
                         <h2 id="detail-title" class="text-base sm:text-lg font-bold truncate leading-tight">Nama Event</h2>
-                        <button onclick="window.cycleEventStatus()" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-1 inline-flex items-center">
-                          <span id="detail-status-badge">Aktif</span>
-                        </button>
+                        <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                          <button onclick="window.cycleEventStatus()" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center">
+                            <span id="detail-status-badge">Aktif</span>
+                          </button>
+                          <button id="btn-close-report" onclick="window.toggleCloseReport()" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 hover:bg-white/25 active:scale-95 transition">
+                            <span id="btn-close-report-text">🔒 Close Laporan</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -622,7 +627,7 @@
                 </div>
 
                 <!-- Box 2: Compact Action Buttons (Desktop only) -->
-                <div class="desktop-only-block surface-card rounded-[28px] p-4 flex-col justify-center gap-2.5">
+                <div id="tx-desktop-action-box" class="desktop-only-block surface-card rounded-[28px] p-4 flex-col justify-center gap-2.5">
                   <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 text-center">Catat Transaksi</p>
                   <button onclick="openTxSheet('out')" class="orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold text-white active:scale-95 transition">
                     <span class="text-base">↗</span> Catat Pengeluaran
@@ -707,7 +712,7 @@
             </div>
 
             <!-- MOBILE ACTION BAR (DI ATAS FLOATING TAB MENU) -->
-            <div class="mobile-only-flex shrink-0 gap-3 px-4 pt-2.5 pb-24 bg-[#F5F5F7]/95 dark:bg-[#0D0D0F]/95 backdrop-blur-md border-t border-zinc-200/70 dark:border-zinc-800/80 z-10">
+            <div id="tx-mobile-action-bar" class="mobile-only-flex shrink-0 gap-3 px-4 pt-2.5 pb-24 bg-[#F5F5F7]/95 dark:bg-[#0D0D0F]/95 backdrop-blur-md border-t border-zinc-200/70 dark:border-zinc-800/80 z-10">
               <button onclick="openTxSheet('out')" class="flex-1 orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-white active:scale-95 transition">
                 <span>↗</span> Pengeluaran
               </button>
@@ -1869,9 +1874,68 @@
     function renderDetailHeader() {
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
+      if (ev.isClosed) return showToast('Laporan sudah ditutup (Closed)');
+      const closed = Boolean(ev.isClosed);
       document.getElementById('detail-title').textContent = ev.name;
       document.getElementById('detail-status-badge').textContent = ev.status || 'Aktif';
+
+      const closeBtn = document.getElementById('btn-close-report');
+      const closeBtnText = document.getElementById('btn-close-report-text');
+      if (closeBtn && closeBtnText) {
+        if (closed) {
+          closeBtnText.textContent = isAdmin() ? '🔓 Reopen Laporan' : '🔒 Closed';
+          closeBtn.disabled = !isAdmin();
+          closeBtn.className = isAdmin()
+            ? 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 bg-amber-500/30 border-amber-300/50 hover:bg-amber-500/40 active:scale-95 transition'
+            : 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 opacity-75 cursor-default';
+        } else {
+          closeBtnText.textContent = '🔒 Close Laporan';
+          closeBtn.disabled = false;
+          closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 hover:bg-white/25 active:scale-95 transition';
+        }
+      }
+
+      const mobBar = document.getElementById('tx-mobile-action-bar');
+      const deskBox = document.getElementById('tx-desktop-action-box');
+      if (mobBar) mobBar.style.display = closed ? 'none' : '';
+      if (deskBox) deskBox.style.display = closed ? 'none' : '';
     }
+
+    window.toggleCloseReport = async function() {
+      if (!currentEventId) return;
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+
+      if (ev.isClosed) {
+        if (!isAdmin()) {
+          showToast('Hanya Admin yang dapat membuka kembali laporan.');
+          return;
+        }
+        if (!confirm('Buka kembali (Reopen) laporan event ini? Input pemasukan & pengeluaran akan diaktifkan lagi.')) return;
+        try {
+          await updateDoc(doc(db, 'events', ev.id), {
+            isClosed: false,
+            reopenedAt: Date.now(),
+            reopenedBy: currentUser.displayName || currentUser.email
+          });
+          showToast('Laporan dibuka kembali');
+        } catch (e) {
+          showToast('Gagal membuka laporan');
+        }
+      } else {
+        if (!confirm('Tutup laporan event ini? Setelah ditutup, pemasukan & pengeluaran tidak bisa ditambah lagi.')) return;
+        try {
+          await updateDoc(doc(db, 'events', ev.id), {
+            isClosed: true,
+            closedAt: Date.now(),
+            closedBy: currentUser.displayName || currentUser.email
+          });
+          showToast('Laporan ditutup');
+        } catch (e) {
+          showToast('Gagal menutup laporan');
+        }
+      }
+    };
 
     function renderDetail() {
       renderDetailHeader();
@@ -2190,6 +2254,8 @@
 
     window.openTxSheet = function(type) {
       if (!currentEventId) return showToast('Pilih event terlebih dahulu');
+      const curEv = events.find(e => e.id === currentEventId);
+      if (curEv?.isClosed) return showToast('Laporan sudah ditutup (Closed)');
       editingTxId = null; currentTxType = type; rawAmount = '';
       selectedNotaFile = null; existingNotaUrl = '';
       document.getElementById('nota-file-input').value = '';
