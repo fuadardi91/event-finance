@@ -180,6 +180,11 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
+    /* Hide mobile bottom nav when on Transaksi tab */
+    .tx-tab-active #mobile-bottom-nav {
+      display: none !important;
+    }
+
     /* Mobile layout helpers */
     .desktop-only-block {
       display: none;
@@ -202,7 +207,7 @@
 
     .safe-top { padding-top: max(1.25rem, env(safe-area-inset-top)); }
     .safe-bottom-nav { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-    .sheet-backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(6px); }
+    .sheet-backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(6px); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .scroll-area { -webkit-overflow-scrolling: touch; }
@@ -299,11 +304,10 @@
 
         <!-- ===== TAB 1: EVENT ===== -->
         <section id="tab-event" class="flex-1 flex flex-col h-full overflow-hidden">
-          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-28 main-scroll-pad">
-
-            <!-- MOBILE HERO (Previous Style) -->
-            <div class="mobile-only-block hero-gradient rounded-[28px] p-5 text-white mb-5">
-              <div class="flex items-center justify-between gap-3 mb-5">
+          <!-- MOBILE FIXED TOP (Hero + Header Daftar Event, diam saat list di-scroll) -->
+          <div class="mobile-only-block shrink-0 px-4 safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-10">
+            <div class="hero-gradient rounded-[28px] p-5 text-white mb-4">
+              <div class="flex items-center justify-between gap-3 mb-4">
                 <div class="flex items-center gap-3 min-w-0">
                   <img id="dash-avatar" src="" alt="" class="w-11 h-11 rounded-full object-cover border-2 border-white/40 bg-white/20 shrink-0 hidden" />
                   <div id="dash-avatar-fallback" class="w-11 h-11 rounded-full bg-white/25 border border-white/30 flex items-center justify-center font-bold text-base shrink-0">U</div>
@@ -318,110 +322,109 @@
                   <span id="mob-sync-text" class="text-[10px] font-semibold">Sync</span>
                 </div>
               </div>
-              <p class="text-xs text-white/80">Total Daftar Event</p>
+              <p class="text-xs text-white/80">Saldo Event Aktif</p>
               <div class="flex items-baseline gap-2 mt-0.5">
-                <span id="mob-dash-event-total" class="text-4xl font-extrabold tracking-tight">0</span>
-                <span class="text-sm font-medium text-white/80">Event</span>
+                <span id="mob-dash-active-balance" class="text-3xl font-extrabold tracking-tight">Rp 0</span>
               </div>
               <div class="grid grid-cols-2 gap-2.5 mt-4">
                 <div class="glass-pill rounded-2xl px-3.5 py-2.5">
-                  <p class="text-[10px] text-white/75">Sedang Berjalan</p>
-                  <p class="text-lg font-bold mt-0.5"><span id="mob-dash-event-active">0</span> <span class="text-[11px] font-normal text-white/80">Aktif</span></p>
+                  <p class="text-[10px] text-white/75">Pengeluaran</p>
+                  <p id="mob-dash-active-out" class="text-sm font-bold mt-0.5 text-amber-100 truncate">Rp 0</p>
                 </div>
                 <div class="glass-pill rounded-2xl px-3.5 py-2.5">
-                  <p class="text-[10px] text-white/75">Akses Data</p>
-                  <p id="mob-dash-access-label" class="text-sm font-bold mt-1 truncate">Data Saya</p>
+                  <p class="text-[10px] text-white/75">Pemasukan</p>
+                  <p id="mob-dash-active-in" class="text-sm font-bold mt-0.5 text-emerald-200 truncate">Rp 0</p>
                 </div>
               </div>
             </div>
 
-            <!-- MOBILE HEADER DAFTAR EVENT + BUTTON -->
-            <div class="mobile-only-block mb-3">
-              <div class="flex items-center justify-between">
-                <h2 class="text-base font-bold">Daftar Event</h2>
-                <button id="btn-new-event" onclick="openNewEventModal()" class="hidden orange-btn text-white text-xs font-bold px-3.5 py-2 rounded-full active:scale-95 transition">
-                  + Buat Event
-                </button>
-              </div>
+            <div class="flex items-center justify-between pt-1">
+              <h2 class="text-base font-bold">Daftar Event</h2>
+              <button id="btn-new-event" onclick="openNewEventModal()" class="hidden orange-btn text-white text-xs font-bold px-3.5 py-2 rounded-full active:scale-95 transition">
+                + Buat Event
+              </button>
             </div>
+          </div>
 
+          <!-- SCROLLABLE AREA (Mobile: hanya daftar event | Desktop: seluruh konten event) -->
+          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-2 desktop:safe-top pb-28 main-scroll-pad">
             <!-- DESKTOP MAIN + RIGHT NOTIFIKASI PANEL -->
             <div class="event-layout-grid">
               <div class="min-w-0">
-            <!-- DESKTOP 2-BOX HERO ROW -->
-            <div id="event-top-grid" class="desktop-only-block event-top-grid grid-cols-1 gap-4 mb-5">
-              <!-- Box 1: Total Daftar Event (No User Profile) -->
-              <div class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-white/75">Total Daftar Event</p>
-                    <div class="flex items-baseline gap-2 mt-1">
-                      <span id="dash-event-total" class="text-4xl font-extrabold tracking-tight">0</span>
-                      <span class="text-sm font-medium text-white/80">Event</span>
+                <!-- DESKTOP 2-BOX HERO ROW -->
+                <div id="event-top-grid" class="desktop-only-block event-top-grid grid-cols-1 gap-4 mb-5">
+                  <!-- Box 1: Total Daftar Event (No User Profile) -->
+                  <div class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-white/75">Total Daftar Event</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                          <span id="dash-event-total" class="text-4xl font-extrabold tracking-tight">0</span>
+                          <span class="text-sm font-medium text-white/80">Event</span>
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <select id="ev-filter-year" onchange="window.onEventFilterChange()" class="glass-pill text-[11px] font-bold px-2.5 py-1.5 rounded-xl text-white focus:outline-none">
+                          <option value="all" class="text-zinc-900">Semua Tahun</option>
+                        </select>
+                        <select id="ev-filter-month" onchange="window.onEventFilterChange()" class="glass-pill text-[11px] font-bold px-2.5 py-1.5 rounded-xl text-white focus:outline-none">
+                          <option value="all" class="text-zinc-900">Semua Bulan</option>
+                          <option value="0" class="text-zinc-900">Januari</option>
+                          <option value="1" class="text-zinc-900">Februari</option>
+                          <option value="2" class="text-zinc-900">Maret</option>
+                          <option value="3" class="text-zinc-900">April</option>
+                          <option value="4" class="text-zinc-900">Mei</option>
+                          <option value="5" class="text-zinc-900">Juni</option>
+                          <option value="6" class="text-zinc-900">Juli</option>
+                          <option value="7" class="text-zinc-900">Agustus</option>
+                          <option value="8" class="text-zinc-900">September</option>
+                          <option value="9" class="text-zinc-900">Oktober</option>
+                          <option value="10" class="text-zinc-900">November</option>
+                          <option value="11" class="text-zinc-900">Desember</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 mt-4">
+                      <div class="glass-pill rounded-2xl px-3.5 py-2.5">
+                        <p class="text-[10px] text-white/75 uppercase tracking-wider">Sedang Berjalan</p>
+                        <p class="text-lg font-extrabold mt-0.5"><span id="dash-event-active">0</span> <span class="text-[11px] font-normal text-white/80">Aktif</span></p>
+                      </div>
+                      <div class="glass-pill rounded-2xl px-3.5 py-2.5">
+                        <p class="text-[10px] text-white/75 uppercase tracking-wider">Belum Lunas</p>
+                        <p class="text-lg font-extrabold mt-0.5 text-amber-100"><span id="dash-event-unpaid">0</span> <span class="text-[11px] font-normal text-white/80">Event</span></p>
+                      </div>
                     </div>
                   </div>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <select id="ev-filter-year" onchange="window.onEventFilterChange()" class="glass-pill text-[11px] font-bold px-2.5 py-1.5 rounded-xl text-white focus:outline-none">
-                      <option value="all" class="text-zinc-900">Semua Tahun</option>
-                    </select>
-                    <select id="ev-filter-month" onchange="window.onEventFilterChange()" class="glass-pill text-[11px] font-bold px-2.5 py-1.5 rounded-xl text-white focus:outline-none">
-                      <option value="all" class="text-zinc-900">Semua Bulan</option>
-                      <option value="0" class="text-zinc-900">Januari</option>
-                      <option value="1" class="text-zinc-900">Februari</option>
-                      <option value="2" class="text-zinc-900">Maret</option>
-                      <option value="3" class="text-zinc-900">April</option>
-                      <option value="4" class="text-zinc-900">Mei</option>
-                      <option value="5" class="text-zinc-900">Juni</option>
-                      <option value="6" class="text-zinc-900">Juli</option>
-                      <option value="7" class="text-zinc-900">Agustus</option>
-                      <option value="8" class="text-zinc-900">September</option>
-                      <option value="9" class="text-zinc-900">Oktober</option>
-                      <option value="10" class="text-zinc-900">November</option>
-                      <option value="11" class="text-zinc-900">Desember</option>
-                    </select>
+
+                  <!-- Box 2: Inline Buat Event (No Popup, Admin Only) -->
+                  <div id="inline-create-event-box" class="hidden surface-card rounded-[28px] p-5 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold flex items-center gap-2">
+                          <span class="w-7 h-7 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center text-sm font-extrabold">+</span>
+                          Buat Event Baru
+                        </h2>
+                        <span id="sync-badge-wrap" class="flex items-center gap-1.5">
+                          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                          <span id="sync-text" class="text-[10px] text-zinc-500">Sync...</span>
+                        </span>
+                      </div>
+                      <div class="space-y-2.5">
+                        <input id="ev-inline-name" type="text" placeholder="Ketik nama event baru..." class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
+                        <input id="ev-inline-date" type="date" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
+                      </div>
+                    </div>
+                    <button onclick="window.saveInlineEvent()" id="btn-inline-save-ev" class="w-full orange-btn text-white text-xs font-bold py-3 rounded-2xl mt-3 active:scale-95 transition">
+                      + Buat Event
+                    </button>
                   </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5 mt-4">
-                  <div class="glass-pill rounded-2xl px-3.5 py-2.5">
-                    <p class="text-[10px] text-white/75 uppercase tracking-wider">Sedang Berjalan</p>
-                    <p class="text-lg font-extrabold mt-0.5"><span id="dash-event-active">0</span> <span class="text-[11px] font-normal text-white/80">Aktif</span></p>
-                  </div>
-                  <div class="glass-pill rounded-2xl px-3.5 py-2.5">
-                    <p class="text-[10px] text-white/75 uppercase tracking-wider">Belum Lunas</p>
-                    <p class="text-lg font-extrabold mt-0.5 text-amber-100"><span id="dash-event-unpaid">0</span> <span class="text-[11px] font-normal text-white/80">Event</span></p>
-                  </div>
+                <!-- Event List Container -->
+                <div id="event-list" class="space-y-6">
+                  <div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Memuat daftar event...</div>
                 </div>
-              </div>
-
-              <!-- Box 2: Inline Buat Event (No Popup, Admin Only) -->
-              <div id="inline-create-event-box" class="hidden surface-card rounded-[28px] p-5 flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-sm font-bold flex items-center gap-2">
-                      <span class="w-7 h-7 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center text-sm font-extrabold">+</span>
-                      Buat Event Baru
-                    </h2>
-                    <span id="sync-badge-wrap" class="flex items-center gap-1.5">
-                      <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                      <span id="sync-text" class="text-[10px] text-zinc-500">Sync...</span>
-                    </span>
-                  </div>
-                  <div class="space-y-2.5">
-                    <input id="ev-inline-name" type="text" placeholder="Ketik nama event baru..." class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
-                    <input id="ev-inline-date" type="date" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
-                  </div>
-                </div>
-                <button onclick="window.saveInlineEvent()" id="btn-inline-save-ev" class="w-full orange-btn text-white text-xs font-bold py-3 rounded-2xl mt-3 active:scale-95 transition">
-                  + Buat Event
-                </button>
-              </div>
-            </div>
-
-            <!-- Event List Container -->
-            <div id="event-list" class="space-y-6">
-              <div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Memuat daftar event...</div>
-            </div>
               </div>
 
               <!-- DESKTOP RIGHT FULL-HEIGHT NOTIFIKASI BOX -->
@@ -464,7 +467,7 @@
 
         <!-- ===== TAB 2: TRANSAKSI ===== -->
         <section id="tab-transaksi" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-          <div id="tx-empty-state" class="hidden flex-1 flex flex-col items-center justify-center px-6 text-center pb-24 main-scroll-pad">
+          <div id="tx-empty-state" class="hidden flex-1 flex flex-col items-center justify-center px-6 text-center pb-10">
             <div class="surface-card rounded-3xl p-7 w-full max-w-sm">
               <div class="w-14 h-14 rounded-2xl bg-orange-500/15 text-orange-500 flex items-center justify-center mx-auto mb-4 text-2xl">
                 📋
@@ -477,119 +480,147 @@
             </div>
           </div>
 
-          <div id="tx-active-content" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-28 main-scroll-pad">
-            <!-- Top Row: 3 Boxes (Desktop) / Hero + Buttons (Mobile) -->
-            <div class="tx-top-grid grid grid-cols-1 gap-4 mb-4">
-              <!-- Box 1: Main Saldo Box -->
-              <div class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between relative">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <button onclick="switchTab('event')" class="w-7 h-7 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0" title="Kembali ke Daftar Event">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
-                      </button>
-                      <h2 id="detail-title" class="text-base font-bold truncate">Nama Event</h2>
-                      <button onclick="window.cycleEventStatus()" id="detail-status-badge" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full">Aktif</button>
+          <div id="tx-active-content" class="flex-1 flex flex-col h-full overflow-hidden">
+            <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-6 main-scroll-pad">
+              <!-- Top Row: 3 Boxes (Desktop) / Hero (Mobile) -->
+              <div class="tx-top-grid grid grid-cols-1 gap-4 mb-4">
+                <!-- Box 1: Main Saldo Box -->
+                <div class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between relative">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="switchTab('event')" class="w-7 h-7 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0" title="Kembali ke Daftar Event">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                        </button>
+                        <h2 id="detail-title" class="text-base font-bold truncate">Nama Event</h2>
+                        <button onclick="window.cycleEventStatus()" id="detail-status-badge" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full">Aktif</button>
+                      </div>
+                      <p id="detail-date" class="text-[11px] text-white/75 mt-1 pl-9">-</p>
                     </div>
-                    <p id="detail-date" class="text-[11px] text-white/75 mt-1 pl-9">-</p>
-                  </div>
 
-                  <div class="flex items-center gap-1.5 shrink-0 relative">
-                    <button onclick="toggleShareMenu()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center active:scale-95 transition" title="Share / Export">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
-                    </button>
-                    <button id="btn-delete-event-icon" onclick="deleteCurrentEvent()" class="hidden w-8 h-8 rounded-full glass-pill flex items-center justify-center hover:bg-rose-500/40 active:scale-95 transition" title="Hapus Event">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                    </button>
-
-                    <div id="share-menu" class="hidden absolute right-0 top-10 z-30 w-44 surface-card text-zinc-900 dark:text-zinc-100 rounded-2xl shadow-2xl overflow-hidden text-xs">
-                      <button onclick="copyWhatsAppReport()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold">
-                        <span>📲</span> Share ke WA
+                    <div class="flex items-center gap-1.5 shrink-0 relative">
+                      <button onclick="toggleShareMenu()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center active:scale-95 transition" title="Share / Export">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
                       </button>
-                      <button onclick="exportXLSX()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800">
-                        <span>📗</span> Export XLSX
+                      <button id="btn-delete-event-icon" onclick="deleteCurrentEvent()" class="hidden w-8 h-8 rounded-full glass-pill flex items-center justify-center hover:bg-rose-500/40 active:scale-95 transition" title="Hapus Event">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                       </button>
-                      <button onclick="exportCSV()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800">
-                        <span>📊</span> Export CSV
-                      </button>
-                    </div>
-                  </div>
-                </div>
 
-                <div class="mt-4">
-                  <p id="detail-balance-label" class="text-[11px] text-white/75 uppercase tracking-wider">Sisa Saldo</p>
-                  <p id="detail-balance" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5">Rp 0</p>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2.5 mt-4">
-                  <div class="glass-pill rounded-2xl px-3.5 py-2">
-                    <p class="text-[10px] text-white/75 uppercase tracking-wider">Pemasukan</p>
-                    <p id="detail-in" class="text-sm font-bold text-emerald-200 mt-0.5 truncate">Rp 0</p>
-                  </div>
-                  <div class="glass-pill rounded-2xl px-3.5 py-2">
-                    <p class="text-[10px] text-white/75 uppercase tracking-wider">Pengeluaran</p>
-                    <p id="detail-out" class="text-sm font-bold text-amber-100 mt-0.5 truncate">Rp 0</p>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Box 2: Compact Action Buttons (Desktop only) -->
-              <div class="desktop-only-block surface-card rounded-[28px] p-4 flex-col justify-center gap-2.5">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 text-center">Catat Transaksi</p>
-                <button onclick="openTxSheet('out')" class="orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold text-white active:scale-95 transition">
-                  <span class="text-base">↗</span> Catat Pengeluaran
-                </button>
-                <button onclick="openTxSheet('in')" class="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition">
-                  <span class="text-base">↙</span> Catat Pemasukan
-                </button>
-              </div>
-
-              <!-- Box 3: Dual Pie/Donut Chart (Desktop only) -->
-              <div class="desktop-only-block surface-card rounded-[28px] p-4 flex-col justify-between">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Perbandingan per User</p>
-                <div class="grid grid-cols-2 gap-3 items-center flex-1">
-                  <div class="flex flex-col items-center">
-                    <div id="chart-out-donut" class="w-24 h-24 rounded-full relative flex items-center justify-center" style="background: #27272a;">
-                      <div class="w-14 h-14 rounded-full bg-white dark:bg-[#161618] flex flex-col items-center justify-center text-center px-1">
-                        <span class="text-[8px] font-bold text-zinc-400 uppercase">Keluar</span>
-                        <span id="chart-out-count" class="text-[10px] font-extrabold">0</span>
+                      <div id="share-menu" class="hidden absolute right-0 top-10 z-30 w-44 surface-card text-zinc-900 dark:text-zinc-100 rounded-2xl shadow-2xl overflow-hidden text-xs">
+                        <button onclick="copyWhatsAppReport()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold">
+                          <span>📲</span> Share ke WA
+                        </button>
+                        <button onclick="exportXLSX()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800">
+                          <span>📗</span> Export XLSX
+                        </button>
+                        <button onclick="exportCSV()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800">
+                          <span>📊</span> Export CSV
+                        </button>
                       </div>
                     </div>
-                    <span class="text-[10px] font-bold text-orange-600 dark:text-orange-400 mt-2">Pengeluaran</span>
                   </div>
-                  <div class="flex flex-col items-center">
-                    <div id="chart-in-donut" class="w-24 h-24 rounded-full relative flex items-center justify-center" style="background: #27272a;">
-                      <div class="w-14 h-14 rounded-full bg-white dark:bg-[#161618] flex flex-col items-center justify-center text-center px-1">
-                        <span class="text-[8px] font-bold text-zinc-400 uppercase">Masuk</span>
-                        <span id="chart-in-count" class="text-[10px] font-extrabold">0</span>
-                      </div>
+
+                  <div class="mt-4">
+                    <p id="detail-balance-label" class="text-[11px] text-white/75 uppercase tracking-wider">Sisa Saldo</p>
+                    <p id="detail-balance" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5">Rp 0</p>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2.5 mt-4">
+                    <div class="glass-pill rounded-2xl px-3.5 py-2">
+                      <p class="text-[10px] text-white/75 uppercase tracking-wider">Pemasukan</p>
+                      <p id="detail-in" class="text-sm font-bold text-emerald-200 mt-0.5 truncate">Rp 0</p>
                     </div>
-                    <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mt-2">Pemasukan</span>
+                    <div class="glass-pill rounded-2xl px-3.5 py-2">
+                      <p class="text-[10px] text-white/75 uppercase tracking-wider">Pengeluaran</p>
+                      <p id="detail-out" class="text-sm font-bold text-amber-100 mt-0.5 truncate">Rp 0</p>
+                    </div>
                   </div>
                 </div>
-                <div id="chart-user-legend" class="flex flex-wrap gap-x-3 gap-y-1 mt-3 pt-2 border-t border-zinc-200/70 dark:border-zinc-800 text-[10px]"></div>
-              </div>
-            </div>
 
-            <!-- SETTLEMENT BANNER (Visible when event is Selesai / Lunas or has settlement data) -->
-            <div id="settlement-banner" class="hidden surface-card rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3 border border-orange-500/30">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span id="settlement-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-600 dark:text-orange-400">Status</span>
-                  <span id="settlement-title" class="text-xs font-extrabold">Keterangan Settlement</span>
+                <!-- Box 2: Compact Action Buttons (Desktop only) -->
+                <div class="desktop-only-block surface-card rounded-[28px] p-4 flex-col justify-center gap-2.5">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 text-center">Catat Transaksi</p>
+                  <button onclick="openTxSheet('out')" class="orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold text-white active:scale-95 transition">
+                    <span class="text-base">↗</span> Catat Pengeluaran
+                  </button>
+                  <button onclick="openTxSheet('in')" class="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition">
+                    <span class="text-base">↙</span> Catat Pemasukan
+                  </button>
                 </div>
-                <p id="settlement-subtitle" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">-</p>
-                <div id="settlement-per-user" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
+
+                <!-- Box 3: Dual Pie/Donut Chart (Desktop only) -->
+                <div class="desktop-only-block surface-card rounded-[28px] p-4 flex-col justify-between">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Perbandingan per User</p>
+                  <div class="grid grid-cols-2 gap-3 items-center flex-1">
+                    <div class="flex flex-col items-center">
+                      <div id="chart-out-donut" class="w-24 h-24 rounded-full relative flex items-center justify-center" style="background: #27272a;">
+                        <div class="w-14 h-14 rounded-full bg-white dark:bg-[#161618] flex flex-col items-center justify-center text-center px-1">
+                          <span class="text-[8px] font-bold text-zinc-400 uppercase">Keluar</span>
+                          <span id="chart-out-count" class="text-[10px] font-extrabold">0</span>
+                        </div>
+                      </div>
+                      <span class="text-[10px] font-bold text-orange-600 dark:text-orange-400 mt-2">Pengeluaran</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                      <div id="chart-in-donut" class="w-24 h-24 rounded-full relative flex items-center justify-center" style="background: #27272a;">
+                        <div class="w-14 h-14 rounded-full bg-white dark:bg-[#161618] flex flex-col items-center justify-center text-center px-1">
+                          <span class="text-[8px] font-bold text-zinc-400 uppercase">Masuk</span>
+                          <span id="chart-in-count" class="text-[10px] font-extrabold">0</span>
+                        </div>
+                      </div>
+                      <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mt-2">Pemasukan</span>
+                    </div>
+                  </div>
+                  <div id="chart-user-legend" class="flex flex-wrap gap-x-3 gap-y-1 mt-3 pt-2 border-t border-zinc-200/70 dark:border-zinc-800 text-[10px]"></div>
+                </div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button id="btn-toggle-settled" onclick="window.toggleSettlementDone()" class="hidden px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500 text-white active:scale-95 transition">
-                  Tandai Selesai Cair
-                </button>
+
+              <!-- SETTLEMENT BANNER -->
+              <div id="settlement-banner" class="hidden surface-card rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3 border border-orange-500/30">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span id="settlement-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-600 dark:text-orange-400">Status</span>
+                    <span id="settlement-title" class="text-xs font-extrabold">Keterangan Settlement</span>
+                  </div>
+                  <p id="settlement-subtitle" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">-</p>
+                  <div id="settlement-per-user" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button id="btn-toggle-settled" onclick="window.toggleSettlementDone()" class="hidden px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500 text-white active:scale-95 transition">
+                    Tandai Selesai Cair
+                  </button>
+                </div>
               </div>
+
+              <!-- DESKTOP HORIZONTAL USER FILTER CARDS -->
+              <div id="admin-user-cards-wrap" class="desktop-only-block hidden mb-4">
+                <div id="admin-user-cards" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 w-full"></div>
+              </div>
+
+              <!-- MOBILE USER FILTER DROPDOWN -->
+              <div id="admin-user-filter-wrap" class="mobile-only-block hidden mb-3 surface-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Filter User:</span>
+                <select id="admin-user-filter" onchange="window.onAdminUserFilterChange()" class="bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none focus:border-orange-500">
+                  <option value="all">Semua User</option>
+                </select>
+              </div>
+
+              <!-- Header Riwayat + Filter -->
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold">Riwayat Transaksi</h3>
+                <div class="flex gap-1 bg-zinc-200/70 dark:bg-zinc-800/80 p-1 rounded-xl">
+                  <button onclick="setFilter('all')" id="flt-all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-900 dark:bg-orange-500 text-white">Semua</button>
+                  <button onclick="setFilter('in')" id="flt-in" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">Masuk</button>
+                  <button onclick="setFilter('out')" id="flt-out" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">Keluar</button>
+                </div>
+              </div>
+
+              <!-- Riwayat Transaksi -->
+              <div id="tx-list" class="tx-cards-grid grid grid-cols-1 gap-2.5"></div>
             </div>
 
-            <!-- MOBILE ACTION BUTTONS (Previous Style) -->
-            <div class="mobile-only-flex gap-3 mb-4">
+            <!-- MOBILE BOTTOM ACTION BAR (Pengeluaran & Pemasukan di bawah, tab bawah disembunyikan) -->
+            <div class="mobile-only-flex shrink-0 gap-3 px-4 pt-2.5 safe-bottom-nav bg-[#F5F5F7]/95 dark:bg-[#0D0D0F]/95 backdrop-blur-md border-t border-zinc-200/70 dark:border-zinc-800/80 z-20">
               <button onclick="openTxSheet('out')" class="flex-1 orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-white active:scale-95 transition">
                 <span>↗</span> Pengeluaran
               </button>
@@ -597,32 +628,6 @@
                 <span>↙</span> Pemasukan
               </button>
             </div>
-
-            <!-- DESKTOP HORIZONTAL USER FILTER CARDS -->
-            <div id="admin-user-cards-wrap" class="desktop-only-block hidden mb-4">
-              <div id="admin-user-cards" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 w-full"></div>
-            </div>
-
-            <!-- MOBILE USER FILTER DROPDOWN (Previous Style) -->
-            <div id="admin-user-filter-wrap" class="mobile-only-block hidden mb-3 surface-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Filter User:</span>
-              <select id="admin-user-filter" onchange="window.onAdminUserFilterChange()" class="bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none focus:border-orange-500">
-                <option value="all">Semua User</option>
-              </select>
-            </div>
-
-            <!-- Header Riwayat + Filter -->
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm font-bold">Riwayat Transaksi</h3>
-              <div class="flex gap-1 bg-zinc-200/70 dark:bg-zinc-800/80 p-1 rounded-xl">
-                <button onclick="setFilter('all')" id="flt-all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-900 dark:bg-orange-500 text-white">Semua</button>
-                <button onclick="setFilter('in')" id="flt-in" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">Masuk</button>
-                <button onclick="setFilter('out')" id="flt-out" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">Keluar</button>
-              </div>
-            </div>
-
-            <!-- Riwayat Transaksi -->
-            <div id="tx-list" class="tx-cards-grid grid grid-cols-1 gap-2.5"></div>
           </div>
         </section>
 
@@ -710,10 +715,9 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL: BUAT EVENT BARU (MOBILE) ==================== -->
-    <div id="modal-event" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end justify-center">
-      <div class="w-full max-w-md surface-card rounded-t-[32px] p-5 safe-bottom-nav">
-        <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+    <!-- ==================== MODAL: BUAT EVENT BARU (TENGAH LAYAR) ==================== -->
+    <div id="modal-event" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4">
+      <div class="w-full max-w-md surface-card rounded-[28px] p-5 max-h-[90dvh] overflow-y-auto">
         <h3 class="text-base font-bold mb-3">Buat Event Baru</h3>
         <input id="ev-name" type="text" placeholder="Nama event (mis. Gala Dinner)" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-3 focus:outline-none focus:border-orange-500" />
         <input id="ev-date" type="date" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-4 focus:outline-none focus:border-orange-500" />
@@ -724,10 +728,9 @@
       </div>
     </div>
 
-    <!-- ==================== BOTTOM SHEET: INPUT / EDIT TRANSAKSI ==================== -->
-    <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end justify-center">
-      <div class="w-full max-w-md surface-card rounded-t-[32px] px-4 pt-3 safe-bottom-nav">
-        <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-3"></div>
+    <!-- ==================== MODAL: INPUT / EDIT TRANSAKSI (TENGAH LAYAR) ==================== -->
+    <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4">
+      <div class="w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92dvh] overflow-y-auto no-scrollbar">
         <div class="flex items-center justify-between mb-3">
           <span id="sheet-title" class="text-sm font-bold text-orange-500">Tambah Pengeluaran</span>
           <button onclick="closeTxSheet()" class="text-zinc-400 text-sm px-2 py-1">Batal</button>
@@ -754,18 +757,18 @@
         </div>
 
         <div class="grid grid-cols-3 gap-2 mb-3">
-          <button onclick="pressKey('1')" class="keypad-btn h-12 rounded-xl text-xl font-semibold">1</button>
-          <button onclick="pressKey('2')" class="keypad-btn h-12 rounded-xl text-xl font-semibold">2</button>
-          <button onclick="pressKey('3')" class="keypad-btn h-12 rounded-xl text-xl font-semibold">3</button>
-          <button onclick="pressKey('4')" class="keypad-btn h-12 rounded-xl text-xl font-semibold">4</button>
-          <button onclick="pressKey('5')" class="keypad-btn h-12 rounded-xl text-xl font-semibold">5</button>
-          <button onclick="pressKey('6')" class="keypad-btn h-12 rounded-xl text-xl font-semibold">6</button>
-          <button onclick="pressKey('7')" class="keypad-btn h-12 rounded-xl text-xl font-semibold">7</button>
-          <button onclick="pressKey('8')" class="keypad-btn h-12 rounded-xl text-xl font-semibold">8</button>
-          <button onclick="pressKey('9')" class="keypad-btn h-12 rounded-xl text-xl font-semibold">9</button>
-          <button onclick="pressKey('000')" class="keypad-btn h-12 rounded-xl text-base font-bold text-orange-500">000</button>
-          <button onclick="pressKey('0')" class="keypad-btn h-12 rounded-xl text-xl font-semibold">0</button>
-          <button onclick="pressBackspace()" class="keypad-btn h-12 rounded-xl text-lg font-semibold">⌫</button>
+          <button onclick="pressKey('1')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">1</button>
+          <button onclick="pressKey('2')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">2</button>
+          <button onclick="pressKey('3')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">3</button>
+          <button onclick="pressKey('4')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">4</button>
+          <button onclick="pressKey('5')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">5</button>
+          <button onclick="pressKey('6')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">6</button>
+          <button onclick="pressKey('7')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">7</button>
+          <button onclick="pressKey('8')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">8</button>
+          <button onclick="pressKey('9')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">9</button>
+          <button onclick="pressKey('000')" class="keypad-btn h-11 rounded-xl text-base font-bold text-orange-500">000</button>
+          <button onclick="pressKey('0')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">0</button>
+          <button onclick="pressBackspace()" class="keypad-btn h-11 rounded-xl text-lg font-semibold">⌫</button>
         </div>
 
         <button onclick="saveTx()" id="btn-save-tx" class="w-full orange-btn text-white font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition">Simpan Transaksi</button>
@@ -817,6 +820,7 @@
     let activeTab = 'event';
     let events = [];
     let eventBalances = {};
+    let eventCashflows = {};
     let currentEventId = null;
     let currentTransactions = [];
     let adminTxOwnerFilter = 'all';
@@ -924,6 +928,8 @@
 
     window.switchTab = function(tab) {
       activeTab = tab;
+      document.getElementById('app').classList.toggle('tx-tab-active', tab === 'transaksi');
+
       ['event', 'transaksi', 'setting'].forEach(k => {
         const sec = document.getElementById('tab-' + k);
         const nav = document.getElementById('nav-' + k);
@@ -1040,7 +1046,6 @@
       document.getElementById('dash-role-badge').textContent = roleText;
       document.getElementById('set-role-badge').textContent = roleText;
       document.getElementById('side-role-badge').textContent = roleText;
-      document.getElementById('mob-dash-access-label').textContent = isAdmin() ? 'Semua User' : 'Data Saya';
 
       const btnNewEv = document.getElementById('btn-new-event');
       const inlineBox = document.getElementById('inline-create-event-box');
@@ -1135,6 +1140,35 @@
 
     let eventUserSummaries = {};
 
+    function updateMobileActiveHeroSummary() {
+      let totalIn = 0;
+      let totalOut = 0;
+      events.forEach(ev => {
+        if ((ev.status || 'Aktif') !== 'Aktif') return;
+        const cf = eventCashflows[ev.id];
+        if (!cf) return;
+        totalIn += Number(cf.in || 0);
+        totalOut += Number(cf.out || 0);
+      });
+      const balance = totalIn - totalOut;
+      const balEl = document.getElementById('mob-dash-active-balance');
+      const outEl = document.getElementById('mob-dash-active-out');
+      const inEl = document.getElementById('mob-dash-active-in');
+      if (balEl) balEl.textContent = formatRp(balance);
+      if (outEl) outEl.textContent = formatRp(totalOut);
+      if (inEl) inEl.textContent = formatRp(totalIn);
+    }
+
+    function applyEventBalanceUI(evId) {
+      const bal = eventBalances[evId];
+      if (bal === undefined) return;
+      const balColor = bal < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400';
+      document.querySelectorAll(`[data-ev-bal="${evId}"]`).forEach(el => {
+        el.textContent = formatRp(bal);
+        el.className = `text-sm font-extrabold ${balColor}`;
+      });
+    }
+
     async function fetchEventBalances() {
       if (!currentUser) return;
       const nextSummaries = {};
@@ -1151,13 +1185,14 @@
             if (t.type === 'in') tin += Number(t.amount || 0);
             else tout += Number(t.amount || 0);
           });
+          eventCashflows[ev.id] = { in: tin, out: tout };
           eventBalances[ev.id] = tin - tout;
           nextSummaries[ev.id] = computePerUserSettlement(allTx);
-          const balEl = document.getElementById(`ev-bal-${ev.id}`);
-          if (balEl) balEl.textContent = formatRp(eventBalances[ev.id]);
+          applyEventBalanceUI(ev.id);
         } catch (e) {}
       }
       eventUserSummaries = nextSummaries;
+      updateMobileActiveHeroSummary();
       renderEventNotificationPanel();
     }
 
@@ -1196,41 +1231,17 @@
           users.forEach(u => {
             const bal = Number(u.balance || 0);
             if (bal < 0) {
-              reimburseRaw.push({
-                eventId: ev.id,
-                eventName: evName,
-                userName: u.ownerName || 'Crew',
-                amount: Math.abs(bal),
-                balance: bal
-              });
+              reimburseRaw.push({ eventId: ev.id, eventName: evName, userName: u.ownerName || 'Crew', amount: Math.abs(bal), balance: bal });
             } else if (bal > 0) {
-              returnRaw.push({
-                eventId: ev.id,
-                eventName: evName,
-                userName: u.ownerName || 'Crew',
-                amount: bal,
-                balance: bal
-              });
+              returnRaw.push({ eventId: ev.id, eventName: evName, userName: u.ownerName || 'Crew', amount: bal, balance: bal });
             }
           });
         } else if (eventBalances[ev.id] !== undefined) {
           const bal = Number(eventBalances[ev.id] || 0);
           if (bal < 0) {
-            reimburseRaw.push({
-              eventId: ev.id,
-              eventName: evName,
-              userName: currentUser?.displayName || 'Crew',
-              amount: Math.abs(bal),
-              balance: bal
-            });
+            reimburseRaw.push({ eventId: ev.id, eventName: evName, userName: currentUser?.displayName || 'Crew', amount: Math.abs(bal), balance: bal });
           } else if (bal > 0) {
-            returnRaw.push({
-              eventId: ev.id,
-              eventName: evName,
-              userName: currentUser?.displayName || 'Crew',
-              amount: bal,
-              balance: bal
-            });
+            returnRaw.push({ eventId: ev.id, eventName: evName, userName: currentUser?.displayName || 'Crew', amount: bal, balance: bal });
           }
         }
       });
@@ -1241,10 +1252,9 @@
       reimCountEl.textContent = reimburseGroups.length;
       retCountEl.textContent = returnGroups.length;
 
-      if (reimburseGroups.length === 0) {
-        reimEl.innerHTML = `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-2.5 text-[11px] text-zinc-500">Tidak ada yang perlu direimburse.</div>`;
-      } else {
-        reimEl.innerHTML = reimburseGroups.map(grp => `
+      reimEl.innerHTML = reimburseGroups.length === 0
+        ? `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-2.5 text-[11px] text-zinc-500">Tidak ada yang perlu direimburse.</div>`
+        : reimburseGroups.map(grp => `
           <div class="rounded-xl bg-white dark:bg-zinc-900/90 border border-rose-500/20 px-3 py-2.5">
             <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-zinc-100 dark:border-zinc-800">
               <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${grp.userName}</span>
@@ -1260,12 +1270,10 @@
             </div>
           </div>
         `).join('');
-      }
 
-      if (returnGroups.length === 0) {
-        retEl.innerHTML = `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-2.5 text-[11px] text-zinc-500">Tidak ada sisa operasional yang perlu dikembalikan.</div>`;
-      } else {
-        retEl.innerHTML = returnGroups.map(grp => `
+      retEl.innerHTML = returnGroups.length === 0
+        ? `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-2.5 text-[11px] text-zinc-500">Tidak ada sisa operasional yang perlu dikembalikan.</div>`
+        : returnGroups.map(grp => `
           <div class="rounded-xl bg-white dark:bg-zinc-900/90 border border-sky-500/20 px-3 py-2.5">
             <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-zinc-100 dark:border-zinc-800">
               <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${grp.userName}</span>
@@ -1281,7 +1289,6 @@
             </div>
           </div>
         `).join('');
-      }
     }
 
     function populateYearFilterOptions() {
@@ -1296,29 +1303,37 @@
     window.onEventFilterChange = () => renderDashboard();
 
     function renderDashboard() {
+      updateMobileActiveHeroSummary();
       renderEventNotificationPanel();
       const list = document.getElementById('event-list');
       if (!list) return;
 
-      const activeAll = events.filter(e => (e.status || 'Aktif') === 'Aktif').length;
-      document.getElementById('mob-dash-event-total').textContent = events.length;
-      document.getElementById('mob-dash-event-active').textContent = activeAll;
-
       if (!isDesktopMode()) {
-        // MOBILE: Previous flat card list
+        // MOBILE: Kantong saldo per event
         if (events.length === 0) {
           list.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">${isAdmin() ? 'Belum ada event. Tekan <b>+ Buat Event</b>.' : 'Belum ada event.'}</div>`;
           return;
         }
-        list.innerHTML = events.map(ev => `
-          <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-3xl p-4 cursor-pointer active:scale-[0.98] transition flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <h3 class="font-bold text-sm truncate">${ev.name}</h3>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">${ev.date || '-'}</p>
+        list.innerHTML = events.map(ev => {
+          const bal = eventBalances[ev.id];
+          const balText = bal !== undefined ? formatRp(bal) : '...';
+          const balColor = bal < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400';
+          return `
+            <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-3xl p-4 cursor-pointer active:scale-[0.98] transition flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="font-bold text-sm truncate">${ev.name}</h3>
+                  <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">${ev.date || '-'}</p>
+                </div>
+                <span class="text-[11px] px-3 py-1 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>
+              </div>
+              <div class="flex items-center justify-between pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800">
+                <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Saldo</span>
+                <span data-ev-bal="${ev.id}" class="text-sm font-extrabold ${balColor}">${balText}</span>
+              </div>
             </div>
-            <span class="text-[11px] px-3 py-1 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>
-          </div>
-        `).join('');
+          `;
+        }).join('');
         return;
       }
 
@@ -1380,7 +1395,7 @@
                 ` : ''}
                 <div class="flex items-center justify-between pt-2 border-t border-zinc-200/70 dark:border-zinc-800">
                   <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Saldo</span>
-                  <span id="ev-bal-${ev.id}" class="text-sm font-extrabold ${balColor}">${balText}</span>
+                  <span data-ev-bal="${ev.id}" class="text-sm font-extrabold ${balColor}">${balText}</span>
                 </div>
               </div>
             `;
@@ -1474,9 +1489,10 @@
         currentTransactions.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         let tin = 0, tout = 0;
         currentTransactions.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
+        eventCashflows[eventId] = { in: tin, out: tout };
         eventBalances[eventId] = tin - tout;
-        const balEl = document.getElementById(`ev-bal-${eventId}`);
-        if (balEl) balEl.textContent = formatRp(tin - tout);
+        applyEventBalanceUI(eventId);
+        updateMobileActiveHeroSummary();
 
         populateAdminUserFilter();
         renderDetail();
@@ -1611,17 +1627,13 @@
       });
 
       const labelEl = document.getElementById('detail-balance-label');
-      if (isAdmin()) {
-        labelEl.textContent = adminTxOwnerFilter === 'all'
-          ? 'Total Sisa Saldo (Semua User)'
-          : `Sisa Saldo (${adminTxOwnerFilter})`;
-      } else {
-        labelEl.textContent = 'Sisa Saldo Saya';
-      }
+      const baseLabel = isAdmin()
+        ? (adminTxOwnerFilter === 'all' ? 'Total Sisa Saldo (Semua User)' : `Sisa Saldo (${adminTxOwnerFilter})`)
+        : 'Sisa Saldo Saya';
 
       const netBalance = tin - tout;
       const netMeta = getSettlementMeta(netBalance);
-      document.getElementById('detail-balance-label').textContent = `${labelEl.textContent} • ${netMeta.shortLabel}`;
+      labelEl.textContent = `${baseLabel} • ${netMeta.shortLabel}`;
       document.getElementById('detail-balance').textContent = formatRp(netBalance);
       document.getElementById('detail-in').textContent = formatRp(tin);
       document.getElementById('detail-out').textContent = formatRp(tout);
@@ -1675,30 +1687,21 @@
       const n = Number(balance || 0);
       if (n < 0) {
         return {
-          type: 'reimburse',
-          shortLabel: 'Perlu Reimburse',
-          longLabel: 'Masuk Reimburse (Admin -> Crew)',
-          isReimburse: true,
-          amount: Math.abs(n),
+          type: 'reimburse', shortLabel: 'Perlu Reimburse', longLabel: 'Masuk Reimburse (Admin -> Crew)',
+          isReimburse: true, amount: Math.abs(n),
           badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
         };
       }
       if (n > 0) {
         return {
-          type: 'return',
-          shortLabel: 'Kembalikan Operasional',
-          longLabel: 'Bukan Reimburse (Pengembalian Sisa Operasional)',
-          isReimburse: false,
-          amount: n,
+          type: 'return', shortLabel: 'Kembalikan Operasional', longLabel: 'Bukan Reimburse (Pengembalian Sisa Operasional)',
+          isReimburse: false, amount: n,
           badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30'
         };
       }
       return {
-        type: 'balanced',
-        shortLabel: 'Impas',
-        longLabel: 'Bukan Reimburse (Saldo Impas)',
-        isReimburse: false,
-        amount: 0,
+        type: 'balanced', shortLabel: 'Impas', longLabel: 'Bukan Reimburse (Saldo Impas)',
+        isReimburse: false, amount: 0,
         badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
       };
     }
@@ -1742,10 +1745,7 @@
       const perUserEl = document.getElementById('settlement-per-user');
       const btnDone = document.getElementById('btn-toggle-settled');
 
-      const meta = isClosed && snap
-        ? getSettlementMeta(snap.balance)
-        : getSettlementMeta(currentBalance);
-
+      const meta = isClosed && snap ? getSettlementMeta(snap.balance) : getSettlementMeta(currentBalance);
       badge.textContent = status;
       badge.className = `text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${getStatusBadgeClass(status)}`;
 
@@ -1816,13 +1816,9 @@
         const balance = tin - tout;
         const meta = getSettlementMeta(balance);
         payload.settlementSnapshot = {
-          balance,
-          type: meta.type,
-          isReimburse: meta.isReimburse,
-          amount: meta.amount,
+          balance, type: meta.type, isReimburse: meta.isReimburse, amount: meta.amount,
           perUser: computePerUserSettlement(allTx),
-          settledAt: Date.now(),
-          settledBy: currentUser.displayName || currentUser.email
+          settledAt: Date.now(), settledBy: currentUser.displayName || currentUser.email
         };
       }
 
@@ -1835,7 +1831,7 @@
       if (!confirm('Hapus event ini?')) return;
       await deleteDoc(doc(db, 'events', currentEventId));
       currentEventId = null;
-      switchTab('event');
+      switchTab('transaksi');
       showToast('Event dihapus');
     };
 
@@ -1898,12 +1894,8 @@
         method: 'POST', redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
-          year,
-          ownerName: ownerName || 'Umum',
-          eventName,
-          fileName: `${safeCat}_${Date.now()}.jpg`,
-          mimeType: 'image/jpeg',
-          base64
+          year, ownerName: ownerName || 'Umum', eventName,
+          fileName: `${safeCat}_${Date.now()}.jpg`, mimeType: 'image/jpeg', base64
         })
       });
       const json = JSON.parse(await res.text());
@@ -2010,8 +2002,7 @@
           await addDoc(txCol, {
             type: currentTxType, category, amount,
             date: new Date().toISOString().split('T')[0],
-            receiptUrl,
-            ownerId: currentUser.uid,
+            receiptUrl, ownerId: currentUser.uid,
             ownerName: currentUser.displayName || currentUser.email,
             createdAt: Date.now()
           });
@@ -2085,20 +2076,15 @@
       if (!ev || typeof XLSX === 'undefined') return showToast('Library XLSX belum siap');
       const list = getVisibleTransactions();
       const rows = list.map(t => ({
-        Tanggal: t.date,
-        PIC: t.ownerName || '-',
+        Tanggal: t.date, PIC: t.ownerName || '-',
         Tipe: t.type === 'in' ? 'Pemasukan' : 'Pengeluaran',
-        Kategori: t.category,
-        Nominal: Number(t.amount || 0),
-        Nota: t.receiptUrl || ''
+        Kategori: t.category, Nominal: Number(t.amount || 0), Nota: t.receiptUrl || ''
       }));
       const xBal = list.reduce((a, t) => a + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
       const xMeta = getSettlementMeta(xBal);
       const summaryRows = [
-        { Field: 'Event', Value: ev.name },
-        { Field: 'Status', Value: ev.status || 'Aktif' },
-        { Field: 'Tanggal', Value: ev.date || '-' },
-        { Field: 'Sisa Saldo', Value: xBal },
+        { Field: 'Event', Value: ev.name }, { Field: 'Status', Value: ev.status || 'Aktif' },
+        { Field: 'Tanggal', Value: ev.date || '-' }, { Field: 'Sisa Saldo', Value: xBal },
         { Field: 'Keterangan Settlement', Value: xMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)' },
         { Field: 'Nominal Settlement', Value: xMeta.amount }
       ];
