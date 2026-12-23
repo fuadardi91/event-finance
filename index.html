@@ -834,6 +834,7 @@
                   </div>
                   <p id="pa-detail-subtitle" class="text-[11px] text-white/75 mt-1 pl-9">-</p>
                 </div>
+                <button onclick="window.closeLaporanPa()" class="px-2.5 h-8 rounded-full glass-pill flex items-center justify-center text-[10px] font-extrabold uppercase tracking-wider active:scale-95 transition" title="Close Laporan PA">Close Laporan</button>
                 <button onclick="deleteCurrentPa()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center hover:bg-rose-500/40 active:scale-95 transition" title="Hapus Bulan PA">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                 </button>
@@ -1272,6 +1273,8 @@
       if (canAccessPA()) {
         document.getElementById('side-nav-pa')?.classList.remove('hidden');
         document.getElementById('nav-pa')?.classList.remove('hidden');
+        document.getElementById('side-nav-transaksi')?.classList.remove('hidden');
+        document.getElementById('nav-transaksi')?.classList.remove('hidden');
         subscribePaPeriods();
       } else {
         document.getElementById('side-nav-pa')?.classList.add('hidden');
@@ -1586,7 +1589,30 @@
         if (mobIn) mobIn.textContent = formatRp(activeInSum);
         if (crewBoxes) { crewBoxes.classList.add('hidden'); crewBoxes.innerHTML = ''; }
         if (crewDeskHero) crewDeskHero.classList.add('hidden');
-        list.innerHTML = '';
+
+        const activeHeading = `<div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold">Daftar Event Aktif</h3><span class="text-[11px] font-bold text-orange-500">${activeEvents.length} Event</span></div>`;
+        if (activeEvents.length === 0) {
+          list.innerHTML = activeHeading + `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs">Tidak ada event aktif saat ini.</div>`;
+        } else {
+          list.innerHTML = activeHeading + `<div class="ev-cards-grid grid grid-cols-1 gap-3">` + activeEvents.map(ev => {
+            const tot = eventTotals[ev.id] || { tin: 0, tout: 0, balance: eventBalances[ev.id] || 0 };
+            return `
+              <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-3xl p-4 cursor-pointer active:scale-[0.98] transition flex flex-col justify-between gap-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <h4 class="text-sm font-bold truncate">${ev.name}</h4>
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">${ev.date || '-'}</p>
+                  </div>
+                  <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status || 'Aktif'}</span>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-zinc-200/70 dark:border-zinc-800 text-xs">
+                  <span class="text-zinc-500">Saldo</span>
+                  <span class="font-extrabold ${Number(tot.balance) < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}">${formatRp(tot.balance)}</span>
+                </div>
+              </div>
+            `;
+          }).join('') + `</div>`;
+        }
         return;
       } else {
         if (crewDeskHero) crewDeskHero.classList.add('hidden');
@@ -2466,7 +2492,10 @@
             <h3 class="font-bold text-sm truncate">${p.title}</h3>
             <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Bulan ${p.monthName} ${p.year}</p>
           </div>
-          <span class="text-[11px] px-3 py-1 rounded-full font-bold shrink-0 bg-orange-500/15 text-orange-600 dark:text-orange-400">${p.monthName}</span>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <span class="text-[11px] px-3 py-1 rounded-full font-bold ${getStatusBadgeClass(p.status || 'Aktif')}">${p.status || 'Aktif'}</span>
+            ${p.settlementSnapshot ? `<span class="text-[10px] font-bold ${p.settlementSnapshot.isReimburse ? 'text-rose-500' : 'text-sky-500'}">${p.settlementSnapshot.isReimburse ? 'Reimburse' : 'Kembalikan'} ${formatRp(p.settlementSnapshot.amount)}</span>` : ''}
+          </div>
         </div>
       `).join('');
     };
@@ -2487,9 +2516,20 @@
         currentPaTransactions.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         let tin = 0, tout = 0;
         currentPaTransactions.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
+        const paBal = tin - tout;
+        const paMeta = getSettlementMeta(paBal);
         document.getElementById('pa-detail-in').textContent = formatRp(tin);
         document.getElementById('pa-detail-out').textContent = formatRp(tout);
-        document.getElementById('pa-detail-balance').textContent = formatRp(tin - tout);
+        document.getElementById('pa-detail-balance').textContent = formatRp(paBal);
+        const paSub = document.getElementById('pa-detail-subtitle');
+        if (paSub) {
+          const pObj = paPeriods.find(x => x.id === currentPaId);
+          const statusTxt = pObj?.status || 'Aktif';
+          const ketTxt = paMeta.type === 'reimburse'
+            ? `Minus → Reimburse ${formatRp(paMeta.amount)}`
+            : (paMeta.type === 'return' ? `Sisa → Kembalikan Operasional ${formatRp(paMeta.amount)}` : 'Impas');
+          paSub.textContent = `Status: ${statusTxt} • ${ketTxt}`;
+        }
         const listEl = document.getElementById('pa-tx-list');
         if (currentPaTransactions.length === 0) {
           listEl.innerHTML = `<div class="surface-card rounded-3xl text-center text-zinc-500 text-xs py-10 col-span-full">Belum ada transaksi PA di bulan ini.</div>`;
@@ -2511,6 +2551,28 @@
           </div>
         `).join('');
       });
+    };
+
+    window.closeLaporanPa = async function() {
+      if (!canAccessPA() || !currentPaId) return;
+      const p = paPeriods.find(x => x.id === currentPaId);
+      if (!p) return;
+      if (!confirm(`Close laporan PA "${p.title}"?`)) return;
+      let tin = 0, tout = 0;
+      currentPaTransactions.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
+      const bal = tin - tout;
+      const meta = getSettlementMeta(bal);
+      await updateDoc(doc(db, 'pa_periods', p.id), {
+        status: 'Selesai',
+        settlementSnapshot: {
+          balance: bal,
+          type: meta.type,
+          isReimburse: meta.isReimburse,
+          amount: meta.amount,
+          closedAt: Date.now()
+        }
+      });
+      showToast(meta.isReimburse ? `Close PA: Reimburse ${formatRp(meta.amount)}` : `Close PA: Kembalikan ${formatRp(meta.amount)}`);
     };
 
     window.deleteCurrentPa = async function() {
