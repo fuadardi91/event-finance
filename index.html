@@ -967,6 +967,7 @@
     let eventBalances = {};
     let eventCashflows = {};
     let eventUserSummaries = {};
+    let eventClosures = {};
     let currentEventId = null;
     let currentTransactions = [];
     let adminTxOwnerFilter = 'all';
@@ -1019,10 +1020,14 @@
     function isFirestorePermissionDenied(err) {
       return err && (err.code === 'permission-denied' || String(err.message || '').toLowerCase().includes('permission'));
     }
+    function isEventClosedForUser(eventId, uid = currentUser?.uid) {
+      if (!eventId || !uid) return false;
+      return Boolean(eventClosures[eventId]?.[uid]);
+    }
     function isCurrentEventClosed() {
-      if (!currentEventId) return false;
-      const ev = events.find(e => e.id === currentEventId);
-      return Boolean(ev && ev.isClosed);
+      if (!currentEventId || !currentUser) return false;
+      if (isAdmin()) return false;
+      return isEventClosedForUser(currentEventId, currentUser.uid);
     }
 
     function applyPreferences() {
@@ -1415,6 +1420,18 @@
           eventCashflows[ev.id] = { in: tin, out: tout };
           eventBalances[ev.id] = tin - tout;
           nextSummaries[ev.id] = computePerUserSettlement(allTx);
+          if (!eventClosures[ev.id]) eventClosures[ev.id] = {};
+          if (isAdmin()) {
+            const clSnap = await getDocs(collection(db, 'events', ev.id, 'closures'));
+            const map = {};
+            clSnap.forEach(cd => { if (cd.data()?.closed) map[cd.id] = cd.data(); });
+            eventClosures[ev.id] = map;
+          } else {
+            const clDoc = await getDoc(doc(db, 'events', ev.id, 'closures', currentUser.uid));
+            eventClosures[ev.id] = (clDoc.exists() && clDoc.data()?.closed)
+              ? { [currentUser.uid]: clDoc.data() }
+              : {};
+          }
           applyEventBalanceUI(ev.id);
         } catch (e) {}
       }
@@ -1597,7 +1614,7 @@
                 <span data-ev-bal="${ev.id}" class="text-sm font-extrabold leading-tight ${balColor}">${balText}</span>
               </div>
             </div>
-            ${ev.isClosed
+            ${(!isAdmin() && isEventClosedForUser(ev.id, currentUser?.uid))
               ? `<span class="inline-flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30"><svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg><span>${ev.status}</span></span>`
               : `<span class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>`
             }
@@ -1885,19 +1902,28 @@
     function renderDetailHeader() {
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
-      const closed = Boolean(ev.isClosed);
+      const closed = !isAdmin() && isEventClosedForUser(ev.id, currentUser?.uid);
+      const closedUids = Object.keys(eventClosures[ev.id] || {});
       document.getElementById('detail-title').textContent = ev.name;
       document.getElementById('detail-status-badge').textContent = ev.status || 'Aktif';
 
       const closeBtn = document.getElementById('btn-close-report');
       const closeBtnText = document.getElementById('btn-close-report-text');
       if (closeBtn && closeBtnText) {
-        if (closed) {
-          closeBtnText.textContent = isAdmin() ? '🔓 Reopen Laporan' : '🔒 Closed';
-          closeBtn.disabled = !isAdmin();
-          closeBtn.className = isAdmin()
-            ? 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 bg-amber-500/30 border-amber-300/50 hover:bg-amber-500/40 active:scale-95 transition'
-            : 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 opacity-75 cursor-default';
+        if (isAdmin()) {
+          if (closedUids.length > 0) {
+            closeBtnText.textContent = `🔓 Reopen (${closedUids.length})`;
+            closeBtn.disabled = false;
+            closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 bg-amber-500/30 border-amber-300/50 hover:bg-amber-500/40 active:scale-95 transition';
+          } else {
+            closeBtnText.textContent = '🔓 Semua Terbuka';
+            closeBtn.disabled = true;
+            closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 opacity-70 cursor-default';
+          }
+        } else if (closed) {
+          closeBtnText.textContent = '🔒 Closed';
+          closeBtn.disabled = true;
+          closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 opacity-75 cursor-default';
         } else {
           closeBtnText.textContent = '🔒 Close Laporan';
           closeBtn.disabled = false;
@@ -1912,38 +1938,62 @@
     }
 
     window.toggleCloseReport = async function() {
-      if (!currentEventId) return;
+      if (!currentEventId || !currentUser) return;
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
 
-      if (ev.isClosed) {
-        if (!isAdmin()) {
-          showToast('Hanya Admin yang dapat membuka kembali laporan.');
+      if (isAdmin()) {
+        const closedMap = eventClosures[ev.id] || {};
+        const closedUids = Object.keys(closedMap);
+        if (closedUids.length === 0) {
+          showToast('Tidak ada laporan crew yang ditutup.');
           return;
         }
-        if (!confirm('Buka kembali (Reopen) laporan event ini? Input pemasukan & pengeluaran akan diaktifkan lagi.')) return;
-        try {
-          await updateDoc(doc(db, 'events', ev.id), {
-            isClosed: false,
-            reopenedAt: Date.now(),
-            reopenedBy: currentUser.displayName || currentUser.email
-          });
-          showToast('Laporan dibuka kembali');
-        } catch (e) {
-          showToast('Gagal membuka laporan');
+        // If admin filtered a specific user, reopen only that user
+        let targetUids = closedUids;
+        if (adminTxOwnerFilter !== 'all') {
+          const matched = currentTransactions.find(t => t.ownerName === adminTxOwnerFilter);
+          if (matched && closedMap[matched.ownerId]) {
+            targetUids = [matched.ownerId];
+          }
         }
-      } else {
-        if (!confirm('Tutup laporan event ini? Setelah ditutup, pemasukan & pengeluaran tidak bisa ditambah lagi.')) return;
+        const label = targetUids.length === 1
+          ? (closedMap[targetUids[0]]?.closedBy || 'crew ini')
+          : `${targetUids.length} crew`;
+        if (!confirm(`Buka kembali (Reopen) laporan untuk ${label}?`)) return;
         try {
-          await updateDoc(doc(db, 'events', ev.id), {
-            isClosed: true,
-            closedAt: Date.now(),
-            closedBy: currentUser.displayName || currentUser.email
-          });
-          showToast('Laporan ditutup');
+          for (const uid of targetUids) {
+            await deleteDoc(doc(db, 'events', ev.id, 'closures', uid));
+            delete eventClosures[ev.id][uid];
+          }
+          renderDetailHeader();
+          renderDashboard();
+          showToast(`Laporan ${label} dibuka kembali`);
         } catch (e) {
-          showToast(isFirestorePermissionDenied(e) ? 'Akses ditolak server saat menutup laporan.' : 'Gagal menutup laporan');
+          showToast(isFirestorePermissionDenied(e) ? 'Akses ditolak server saat reopen.' : 'Gagal membuka laporan');
         }
+        return;
+      }
+
+      if (isEventClosedForUser(ev.id, currentUser.uid)) {
+        showToast('Hanya Admin yang dapat membuka kembali laporan.');
+        return;
+      }
+      if (!confirm('Tutup laporan akun Anda untuk event ini? Crew lain tidak akan ikut terkunci.')) return;
+      try {
+        const payload = {
+          closed: true,
+          closedAt: Date.now(),
+          closedBy: currentUser.displayName || currentUser.email
+        };
+        await setDoc(doc(db, 'events', ev.id, 'closures', currentUser.uid), payload);
+        if (!eventClosures[ev.id]) eventClosures[ev.id] = {};
+        eventClosures[ev.id][currentUser.uid] = payload;
+        renderDetail();
+        renderDashboard();
+        showToast('Laporan akun Anda ditutup');
+      } catch (e) {
+        showToast(isFirestorePermissionDenied(e) ? 'Akses ditolak server saat menutup laporan.' : 'Gagal menutup laporan');
       }
     };
 
@@ -2269,7 +2319,7 @@
     window.openTxSheet = function(type) {
       if (!currentEventId) return showToast('Pilih event terlebih dahulu');
       const curEv = events.find(e => e.id === currentEventId);
-      if (curEv?.isClosed) return showToast('Laporan sudah ditutup (Closed)');
+      if (isCurrentEventClosed()) return showToast('Laporan akun Anda sudah ditutup (Closed)');
       editingTxId = null; currentTxType = type; rawAmount = '';
       selectedNotaFile = null; existingNotaUrl = '';
       document.getElementById('nota-file-input').value = '';
@@ -2321,7 +2371,7 @@
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
 
-      if (!isAdmin() && ev.isClosed) {
+      if (isCurrentEventClosed()) {
         return showToast('Laporan sudah dikunci (Closed). Crew tidak bisa mengubah transaksi.');
       }
 
