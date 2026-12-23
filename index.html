@@ -284,7 +284,7 @@
           <span class="hidden">EF</span>
         </div>
         <h1 class="text-2xl font-bold tracking-tight">Keuangan Event</h1>
-        <p class="text-sm text-white/80 mt-1.5 mb-7">Simplemice Event Organizer.</p>
+        <p class="text-sm text-white/80 mt-1.5 mb-7">Simplemice Event Organizer</p>
 
         <button onclick="window.loginWithGoogle()" id="btn-google-login" class="w-full bg-white text-zinc-900 font-bold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-3 active:scale-95 transition shadow-lg">
           <svg class="w-5 h-5" viewBox="0 0 24 24">
@@ -2307,11 +2307,32 @@
       const ketSettlement = meta.type === 'reimburse'
         ? `MASUK REIMBURSE (${formatRp(meta.amount)})`
         : (meta.type === 'return' ? `BUKAN REIMBURSE / KEMBALIKAN OPERASIONAL (${formatRp(meta.amount)})` : 'BUKAN REIMBURSE / IMPAS');
-      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nStatus: ${statusEv}\nTanggal: ${dateStr}\nData: ${scope}\n\nPemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(bal)}*\n*Keterangan: ${ketSettlement}*\n\n*Rincian:*\n`;
+      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nStatus: ${statusEv}\nTanggal: ${dateStr}\nData: ${scope}\n\nPemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(bal)}*\n*Keterangan: ${ketSettlement}*\n\n`;
+
+      const groups = new Map();
       list.forEach(t => {
-        const who = isAdmin() ? ` (${getFirstName(t.ownerName)})` : '';
-        text += `${t.type === 'in' ? '➕' : '➖'} ${t.category}${who}: ${formatRp(t.amount)}\n`;
+        const key = getFirstName(t.ownerName || 'Crew');
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(t);
       });
+
+      const sections = [];
+      groups.forEach((items, name) => {
+        let uIn = 0, uOut = 0;
+        const lines = items.map(t => {
+          const amt = Number(t.amount || 0);
+          if (t.type === 'in') uIn += amt; else uOut += amt;
+          return `${t.type === 'in' ? '➕' : '➖'} ${t.category}: ${formatRp(amt)}`;
+        });
+        const uBal = uIn - uOut;
+        const uMeta = getSettlementMeta(uBal);
+        const uKet = uMeta.type === 'reimburse'
+          ? `Reimburse ${formatRp(uMeta.amount)}`
+          : (uMeta.type === 'return' ? `Kembalikan ${formatRp(uMeta.amount)}` : 'Impas');
+        sections.push(`*Laporan ${name}:*\n${lines.join('\n')}\n_(Masuk: ${formatRp(uIn)} | Keluar: ${formatRp(uOut)} | Saldo: ${formatRp(uBal)} • ${uKet})_`);
+      });
+
+      text += sections.join('\n\n');
       navigator.clipboard.writeText(text).then(() => {
         showToast('Laporan WA disalin!');
         document.getElementById('share-menu').classList.add('hidden');
@@ -2327,10 +2348,23 @@
       const csvKet = csvMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)';
       const startStr = getEventStartDateStr(ev);
       const dateStr = ev.endDate && ev.endDate !== startStr ? `${startStr} s/d ${ev.endDate}` : (startStr || '-');
-      let csv = `Event,"${ev.name}"\nStatus,"${ev.status || 'Aktif'}"\nTanggal,"${dateStr}"\nKeterangan Settlement,"${csvKet}"\nNominal Settlement,${csvMeta.amount}\n\nTanggal,PIC,Tipe,Kategori,Nominal,Nota\n`;
+      let csv = `Event,"${ev.name}"\nStatus,"${ev.status || 'Aktif'}"\nTanggal,"${dateStr}"\nKeterangan Settlement,"${csvKet}"\nNominal Settlement,${csvMeta.amount}\n\n`;
+
+      const groups = new Map();
       list.forEach(t => {
-        csv += `${t.date},"${t.ownerName || '-'}",${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount},"${t.receiptUrl || ''}"\n`;
+        const key = getFirstName(t.ownerName || 'Crew');
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(t);
       });
+
+      groups.forEach((items, name) => {
+        csv += `"Laporan ${name}:"\nTanggal,PIC,Tipe,Kategori,Nominal,Nota\n`;
+        items.forEach(t => {
+          csv += `${t.date},"${t.ownerName || '-'}",${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount},"${t.receiptUrl || ''}"\n`;
+        });
+        csv += `\n`;
+      });
+
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2344,11 +2378,6 @@
       const ev = events.find(e => e.id === currentEventId);
       if (!ev || typeof XLSX === 'undefined') return showToast('Library XLSX belum siap');
       const list = getVisibleTransactions();
-      const rows = list.map(t => ({
-        Tanggal: t.date, PIC: t.ownerName || '-',
-        Tipe: t.type === 'in' ? 'Pemasukan' : 'Pengeluaran',
-        Kategori: t.category, Nominal: Number(t.amount || 0), Nota: t.receiptUrl || ''
-      }));
       const xBal = list.reduce((a, t) => a + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
       const xMeta = getSettlementMeta(xBal);
       const startStr = getEventStartDateStr(ev);
@@ -2359,8 +2388,33 @@
         { Field: 'Keterangan Settlement', Value: xMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)' },
         { Field: 'Nominal Settlement', Value: xMeta.amount }
       ];
+
+      const groups = new Map();
+      list.forEach(t => {
+        const key = getFirstName(t.ownerName || 'Crew');
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(t);
+      });
+
+      const aoa = [];
+      groups.forEach((items, name) => {
+        aoa.push([`Laporan ${name}:`]);
+        aoa.push(['Tanggal', 'PIC', 'Tipe', 'Kategori', 'Nominal', 'Nota']);
+        items.forEach(t => {
+          aoa.push([
+            t.date,
+            t.ownerName || '-',
+            t.type === 'in' ? 'Pemasukan' : 'Pengeluaran',
+            t.category,
+            Number(t.amount || 0),
+            t.receiptUrl || ''
+          ]);
+        });
+        aoa.push([]); // jeda 1 baris kosong antar orang
+      });
+
       const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
-      const ws = XLSX.utils.json_to_sheet(rows);
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan');
       XLSX.utils.book_append_sheet(wb, ws, 'Transaksi');
