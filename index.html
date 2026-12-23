@@ -155,6 +155,15 @@
       padding-left: 24px;
       padding-right: 24px;
     }
+    .desktop-mode .event-layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+    .desktop-mode #event-notif-panel {
+      display: flex;
+    }
     .desktop-mode .event-top-grid {
       grid-template-columns: 1.35fr 1fr;
     }
@@ -336,6 +345,9 @@
               </div>
             </div>
 
+            <!-- DESKTOP MAIN + RIGHT NOTIFIKASI PANEL -->
+            <div class="event-layout-grid">
+              <div class="min-w-0">
             <!-- DESKTOP 2-BOX HERO ROW -->
             <div id="event-top-grid" class="desktop-only-block event-top-grid grid-cols-1 gap-4 mb-5">
               <!-- Box 1: Total Daftar Event (No User Profile) -->
@@ -409,6 +421,43 @@
             <!-- Event List Container -->
             <div id="event-list" class="space-y-6">
               <div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Memuat daftar event...</div>
+            </div>
+              </div>
+
+              <!-- DESKTOP RIGHT FULL-HEIGHT NOTIFIKASI BOX -->
+              <aside id="event-notif-panel" class="hidden surface-card rounded-[28px] p-5 flex-col h-full min-h-[520px] sticky top-0 border border-orange-500/20">
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-zinc-200/70 dark:border-zinc-800">
+                  <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-orange-500">Ringkasan</p>
+                    <h2 class="text-base font-extrabold tracking-tight">Notifikasi</h2>
+                  </div>
+                  <span id="notif-updated-badge" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">Live</span>
+                </div>
+
+                <div class="flex-1 flex flex-col gap-5 overflow-y-auto no-scrollbar">
+                  <!-- Section 1: Perlu Reimburse -->
+                  <div class="flex-1 flex flex-col rounded-2xl bg-rose-500/[0.06] border border-rose-500/25 p-3.5">
+                    <div class="flex items-center justify-between mb-2.5">
+                      <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400 uppercase tracking-wide">Perlu Reimburse</span>
+                      <span id="notif-reimburse-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400">0</span>
+                    </div>
+                    <div id="notif-reimburse-list" class="space-y-2 flex-1">
+                      <p class="text-[11px] text-zinc-500">Memuat data...</p>
+                    </div>
+                  </div>
+
+                  <!-- Section 2: Kembalikan Operasional -->
+                  <div class="flex-1 flex flex-col rounded-2xl bg-sky-500/[0.06] border border-sky-500/25 p-3.5">
+                    <div class="flex items-center justify-between mb-2.5">
+                      <span class="text-xs font-extrabold text-sky-600 dark:text-sky-400 uppercase tracking-wide">Kembalikan Operasional</span>
+                      <span id="notif-return-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400">0</span>
+                    </div>
+                    <div id="notif-return-list" class="space-y-2 flex-1">
+                      <p class="text-[11px] text-zinc-500">Memuat data...</p>
+                    </div>
+                  </div>
+                </div>
+              </aside>
             </div>
           </div>
         </section>
@@ -1084,23 +1133,129 @@
       }, () => setSyncStatus(false, 'Error'));
     }
 
+    let eventUserSummaries = {};
+
     async function fetchEventBalances() {
       if (!currentUser) return;
+      const nextSummaries = {};
       for (const ev of events) {
         try {
           const txCol = collection(db, 'events', ev.id, 'transactions');
           const q = isAdmin() ? query(txCol) : query(txCol, where('ownerId', '==', currentUser.uid));
           const snap = await getDocs(q);
           let tin = 0, tout = 0;
+          const allTx = [];
           snap.forEach(d => {
             const t = d.data();
+            allTx.push(t);
             if (t.type === 'in') tin += Number(t.amount || 0);
             else tout += Number(t.amount || 0);
           });
           eventBalances[ev.id] = tin - tout;
+          nextSummaries[ev.id] = computePerUserSettlement(allTx);
           const balEl = document.getElementById(`ev-bal-${ev.id}`);
           if (balEl) balEl.textContent = formatRp(eventBalances[ev.id]);
         } catch (e) {}
+      }
+      eventUserSummaries = nextSummaries;
+      renderEventNotificationPanel();
+    }
+
+    function renderEventNotificationPanel() {
+      const reimEl = document.getElementById('notif-reimburse-list');
+      const retEl = document.getElementById('notif-return-list');
+      const reimCountEl = document.getElementById('notif-reimburse-count');
+      const retCountEl = document.getElementById('notif-return-count');
+      if (!reimEl || !retEl) return;
+
+      const reimburseItems = [];
+      const returnItems = [];
+
+      events.forEach(ev => {
+        const evName = ev.name || 'Event';
+        const snapUsers = (ev.status === 'Selesai' || ev.status === 'Lunas') && ev.settlementSnapshot?.perUser;
+        const users = Array.isArray(snapUsers) && snapUsers.length > 0
+          ? snapUsers
+          : (eventUserSummaries[ev.id] || []);
+
+        if (users.length > 0) {
+          users.forEach(u => {
+            const bal = Number(u.balance || 0);
+            if (bal < 0) {
+              reimburseItems.push({
+                eventId: ev.id,
+                eventName: evName,
+                userName: u.ownerName || 'Crew',
+                amount: Math.abs(bal),
+                balance: bal
+              });
+            } else if (bal > 0) {
+              returnItems.push({
+                eventId: ev.id,
+                eventName: evName,
+                userName: u.ownerName || 'Crew',
+                amount: bal,
+                balance: bal
+              });
+            }
+          });
+        } else if (eventBalances[ev.id] !== undefined) {
+          const bal = Number(eventBalances[ev.id] || 0);
+          if (bal < 0) {
+            reimburseItems.push({
+              eventId: ev.id,
+              eventName: evName,
+              userName: currentUser?.displayName || 'Crew',
+              amount: Math.abs(bal),
+              balance: bal
+            });
+          } else if (bal > 0) {
+            returnItems.push({
+              eventId: ev.id,
+              eventName: evName,
+              userName: currentUser?.displayName || 'Crew',
+              amount: bal,
+              balance: bal
+            });
+          }
+        }
+      });
+
+      reimCountEl.textContent = reimburseItems.length;
+      retCountEl.textContent = returnItems.length;
+
+      if (reimburseItems.length === 0) {
+        reimEl.innerHTML = `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-2.5 text-[11px] text-zinc-500">Tidak ada yang perlu direimburse.</div>`;
+      } else {
+        reimEl.innerHTML = reimburseItems.map(item => `
+          <div onclick="window.openEvent('${item.eventId}')" class="cursor-pointer rounded-xl bg-white dark:bg-zinc-900/90 border border-rose-500/20 px-3 py-2.5 active:scale-[0.98] transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${item.userName}</span>
+              <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400 shrink-0">${formatRp(item.amount)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-1 text-[10px] text-zinc-500 dark:text-zinc-400">
+              <span class="truncate">${item.eventName}</span>
+              <span class="font-semibold shrink-0">Saldo ${formatRp(item.balance)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (returnItems.length === 0) {
+        retEl.innerHTML = `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-2.5 text-[11px] text-zinc-500">Tidak ada sisa operasional yang perlu dikembalikan.</div>`;
+      } else {
+        retEl.innerHTML = returnItems.map(item => `
+          <div onclick="window.openEvent('${item.eventId}')" class="cursor-pointer rounded-xl bg-white dark:bg-zinc-900/90 border border-sky-500/20 px-3 py-2.5 active:scale-[0.98] transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${item.userName}</span>
+              <span class="text-xs font-extrabold text-sky-600 dark:text-sky-400 shrink-0">${formatRp(item.amount)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-1 text-[10px] text-zinc-500 dark:text-zinc-400">
+              <span class="truncate">${item.eventName}</span>
+              <span class="font-semibold shrink-0">Saldo ${formatRp(item.balance)}</span>
+            </div>
+          </div>
+        `).join('');
       }
     }
 
@@ -1116,6 +1271,7 @@
     window.onEventFilterChange = () => renderDashboard();
 
     function renderDashboard() {
+      renderEventNotificationPanel();
       const list = document.getElementById('event-list');
       if (!list) return;
 
