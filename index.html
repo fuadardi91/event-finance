@@ -360,7 +360,7 @@
         <section id="tab-event" class="flex-1 flex flex-col h-full overflow-hidden">
           <!-- MOBILE FIXED TOP -->
           <div class="mobile-only-block shrink-0 px-4 safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-10">
-            <div class="hero-gradient rounded-[28px] p-5 text-white mb-4">
+            <div class="hero-gradient rounded-[28px] p-5 text-white mb-3">
               <div class="flex items-center justify-between gap-3 mb-4">
                 <div class="flex items-center gap-3 min-w-0">
                   <img id="dash-avatar" src="" alt="" class="w-11 h-11 rounded-full object-cover border-2 border-white/40 bg-white/20 shrink-0 hidden" />
@@ -392,7 +392,7 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-1">
+            <div class="flex items-center justify-between pt-0.5">
               <h2 class="text-base font-bold">Daftar Event</h2>
               <button id="btn-new-event" onclick="openNewEventModal()" class="hidden orange-btn text-white text-xs font-bold px-3.5 py-2 rounded-full active:scale-95 transition">
                 + Buat Event
@@ -401,7 +401,7 @@
           </div>
 
           <!-- SCROLLABLE AREA -->
-          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-2 pb-28 main-scroll-pad">
+          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1.5 pb-28 main-scroll-pad">
             <div id="event-layout-grid" class="event-layout-grid">
               <div class="min-w-0">
                 <!-- DESKTOP 2-BOX HERO ROW -->
@@ -473,7 +473,7 @@
                 </div>
 
                 <!-- Event List Container -->
-                <div id="event-list" class="space-y-6">
+                <div id="event-list" class="space-y-2">
                   <div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Memuat daftar event...</div>
                 </div>
               </div>
@@ -552,10 +552,13 @@
                     </div>
 
                     <div class="flex items-center gap-1.5 shrink-0 relative">
-                      <button onclick="toggleShareMenu()" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition" title="Share / Export">
+                      <button onclick="openDriveFolder()" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition" title="Buka Folder Drive Nota Event" aria-label="Buka Folder Drive Nota Event">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/></svg>
+                      </button>
+                      <button onclick="toggleShareMenu()" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition" title="Share / Export" aria-label="Share / Export">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
                       </button>
-                      <button id="btn-delete-event-icon" onclick="deleteCurrentEvent()" class="hidden w-9 h-9 rounded-full glass-pill flex items-center justify-center hover:bg-rose-500/40 active:scale-95 transition" title="Hapus Event">
+                      <button id="btn-delete-event-icon" onclick="deleteCurrentEvent()" class="hidden w-9 h-9 rounded-full glass-pill flex items-center justify-center hover:bg-rose-500/40 active:scale-95 transition" title="Hapus Event" aria-label="Hapus Event">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                       </button>
 
@@ -1403,7 +1406,7 @@
       el.innerHTML = groups.map(grp => `
         <div class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/70 dark:border-zinc-800 px-3.5 py-3">
           <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-zinc-100 dark:border-zinc-800">
-            <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${grp.userName}</span>
+            <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100 truncate">${getFirstName(grp.userName)}</span>
             <span class="text-xs font-extrabold ${accentAmount} shrink-0">${formatRp(grp.totalAmount)}</span>
           </div>
           <div class="space-y-1">
@@ -1480,6 +1483,7 @@
       if (!list) return;
 
       if (!isDesktopMode()) {
+        list.className = 'space-y-1.5';
         if (events.length === 0) {
           list.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">${isAdmin() ? 'Belum ada event. Tekan <b>+ Buat Event</b>.' : 'Belum ada event.'}</div>`;
           return;
@@ -1489,24 +1493,19 @@
           const balText = bal !== undefined ? formatRp(bal) : '...';
           const balColor = bal < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400';
           return `
-            <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-3xl p-4 cursor-pointer active:scale-[0.98] transition flex flex-col gap-3">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <h3 class="font-bold text-sm truncate">${ev.name}</h3>
-                  <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">${ev.date || '-'}</p>
-                </div>
-                <span class="text-[11px] px-3 py-1 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>
+            <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-2xl px-3.5 py-2.5 cursor-pointer active:scale-[0.98] transition flex items-center justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-bold text-sm truncate leading-tight">${ev.name}</h3>
+                <span data-ev-bal="${ev.id}" class="text-xs font-extrabold ${balColor}">${balText}</span>
               </div>
-              <div class="flex items-center justify-between pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800">
-                <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Saldo</span>
-                <span data-ev-bal="${ev.id}" class="text-sm font-extrabold ${balColor}">${balText}</span>
-              </div>
+              <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>
             </div>
           `;
         }).join('');
         return;
       }
 
+      list.className = 'space-y-4';
       const yearFilter = document.getElementById('ev-filter-year').value;
       const monthFilter = document.getElementById('ev-filter-month').value;
 
@@ -1549,12 +1548,9 @@
             const balText = bal !== undefined ? formatRp(bal) : '...';
             const balColor = bal < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400';
             return `
-              <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-3xl p-4 cursor-pointer active:scale-[0.98] transition flex flex-col justify-between gap-3">
+              <div onclick="window.openEvent('${ev.id}')" class="surface-card rounded-2xl px-4 py-3 cursor-pointer active:scale-[0.98] transition flex flex-col justify-between gap-2">
                 <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <h3 class="text-sm font-bold truncate">${ev.name}</h3>
-                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">${ev.date || '-'}</p>
-                  </div>
+                  <h3 class="text-sm font-bold truncate">${ev.name}</h3>
                   <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ${getStatusBadgeClass(ev.status)}">${ev.status}</span>
                 </div>
                 ${isAdmin() && (ev.status === 'Selesai' || ev.status === 'Lunas') && ev.settlementSnapshot ? `
@@ -1562,7 +1558,7 @@
                     ${ev.settlementSnapshot.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)'} • ${formatRp(ev.settlementSnapshot.amount)}
                   </div>
                 ` : ''}
-                <div class="flex items-center justify-between pt-2 border-t border-zinc-200/70 dark:border-zinc-800">
+                <div class="flex items-center justify-between pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800">
                   <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Saldo</span>
                   <span data-ev-bal="${ev.id}" class="text-sm font-extrabold ${balColor}">${balText}</span>
                 </div>
@@ -1570,16 +1566,16 @@
             `;
           }).join('');
           return `
-            <div class="mb-4">
-              <p class="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider mb-2.5 px-1">${MONTH_NAMES[Number(mIdx)]}</p>
-              <div class="ev-cards-grid grid grid-cols-1 gap-3">${evCards}</div>
+            <div class="mb-3">
+              <p class="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider mb-2 px-1">${MONTH_NAMES[Number(mIdx)]}</p>
+              <div class="ev-cards-grid grid grid-cols-1 gap-2.5">${evCards}</div>
             </div>
           `;
         }).join('');
 
         return `
           <div>
-            <div class="flex items-center gap-2 mb-3">
+            <div class="flex items-center gap-2 mb-2.5">
               <h2 class="text-base font-extrabold tracking-tight">Tahun ${year}</h2>
               <div class="flex-1 h-px bg-zinc-300/70 dark:bg-zinc-800"></div>
             </div>
@@ -1646,6 +1642,37 @@
       currentTransactions = [];
       switchTab('transaksi');
       subscribeTransactions(id);
+    };
+
+    window.openDriveFolder = function() {
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return showToast('Pilih event terlebih dahulu');
+
+      const localFolder = localStorage.getItem(`ef_drive_folder_${ev.id}`) || '';
+      const folderUrl = ev.driveFolderUrl || localFolder;
+      if (folderUrl) {
+        window.open(folderUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      const lastNota = [...currentTransactions].reverse().find(t => t.receiptUrl)?.receiptUrl || '';
+      if (lastNota) {
+        window.open(lastNota, '_blank', 'noopener,noreferrer');
+        showToast('Membuka nota terakhir di Drive');
+        return;
+      }
+
+      if (isAdmin()) {
+        const inputUrl = prompt('Masukkan link folder Google Drive nota untuk event ini:');
+        if (inputUrl && inputUrl.trim()) {
+          const cleanUrl = inputUrl.trim();
+          localStorage.setItem(`ef_drive_folder_${ev.id}`, cleanUrl);
+          updateDoc(doc(db, 'events', ev.id), { driveFolderUrl: cleanUrl }).catch(() => {});
+          window.open(cleanUrl, '_blank', 'noopener,noreferrer');
+        }
+      } else {
+        showToast('Folder Drive nota event belum tersedia');
+      }
     };
 
     function subscribeTransactions(eventId) {
@@ -1770,7 +1797,7 @@
         legendEl.innerHTML = userList.slice(0, 6).map((u, i) => `
           <span class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 truncate">
             <span class="w-2 h-2 rounded-full shrink-0" style="background:${USER_COLORS[i % USER_COLORS.length]}"></span>
-            <span class="truncate">${u}</span>
+            <span class="truncate">${getFirstName(u)}</span>
           </span>
         `).join('');
       }
@@ -1798,7 +1825,7 @@
 
       const labelEl = document.getElementById('detail-balance-label');
       const baseLabel = isAdmin()
-        ? (adminTxOwnerFilter === 'all' ? 'Total Sisa Saldo (Semua User)' : `Sisa Saldo (${adminTxOwnerFilter})`)
+        ? (adminTxOwnerFilter === 'all' ? 'Total Sisa Saldo (Semua User)' : `Sisa Saldo (${getFirstName(adminTxOwnerFilter)})`)
         : 'Sisa Saldo Saya';
 
       const netBalance = tin - tout;
