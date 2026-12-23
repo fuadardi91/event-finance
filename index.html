@@ -2358,7 +2358,7 @@
       });
 
       groups.forEach((items, name) => {
-        csv += `"Laporan ${name}"\n`;
+        csv += `,,,"Laporan ${name}",,\n`;
         items.forEach(t => {
           csv += `${t.date},"${t.ownerName || '-'}",${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount},"${t.receiptUrl || ''}"\n`;
         });
@@ -2397,7 +2397,7 @@
 
       const aoa = [['Tanggal', 'PIC', 'Tipe', 'Kategori', 'Nominal', 'Nota']];
       groups.forEach((items, name) => {
-        aoa.push([`Laporan ${name}`]);
+        aoa.push(['', '', '', `Laporan ${name}`, '', '']);
         items.forEach(t => {
           aoa.push([
             t.date,
