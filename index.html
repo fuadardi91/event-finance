@@ -174,6 +174,11 @@
     .desktop-mode .event-top-grid {
       grid-template-columns: 1.35fr 1fr;
     }
+    body.role-non-admin #event-top-grid,
+    body.role-non-admin #mob-dash-primary-label,
+    body.role-non-admin #mob-dash-primary-unit {
+      display: none !important;
+    }
     .desktop-mode .event-top-grid.crew-only {
       grid-template-columns: 1fr;
     }
@@ -1316,6 +1321,7 @@
         if (activeTab === 'pa' || activeTab === 'pa-transaksi') switchTab('event');
       }
 
+      document.body.classList.toggle('role-non-admin', !isAdmin());
       if (isAdmin()) {
         btnNewEv.classList.remove('hidden');
         inlineBox.classList.remove('hidden');
@@ -1396,12 +1402,12 @@
           categoryType: d.data().categoryType || 'event',
           status: d.data().status || 'Aktif'
         }));
-        if (isAdmin()) {
+        if (isAdmin() || isPA()) {
+          evCategoryFilter = 'all';
           events = rawEvents;
-        } else if (isPA()) {
-          events = rawEvents; // PA bisa akses kategori Event dan PA
         } else {
-          events = rawEvents.filter(e => e.categoryType === 'event'); // Crew hanya kategori Event
+          evCategoryFilter = 'event';
+          events = rawEvents.filter(e => String(e.categoryType || 'event').trim().toLowerCase() === 'event');
         }
         setSyncStatus(true, 'Online');
         populateYearFilterOptions();
@@ -1447,6 +1453,7 @@
       }
       eventUserSummaries = nextSummaries;
       renderEventNotificationPanel();
+      renderDashboard();
     }
 
     function groupByUserForNotif(items) {
@@ -1634,8 +1641,19 @@
 
       const catWrap = document.getElementById('ev-category-filter-wrap');
       if (catWrap) {
-        if (isPA() || isAdmin()) catWrap.classList.remove('hidden');
-        else { catWrap.classList.add('hidden'); evCategoryFilter = 'event'; }
+        if (isPA() || isAdmin()) {
+          catWrap.classList.remove('hidden');
+          ['all', 'event', 'pa'].forEach(k => {
+            const el = document.getElementById('ev-cat-' + k);
+            if (!el) return;
+            el.className = k === evCategoryFilter
+              ? 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-900 dark:bg-orange-500 text-white'
+              : 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300';
+          });
+        } else {
+          catWrap.classList.add('hidden');
+          evCategoryFilter = 'event';
+        }
       }
       const visibleEvents = (isPA() || isAdmin()) && evCategoryFilter !== 'all'
         ? events.filter(e => String(e.categoryType || 'event').toLowerCase() === evCategoryFilter)
@@ -1655,8 +1673,12 @@
       const primaryUnit = document.getElementById('mob-dash-primary-unit');
       const crewBoxes = document.getElementById('crew-active-hero-boxes');
 
-      const overallActiveEvents = events.filter(e => (e.status || 'Aktif') === 'Aktif');
-      const overallActiveSaldoSum = overallActiveEvents.reduce((sum, ev) => sum + Number(eventBalances[ev.id] || 0), 0);
+      const overallActiveEvents = events.filter(e => String(e.status || 'Aktif').trim().toLowerCase() === 'aktif');
+      const overallActiveSaldoSum = overallActiveEvents.reduce((sum, ev) => {
+        const tot = eventTotals[ev.id];
+        if (tot) return sum + (Number(tot.tin || 0) - Number(tot.tout || 0));
+        return sum + Number(eventBalances[ev.id] || 0);
+      }, 0);
       const overallActiveOutSum = overallActiveEvents.reduce((sum, ev) => sum + Number((eventTotals[ev.id]?.tout) || 0), 0);
       const overallActiveInSum = overallActiveEvents.reduce((sum, ev) => sum + Number((eventTotals[ev.id]?.tin) || 0), 0);
       const activeOutSum = activeEvents.reduce((sum, ev) => sum + Number((eventTotals[ev.id]?.tout) || 0), 0);
@@ -1667,7 +1689,7 @@
         const roleLabel = isPA() ? 'Personal Assistant' : 'Crew';
         const saldoLabelText = isPA() ? 'Saldo Event / PA Aktif' : 'Saldo Event Aktif';
         const topGridEl = document.getElementById('event-top-grid');
-        if (topGridEl) topGridEl.classList.add('hidden');
+        if (topGridEl) topGridEl.remove();
         if (primaryLabel) primaryLabel.textContent = saldoLabelText;
         if (primaryUnit) primaryUnit.textContent = '';
         document.getElementById('mob-dash-event-total').textContent = formatRp(overallActiveSaldoSum);
