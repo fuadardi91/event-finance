@@ -1024,6 +1024,45 @@
       if (!eventId || !uid) return false;
       return Boolean(eventClosures[eventId]?.[uid]);
     }
+    function getAdminOwnerMetaMap() {
+      const map = {};
+      currentTransactions.forEach(t => {
+        if (!t.ownerId) return;
+        const key = (t.ownerName || t.ownerId).trim();
+        if (!map[key]) map[key] = { uid: t.ownerId, name: t.ownerName || t.ownerId };
+      });
+      return map;
+    }
+
+    function getAdminTargetUsersForFilter() {
+      const closedMap = eventClosures[currentEventId] || {};
+      const byName = getAdminOwnerMetaMap();
+      if (adminTxOwnerFilter !== 'all') {
+        const matched = byName[adminTxOwnerFilter];
+        if (matched) return [matched];
+        const fallbackUid = Object.keys(closedMap).find(uid => (closedMap[uid]?.closedBy || '') === adminTxOwnerFilter);
+        return fallbackUid ? [{ uid: fallbackUid, name: closedMap[fallbackUid]?.closedBy || adminTxOwnerFilter }] : [];
+      }
+      const users = Object.values(byName);
+      Object.entries(closedMap).forEach(([uid, info]) => {
+        if (!users.some(u => u.uid === uid)) {
+          users.push({ uid, name: info?.closedBy || uid });
+        }
+      });
+      return users;
+    }
+
+    function isAdminScopeClosed() {
+      if (!currentEventId) return false;
+      const closedMap = eventClosures[currentEventId] || {};
+      const targets = getAdminTargetUsersForFilter();
+      if (adminTxOwnerFilter !== 'all') {
+        if (!targets.length) return false;
+        return Boolean(closedMap[targets[0].uid]?.closed);
+      }
+      if (!targets.length) return false;
+      return targets.every(u => Boolean(closedMap[u.uid]?.closed));
+    }
     function isCurrentEventClosed() {
       if (!currentEventId || !currentUser) return false;
       if (isAdmin()) return false;
@@ -1911,14 +1950,20 @@
       const closeBtnText = document.getElementById('btn-close-report-text');
       if (closeBtn && closeBtnText) {
         if (isAdmin()) {
-          if (closedUids.length > 0) {
-            closeBtnText.textContent = `🔓 Reopen (${closedUids.length})`;
+          const targets = getAdminTargetUsersForFilter();
+          const scopeClosed = isAdminScopeClosed();
+          if (!targets.length) {
+            closeBtnText.textContent = '🔒 Close Laporan';
+            closeBtn.disabled = true;
+            closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 opacity-70 cursor-default';
+          } else if (scopeClosed) {
+            closeBtnText.textContent = '🔓 Buka Laporan';
             closeBtn.disabled = false;
             closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 bg-amber-500/30 border-amber-300/50 hover:bg-amber-500/40 active:scale-95 transition';
           } else {
-            closeBtnText.textContent = '🔓 Semua Terbuka';
-            closeBtn.disabled = true;
-            closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 opacity-70 cursor-default';
+            closeBtnText.textContent = '🔒 Close Laporan';
+            closeBtn.disabled = false;
+            closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 hover:bg-white/25 active:scale-95 transition';
           }
         } else if (closed) {
           closeBtnText.textContent = '🔒 Closed';
@@ -1943,34 +1988,52 @@
       if (!ev) return;
 
       if (isAdmin()) {
-        const closedMap = eventClosures[ev.id] || {};
-        const closedUids = Object.keys(closedMap);
-        if (closedUids.length === 0) {
-          showToast('Tidak ada laporan crew yang ditutup.');
+        const targets = getAdminTargetUsersForFilter();
+        if (!targets.length) {
+          showToast('Tidak ada data user pada filter ini.');
           return;
         }
-        // If admin filtered a specific user, reopen only that user
-        let targetUids = closedUids;
-        if (adminTxOwnerFilter !== 'all') {
-          const matched = currentTransactions.find(t => t.ownerName === adminTxOwnerFilter);
-          if (matched && closedMap[matched.ownerId]) {
-            targetUids = [matched.ownerId];
+        if (!eventClosures[ev.id]) eventClosures[ev.id] = {};
+        const closedMap = eventClosures[ev.id];
+        const scopeClosed = isAdminScopeClosed();
+        const label = adminTxOwnerFilter !== 'all'
+          ? getFirstName(adminTxOwnerFilter)
+          : `${targets.length} crew`;
+
+        if (scopeClosed) {
+          if (!confirm(`Buka laporan untuk ${label}?`)) return;
+          try {
+            for (const u of targets) {
+              await deleteDoc(doc(db, 'events', ev.id, 'closures', u.uid));
+              delete closedMap[u.uid];
+            }
+            renderDetailHeader();
+            renderDashboard();
+            showToast(`Laporan ${label} dibuka`);
+          } catch (e) {
+            showToast(isFirestorePermissionDenied(e) ? 'Akses ditolak server saat membuka laporan.' : 'Gagal membuka laporan');
           }
-        }
-        const label = targetUids.length === 1
-          ? (closedMap[targetUids[0]]?.closedBy || 'crew ini')
-          : `${targetUids.length} crew`;
-        if (!confirm(`Buka kembali (Reopen) laporan untuk ${label}?`)) return;
-        try {
-          for (const uid of targetUids) {
-            await deleteDoc(doc(db, 'events', ev.id, 'closures', uid));
-            delete eventClosures[ev.id][uid];
+        } else {
+          if (!confirm(`Tutup laporan untuk ${label}?`)) return;
+          try {
+            const payload = {
+              closed: true,
+              closedAt: Date.now(),
+              closedBy: currentUser.displayName || currentUser.email
+            };
+            for (const u of targets) {
+              await setDoc(doc(db, 'events', ev.id, 'closures', u.uid), {
+                ...payload,
+                targetOwnerName: u.name
+              });
+              closedMap[u.uid] = payload;
+            }
+            renderDetailHeader();
+            renderDashboard();
+            showToast(`Laporan ${label} ditutup`);
+          } catch (e) {
+            showToast(isFirestorePermissionDenied(e) ? 'Akses ditolak server saat menutup laporan.' : 'Gagal menutup laporan');
           }
-          renderDetailHeader();
-          renderDashboard();
-          showToast(`Laporan ${label} dibuka kembali`);
-        } catch (e) {
-          showToast(isFirestorePermissionDenied(e) ? 'Akses ditolak server saat reopen.' : 'Gagal membuka laporan');
         }
         return;
       }
