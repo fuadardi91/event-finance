@@ -8,8 +8,7 @@
   <meta name="theme-color" content="#5C0F08" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" href="icon-512.png" />
-  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script>
@@ -166,6 +165,7 @@
     }
     .keypad-btn:active { transform: scale(0.94); }
 
+    /* Mobile Hero Scroll Behavior */
     #tx-hero-cashflow {
       transition: opacity 0.18s ease, max-height 0.2s ease, margin 0.2s ease;
       max-height: 100px;
@@ -188,6 +188,7 @@
       padding-bottom: 0.875rem !important;
     }
 
+    /* Desktop Full-Bleed Layout */
     .desktop-mode {
       max-width: 100% !important;
       width: 100vw !important;
@@ -236,14 +237,31 @@
       gap: 1rem;
     }
 
-    .desktop-only-block { display: none; }
-    .desktop-mode .desktop-only-block { display: flex; }
-    .desktop-only-inline { display: none; }
-    .desktop-mode .desktop-only-inline { display: inline; }
-    .mobile-only-block { display: block; }
-    .desktop-mode .mobile-only-block { display: none !important; }
-    .mobile-only-flex { display: flex; }
-    .desktop-mode .mobile-only-flex { display: none !important; }
+    /* Mobile vs Desktop helpers */
+    .desktop-only-block {
+      display: none;
+    }
+    .desktop-mode .desktop-only-block {
+      display: flex;
+    }
+    .desktop-only-inline {
+      display: none;
+    }
+    .desktop-mode .desktop-only-inline {
+      display: inline;
+    }
+    .mobile-only-block {
+      display: block;
+    }
+    .desktop-mode .mobile-only-block {
+      display: none !important;
+    }
+    .mobile-only-flex {
+      display: flex;
+    }
+    .desktop-mode .mobile-only-flex {
+      display: none !important;
+    }
 
     .safe-top { padding-top: max(1.25rem, env(safe-area-inset-top)); }
     .safe-bottom-nav { padding-bottom: max(0.85rem, env(safe-area-inset-bottom)); }
@@ -261,9 +279,9 @@
     <!-- ==================== VIEW 0: LOGIN ==================== -->
     <div id="view-login" class="flex-1 flex flex-col items-center justify-center px-6 h-full relative">
       <div class="w-full max-w-sm hero-gradient rounded-[32px] p-7 text-center text-white">
-        <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center mx-auto mb-5 overflow-hidden">
-          <img src="icon-512.png" alt="Logo Keuangan Event" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
-          <span class="hidden text-2xl font-extrabold">EF</span>
+        <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center mx-auto mb-5 text-2xl font-extrabold overflow-hidden">
+          <img src="icon-512.png" alt="Keuangan Event" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <span class="hidden">EF</span>
         </div>
         <h1 class="text-2xl font-bold tracking-tight">Keuangan Event</h1>
         <p class="text-sm text-white/80 mt-1.5 mb-7">Catatan keuangan & nota event terpisah aman per akun Google tim.</p>
@@ -288,8 +306,8 @@
       <aside id="desktop-sidebar" class="hidden w-64 shrink-0 h-full sidebar-surface text-white flex-col justify-between p-5 z-30">
         <div class="flex flex-col gap-5">
           <div class="flex items-center gap-3 px-1">
-            <div class="w-10 h-10 rounded-xl hero-gradient flex items-center justify-center font-extrabold text-sm shrink-0 overflow-hidden border border-white/15">
-              <img src="icon-512.png" alt="Logo Keuangan Event" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+            <div class="w-10 h-10 rounded-xl hero-gradient flex items-center justify-center font-extrabold text-sm shrink-0 overflow-hidden">
+              <img src="icon-512.png" alt="Keuangan Event" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
               <span class="hidden">EF</span>
             </div>
             <div class="min-w-0">
@@ -311,15 +329,19 @@
           <div class="flex flex-col gap-1.5">
             <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 px-3 mb-1">Menu Utama</p>
             <button onclick="switchTab('event')" id="side-nav-event" class="side-nav-btn side-nav-btn-active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
               <span>Event</span>
             </button>
             <button onclick="switchTab('transaksi')" id="side-nav-transaksi" class="side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
               <span>Transaksi</span>
             </button>
             <button onclick="switchTab('summary')" id="side-nav-summary" class="side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
               <span>Summary</span>
             </button>
             <button onclick="switchTab('setting')" id="side-nav-setting" class="side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               <span>Setting</span>
             </button>
           </div>
@@ -333,9 +355,11 @@
             </span>
           </button>
           <button onclick="window.toggleDesktopView()" class="side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold w-full text-left">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/></svg>
             <span>Mobile View</span>
           </button>
           <button onclick="window.logoutGoogle()" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10 w-full text-left transition mt-1">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
             <span>Sign Out</span>
           </button>
         </div>
@@ -346,6 +370,7 @@
 
         <!-- ===== TAB 1: EVENT ===== -->
         <section id="tab-event" class="flex-1 flex flex-col h-full overflow-hidden">
+          <!-- MOBILE FIXED TOP -->
           <div class="mobile-only-block shrink-0 px-4 safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-10">
             <div class="hero-gradient rounded-[28px] p-5 text-white mb-3">
               <div class="flex items-center justify-between gap-3 mb-4">
@@ -387,10 +412,13 @@
             </div>
           </div>
 
+          <!-- SCROLLABLE AREA -->
           <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1.5 pb-28 main-scroll-pad">
             <div id="event-layout-grid" class="event-layout-grid">
               <div class="min-w-0">
+                <!-- DESKTOP TOP ROW (Admin: Hero -> Create Event -> Lihat Nota Event) -->
                 <div id="event-top-grid" class="desktop-only-block event-top-grid grid-cols-1 gap-4 mb-5">
+                  <!-- Box 1: Hero Total Daftar Event -->
                   <div class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                       <div>
@@ -434,6 +462,7 @@
                     </div>
                   </div>
 
+                  <!-- Box 2: Buat Event Baru (Admin Only) -->
                   <div id="inline-create-event-box" class="hidden surface-card rounded-[28px] p-5 flex flex-col justify-between">
                     <div>
                       <div class="flex items-center justify-between mb-3">
@@ -465,9 +494,10 @@
                     </button>
                   </div>
 
+                  <!-- Box 3: Lihat Nota Event (Admin Only, Kanan Create Event) -->
                   <a id="drive-nota-box" href="https://drive.google.com/drive/folders/1eqERr4IzAwuS8gqrezwNrzHhDB3sO0Yu?usp=share_link" target="_blank" rel="noopener noreferrer" class="hidden surface-card rounded-[28px] p-5 flex flex-col items-center justify-center text-center gap-2.5 hover:border-orange-500/40 active:scale-[0.98] transition cursor-pointer">
                     <div class="w-12 h-12 rounded-2xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center">
-                      📁
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/></svg>
                     </div>
                     <div>
                       <p class="text-sm font-extrabold leading-tight">Lihat Nota Event</p>
@@ -476,11 +506,13 @@
                   </a>
                 </div>
 
+                <!-- Event List Container -->
                 <div id="event-list" class="space-y-2">
                   <div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">Memuat daftar event...</div>
                 </div>
               </div>
 
+              <!-- DESKTOP RIGHT FULL-HEIGHT NOTIFIKASI BOX (ADMIN ONLY) -->
               <aside id="event-notif-panel" class="hidden surface-card rounded-[28px] p-5 flex-col h-full min-h-[520px] sticky top-0 border border-orange-500/20">
                 <div class="flex items-center justify-between pb-3 mb-4 border-b border-zinc-200/70 dark:border-zinc-800">
                   <div>
@@ -520,20 +552,28 @@
         <section id="tab-transaksi" class="hidden flex-1 flex flex-col h-full overflow-hidden">
           <div id="tx-empty-state" class="hidden flex-1 flex flex-col items-center justify-center px-6 text-center pb-10">
             <div class="surface-card rounded-3xl p-7 w-full max-w-sm">
-              <div class="w-14 h-14 rounded-2xl bg-orange-500/15 text-orange-500 flex items-center justify-center mx-auto mb-4 text-2xl">📋</div>
+              <div class="w-14 h-14 rounded-2xl bg-orange-500/15 text-orange-500 flex items-center justify-center mx-auto mb-4 text-2xl">
+                📋
+              </div>
               <h2 class="text-lg font-bold">Belum Ada Event Dipilih</h2>
               <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 mb-5">Pilih salah satu event di tab <b>Event</b> untuk melihat saldo dan mencatat pemasukan atau pengeluaran.</p>
-              <button onclick="switchTab('event')" class="orange-btn text-white text-sm font-bold px-5 py-3 rounded-2xl w-full active:scale-95 transition">Pilih Event</button>
+              <button onclick="switchTab('event')" class="orange-btn text-white text-sm font-bold px-5 py-3 rounded-2xl w-full active:scale-95 transition">
+                Pilih Event
+              </button>
             </div>
           </div>
 
           <div id="tx-active-content" class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <!-- FIXED TOP AREA (Hero Only) -->
             <div id="tx-fixed-header" class="shrink-0 px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-10">
               <div class="tx-top-grid grid grid-cols-1 gap-4">
+                <!-- Box 1: Main Saldo Box -->
                 <div id="tx-hero-box" class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between relative">
                   <div class="flex items-start justify-between gap-3">
                     <div class="flex items-start gap-2.5 min-w-0">
-                      <button onclick="switchTab('event')" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0 mt-0.5" title="Kembali ke Daftar Event">‹</button>
+                      <button onclick="switchTab('event')" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0 mt-0.5" title="Kembali ke Daftar Event" aria-label="Kembali ke Daftar Event">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                      </button>
                       <div class="min-w-0">
                         <h2 id="detail-title" class="text-base sm:text-lg font-bold truncate leading-tight">Nama Event</h2>
                         <button onclick="window.cycleEventStatus()" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-1 inline-flex items-center">
@@ -543,13 +583,23 @@
                     </div>
 
                     <div class="flex items-center gap-1.5 shrink-0 relative">
-                      <button onclick="toggleShareMenu()" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition" title="Share / Export">⤴</button>
-                      <button id="btn-delete-event-icon" onclick="deleteCurrentEvent()" class="hidden w-9 h-9 rounded-full glass-pill flex items-center justify-center hover:bg-rose-500/40 active:scale-95 transition" title="Hapus Event">🗑</button>
+                      <button onclick="toggleShareMenu()" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition" title="Share / Export" aria-label="Share / Export">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
+                      </button>
+                      <button id="btn-delete-event-icon" onclick="deleteCurrentEvent()" class="hidden w-9 h-9 rounded-full glass-pill flex items-center justify-center hover:bg-rose-500/40 active:scale-95 transition" title="Hapus Event" aria-label="Hapus Event">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                      </button>
 
                       <div id="share-menu" class="hidden absolute right-0 top-11 z-30 w-44 surface-card text-zinc-900 dark:text-zinc-100 rounded-2xl shadow-2xl overflow-hidden text-xs">
-                        <button onclick="copyWhatsAppReport()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold">📲 Share ke WA</button>
-                        <button onclick="exportXLSX()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800">📗 Export XLSX</button>
-                        <button onclick="exportCSV()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800">📊 Export CSV</button>
+                        <button onclick="copyWhatsAppReport()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold">
+                          <span>📲</span> Share ke WA
+                        </button>
+                        <button onclick="exportXLSX()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800">
+                          <span>📗</span> Export XLSX
+                        </button>
+                        <button onclick="exportCSV()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800">
+                          <span>📊</span> Export CSV
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -571,12 +621,18 @@
                   </div>
                 </div>
 
+                <!-- Box 2: Compact Action Buttons (Desktop only) -->
                 <div class="desktop-only-block surface-card rounded-[28px] p-4 flex-col justify-center gap-2.5">
                   <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 text-center">Catat Transaksi</p>
-                  <button onclick="openTxSheet('out')" class="orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold text-white active:scale-95 transition">↗ Catat Pengeluaran</button>
-                  <button onclick="openTxSheet('in')" class="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition">↙ Catat Pemasukan</button>
+                  <button onclick="openTxSheet('out')" class="orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold text-white active:scale-95 transition">
+                    <span class="text-base">↗</span> Catat Pengeluaran
+                  </button>
+                  <button onclick="openTxSheet('in')" class="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition">
+                    <span class="text-base">↙</span> Catat Pemasukan
+                  </button>
                 </div>
 
+                <!-- Box 3: Dual Pie/Donut Chart (Desktop only) -->
                 <div class="desktop-only-block surface-card rounded-[28px] p-4 flex-col justify-between">
                   <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Perbandingan per User</p>
                   <div class="grid grid-cols-2 gap-3 items-center flex-1">
@@ -604,7 +660,9 @@
               </div>
             </div>
 
+            <!-- SCROLLABLE LIST AREA (Settlement Banner + Filter User + Riwayat Transaksi) -->
             <div id="tx-scroll-area" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1 pb-40 main-scroll-pad">
+              <!-- SETTLEMENT / NOTIFIKASI REIMBURSE BANNER -->
               <div id="settlement-banner" class="hidden surface-card rounded-2xl px-4 py-3 mb-3 flex flex-wrap items-center justify-between gap-3 border border-orange-500/30">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
@@ -615,14 +673,18 @@
                   <div id="settlement-per-user" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                  <button id="btn-toggle-settled" onclick="window.toggleSettlementDone()" class="hidden px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500 text-white active:scale-95 transition">Tandai Selesai Cair</button>
+                  <button id="btn-toggle-settled" onclick="window.toggleSettlementDone()" class="hidden px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500 text-white active:scale-95 transition">
+                    Tandai Selesai Cair
+                  </button>
                 </div>
               </div>
 
+              <!-- DESKTOP HORIZONTAL USER FILTER CARDS -->
               <div id="admin-user-cards-wrap" class="desktop-only-block hidden mb-4">
                 <div id="admin-user-cards" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 w-full"></div>
               </div>
 
+              <!-- MOBILE USER FILTER DROPDOWN -->
               <div id="admin-user-filter-wrap" class="mobile-only-block hidden mb-2.5 surface-card rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2">
                 <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Filter User:</span>
                 <select id="admin-user-filter" onchange="window.onAdminUserFilterChange()" class="bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none focus:border-orange-500">
@@ -630,6 +692,7 @@
                 </select>
               </div>
 
+              <!-- Header Riwayat + Filter -->
               <div class="flex items-center justify-between mb-2">
                 <h3 class="text-sm font-bold">Riwayat Transaksi</h3>
                 <div class="flex gap-1 bg-zinc-200/70 dark:bg-zinc-800/80 p-1 rounded-xl">
@@ -639,12 +702,18 @@
                 </div>
               </div>
 
+              <!-- Riwayat Transaksi (rapat di mobile) -->
               <div id="tx-list" class="tx-cards-grid grid grid-cols-1 gap-1.5"></div>
             </div>
 
+            <!-- MOBILE ACTION BAR (DI ATAS FLOATING TAB MENU) -->
             <div class="mobile-only-flex shrink-0 gap-3 px-4 pt-2.5 pb-24 bg-[#F5F5F7]/95 dark:bg-[#0D0D0F]/95 backdrop-blur-md border-t border-zinc-200/70 dark:border-zinc-800/80 z-10">
-              <button onclick="openTxSheet('out')" class="flex-1 orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-white active:scale-95 transition">↗ Pengeluaran</button>
-              <button onclick="openTxSheet('in')" class="flex-1 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition">↙ Pemasukan</button>
+              <button onclick="openTxSheet('out')" class="flex-1 orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-white active:scale-95 transition">
+                <span>↗</span> Pengeluaran
+              </button>
+              <button onclick="openTxSheet('in')" class="flex-1 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition">
+                <span>↙</span> Pemasukan
+              </button>
             </div>
           </div>
         </section>
@@ -712,7 +781,9 @@
                       <p id="theme-status-label" class="text-[11px] text-zinc-500 dark:text-zinc-400">Light Mode aktif</p>
                     </div>
                   </div>
-                  <button onclick="window.toggleTheme()" id="btn-theme-toggle" class="px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-orange-500 text-white text-xs font-bold active:scale-95 transition">Ubah</button>
+                  <button onclick="window.toggleTheme()" id="btn-theme-toggle" class="px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-orange-500 text-white text-xs font-bold active:scale-95 transition">
+                    Ubah
+                  </button>
                 </div>
 
                 <div class="px-4 py-3.5 flex items-center justify-between gap-3">
@@ -723,7 +794,9 @@
                       <p id="desktop-status-label" class="text-[11px] text-zinc-500 dark:text-zinc-400">Mode Mobile (sempit)</p>
                     </div>
                   </div>
-                  <button onclick="window.toggleDesktopView()" id="btn-desktop-toggle" class="px-3.5 py-1.5 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold active:scale-95 transition">Off</button>
+                  <button onclick="window.toggleDesktopView()" id="btn-desktop-toggle" class="px-3.5 py-1.5 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold active:scale-95 transition">
+                    Off
+                  </button>
                 </div>
               </div>
             </div>
@@ -739,6 +812,7 @@
             </div>
 
             <button onclick="window.logoutGoogle()" class="w-full surface-card rounded-2xl py-3.5 text-sm font-bold text-rose-500 flex items-center justify-center gap-2 active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
               Sign Out
             </button>
           </div>
@@ -747,16 +821,28 @@
         <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR (4 MENU) ===== -->
         <div id="mobile-bottom-nav" class="absolute bottom-0 left-0 right-0 flex justify-center px-3 safe-bottom-nav pointer-events-none z-20">
           <nav class="floating-nav w-full rounded-3xl p-1 flex items-center gap-1 pointer-events-auto">
-            <button onclick="switchTab('event')" id="nav-event" class="mob-tab-btn mob-tab-active"><span>Event</span></button>
-            <button onclick="switchTab('transaksi')" id="nav-transaksi" class="mob-tab-btn"><span>Transaksi</span></button>
-            <button onclick="switchTab('summary')" id="nav-summary" class="mob-tab-btn"><span>Summary</span></button>
-            <button onclick="switchTab('setting')" id="nav-setting" class="mob-tab-btn"><span>Setting</span></button>
+            <button onclick="switchTab('event')" id="nav-event" class="mob-tab-btn mob-tab-active">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+              <span>Event</span>
+            </button>
+            <button onclick="switchTab('transaksi')" id="nav-transaksi" class="mob-tab-btn">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+              <span>Transaksi</span>
+            </button>
+            <button onclick="switchTab('summary')" id="nav-summary" class="mob-tab-btn">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+              <span>Summary</span>
+            </button>
+            <button onclick="switchTab('setting')" id="nav-setting" class="mob-tab-btn">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Setting</span>
+            </button>
           </nav>
         </div>
       </div>
     </div>
 
-    <!-- ==================== MODAL: BUAT EVENT BARU ==================== -->
+    <!-- ==================== MODAL: BUAT EVENT BARU (TENGAH LAYAR) ==================== -->
     <div id="modal-event" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4">
       <div class="w-full max-w-md surface-card rounded-[28px] p-5 max-h-[90dvh] overflow-y-auto">
         <h3 class="text-base font-bold mb-3">Buat Event Baru</h3>
@@ -778,7 +864,7 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL: INPUT / EDIT TRANSAKSI ==================== -->
+    <!-- ==================== MODAL: INPUT / EDIT TRANSAKSI (TENGAH LAYAR) ==================== -->
     <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4">
       <div class="w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92dvh] overflow-y-auto no-scrollbar">
         <div class="flex items-center justify-between mb-3">
@@ -786,9 +872,11 @@
           <button onclick="closeTxSheet()" class="text-zinc-400 text-sm px-2 py-1">Batal</button>
         </div>
 
+        <!-- 1. Nama Item / Kategori + Chips -->
         <input id="tx-category" type="text" placeholder="Pilih atau ketik nama item / kategori..." class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500 mb-2" />
         <div id="category-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
 
+        <!-- 2. Upload Nota -->
         <div class="flex items-center justify-between gap-2 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 mb-3">
           <button type="button" onclick="triggerNotaUpload()" class="flex items-center gap-2 text-xs font-bold text-orange-600 dark:text-orange-400 active:scale-95 transition shrink-0">
             <span>📷</span>
@@ -801,6 +889,7 @@
           </div>
         </div>
 
+        <!-- 3. Jumlah + Keypad -->
         <div class="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-3 mb-2.5 flex items-baseline justify-between">
           <span class="text-sm text-zinc-500 font-semibold">Rp</span>
           <span id="amount-display" class="text-3xl font-extrabold tracking-tight">0</span>
@@ -902,17 +991,25 @@
       return clean.split(/\s+/)[0];
     }
 
-    function getEventStartDateStr(ev) { return ev.startDate || ev.date || ''; }
+    function getEventStartDateStr(ev) {
+      return ev.startDate || ev.date || '';
+    }
 
     function getEventDateParts(ev) {
       const raw = getEventStartDateStr(ev);
       if (!raw) return { day: '--', mon: '---' };
       const d = new Date(raw + 'T00:00:00');
       if (isNaN(d.getTime())) return { day: '--', mon: '---' };
-      return { day: String(d.getDate()).padStart(2, '0'), mon: MONTH_SHORT[d.getMonth()] || '---' };
+      return {
+        day: String(d.getDate()).padStart(2, '0'),
+        mon: MONTH_SHORT[d.getMonth()] || '---'
+      };
     }
 
-    function isDesktopMode() { return localStorage.getItem('ef_desktop') === '1'; }
+    function isDesktopMode() {
+      return localStorage.getItem('ef_desktop') === '1';
+    }
+
     function isAdmin() { return currentUserRole === 'admin'; }
 
     function applyPreferences() {
@@ -948,7 +1045,11 @@
         }
       }
 
-      document.getElementById('event-layout-grid')?.classList.toggle('admin-notif-enabled', isAdmin());
+      const eventLayoutGrid = document.getElementById('event-layout-grid');
+      if (eventLayoutGrid) {
+        eventLayoutGrid.classList.toggle('admin-notif-enabled', isAdmin());
+      }
+
       renderDashboard();
       renderSummaryTab();
       if (currentEventId && activeTab === 'transaksi') renderDetail();
@@ -1051,13 +1152,13 @@
       }
     };
 
-    window.logoutGoogle = async function(skipConfirm = false) {
-      if (!skipConfirm && !confirm('Keluar dari akun ini?')) return;
+    window.logoutGoogle = async function() {
+      if (!confirm('Keluar dari akun ini?')) return;
       if (eventsUnsubscribe) { eventsUnsubscribe(); eventsUnsubscribe = null; }
       if (txUnsubscribe) { txUnsubscribe(); txUnsubscribe = null; }
       if (usersUnsubscribe) { usersUnsubscribe(); usersUnsubscribe = null; }
       await signOut(auth);
-      if (!skipConfirm) showToast('Berhasil keluar');
+      showToast('Berhasil keluar');
     };
 
     function populateUserProfile(user) {
@@ -1096,14 +1197,13 @@
         return;
       }
 
-      let role = 'crew';
       try {
         const userRef = doc(db, 'users', user.uid);
         const snap = await getDoc(userRef);
         if (snap.exists()) {
-          role = snap.data().role || 'crew';
+          currentUserRole = snap.data().role || 'crew';
         } else {
-          role = 'crew';
+          currentUserRole = 'crew';
           await setDoc(userRef, {
             name: user.displayName || user.email,
             email: user.email || '',
@@ -1113,22 +1213,24 @@
           });
         }
       } catch (err) {
-        role = 'crew';
+        currentUserRole = 'crew';
       }
 
-      // BLOKIR ROLE REVOKE -> LANGSUNG LOGOUT
-      if (role === 'revoke') {
-        await window.logoutGoogle(true);
+      if (currentUserRole === 'revoke') {
+        const msg = 'Akses akun Anda telah dicabut (revoke) oleh Admin.';
+        const statusEl = document.getElementById('login-status');
+        if (statusEl) statusEl.textContent = msg;
+        showToast(msg);
+        if (eventsUnsubscribe) { eventsUnsubscribe(); eventsUnsubscribe = null; }
+        if (txUnsubscribe) { txUnsubscribe(); txUnsubscribe = null; }
+        if (usersUnsubscribe) { usersUnsubscribe(); usersUnsubscribe = null; }
+        await signOut(auth);
         document.getElementById('main-shell').classList.add('hidden');
         document.getElementById('view-login').classList.remove('hidden');
-        const statusEl = document.getElementById('login-status');
-        if (statusEl) statusEl.textContent = 'Akses akun Anda telah dicabut (Revoke) oleh Admin.';
-        showToast('Akses akun dicabut oleh Admin');
         return;
       }
 
       currentUser = user;
-      currentUserRole = role;
       document.getElementById('view-login').classList.add('hidden');
       document.getElementById('main-shell').classList.remove('hidden');
       populateUserProfile(user);
@@ -1186,7 +1288,7 @@
         document.getElementById('admin-users-list').innerHTML = list.map(u => {
           const isSelf = u.id === currentUser.uid;
           const uRole = u.role === 'admin' ? 'admin' : (u.role === 'revoke' ? 'revoke' : 'crew');
-          const badgeCls = uRole === 'admin'
+          const roleClass = uRole === 'admin'
             ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30'
             : (uRole === 'revoke'
               ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
@@ -1197,7 +1299,7 @@
                 <p class="text-sm font-semibold truncate">${u.name || u.email} ${isSelf ? '<span class="text-[10px] text-orange-500 font-bold">(Anda)</span>' : ''}</p>
                 <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">${u.email || '-'}</p>
               </div>
-              <select onchange="window.changeUserRole('${u.id}', this.value)" ${isSelf ? 'disabled' : ''} class="text-xs font-bold px-2.5 py-1.5 rounded-xl border ${badgeCls} focus:outline-none">
+              <select onchange="window.changeUserRole('${u.id}', this.value, '${uRole}', this)" ${isSelf ? 'disabled' : ''} class="text-xs font-bold px-2.5 py-1.5 rounded-xl border ${roleClass} focus:outline-none">
                 <option value="crew" ${uRole === 'crew' ? 'selected' : ''}>Crew</option>
                 <option value="admin" ${uRole === 'admin' ? 'selected' : ''}>Admin</option>
                 <option value="revoke" ${uRole === 'revoke' ? 'selected' : ''}>Revoke</option>
@@ -1208,16 +1310,20 @@
       });
     }
 
-    window.changeUserRole = async function(uid, newRole) {
+    window.changeUserRole = async function(uid, newRole, oldRole, selectEl) {
       if (!isAdmin()) return;
-      if (newRole === 'revoke' && !confirm('Cabut akses (Revoke) user ini? Dia tidak akan bisa login atau akses data lagi.')) {
-        subscribeUsers();
-        return;
+      if (newRole === 'revoke') {
+        const ok = confirm('Cabut akses (Revoke) user ini? User tidak akan bisa login atau mengakses data Firestore lagi.');
+        if (!ok) {
+          if (selectEl) selectEl.value = oldRole || 'crew';
+          return;
+        }
       }
       try {
         await updateDoc(doc(db, 'users', uid), { role: newRole });
-        showToast(newRole === 'revoke' ? 'Akses user dicabut (Revoke)' : `Role diubah ke ${newRole.toUpperCase()}`);
+        showToast(newRole === 'revoke' ? 'Akses user dicabut (REVOKE)' : `Role diubah ke ${newRole.toUpperCase()}`);
       } catch (e) {
+        if (selectEl) selectEl.value = oldRole || 'crew';
         showToast('Gagal mengubah role user');
       }
     };
@@ -1226,7 +1332,11 @@
       if (eventsUnsubscribe) eventsUnsubscribe();
       const q = query(collection(db, 'events'), orderBy('createdAt', 'desc'));
       eventsUnsubscribe = onSnapshot(q, (snapshot) => {
-        events = snapshot.docs.map(d => ({ id: d.id, ...d.data(), status: d.data().status || 'Aktif' }));
+        events = snapshot.docs.map(d => ({
+          id: d.id,
+          ...d.data(),
+          status: d.data().status || 'Aktif'
+        }));
         setSyncStatus(true, 'Online');
         populateYearFilterOptions();
         renderDashboard();
@@ -1245,7 +1355,8 @@
     }
 
     function updateMobileActiveHeroSummary() {
-      let totalIn = 0, totalOut = 0;
+      let totalIn = 0;
+      let totalOut = 0;
       events.forEach(ev => {
         if ((ev.status || 'Aktif') !== 'Aktif') return;
         const cf = eventCashflows[ev.id];
@@ -1253,10 +1364,11 @@
         totalIn += Number(cf.in || 0);
         totalOut += Number(cf.out || 0);
       });
+      const balance = totalIn - totalOut;
       const balEl = document.getElementById('mob-dash-active-balance');
       const outEl = document.getElementById('mob-dash-active-out');
       const inEl = document.getElementById('mob-dash-active-in');
-      if (balEl) balEl.textContent = formatRp(totalIn - totalOut);
+      if (balEl) balEl.textContent = formatRp(balance);
       if (outEl) outEl.textContent = formatRp(totalOut);
       if (inEl) inEl.textContent = formatRp(totalIn);
     }
@@ -1309,27 +1421,49 @@
     }
 
     function buildSummaryBuckets() {
-      const reimburseItems = [], returnItems = [];
+      const reimburseItems = [];
+      const returnItems = [];
+
       events.forEach(ev => {
         if ((ev.status || 'Aktif') === 'Lunas') return;
         const evName = ev.name || 'Event';
         const snapUsers = (ev.status === 'Selesai') && ev.settlementSnapshot?.perUser;
-        const users = Array.isArray(snapUsers) && snapUsers.length > 0 ? snapUsers : (eventUserSummaries[ev.id] || []);
+        const users = Array.isArray(snapUsers) && snapUsers.length > 0
+          ? snapUsers
+          : (eventUserSummaries[ev.id] || []);
+
         if (users.length > 0) {
           users.forEach(u => {
             const bal = Number(u.balance || 0);
             if (bal === 0) return;
-            const item = { eventId: ev.id, eventName: evName, ownerId: u.ownerId || '', userName: u.ownerName || 'Crew', amount: Math.abs(bal), balance: bal };
+            const item = {
+              eventId: ev.id,
+              eventName: evName,
+              ownerId: u.ownerId || '',
+              userName: u.ownerName || 'Crew',
+              amount: Math.abs(bal),
+              balance: bal
+            };
             if (!isAdmin() && !isItemOwnedByCurrentUser(item)) return;
-            if (bal < 0) reimburseItems.push(item); else returnItems.push(item);
+            if (bal < 0) reimburseItems.push(item);
+            else returnItems.push(item);
           });
         } else if (eventBalances[ev.id] !== undefined) {
           const bal = Number(eventBalances[ev.id] || 0);
           if (bal === 0) return;
-          const item = { eventId: ev.id, eventName: evName, ownerId: currentUser?.uid || '', userName: currentUser?.displayName || currentUser?.email || 'Crew', amount: Math.abs(bal), balance: bal };
-          if (bal < 0) reimburseItems.push(item); else returnItems.push(item);
+          const item = {
+            eventId: ev.id,
+            eventName: evName,
+            ownerId: currentUser?.uid || '',
+            userName: currentUser?.displayName || currentUser?.email || 'Crew',
+            amount: Math.abs(bal),
+            balance: bal
+          };
+          if (bal < 0) reimburseItems.push(item);
+          else returnItems.push(item);
         }
       });
+
       return { reimburseItems, returnItems };
     }
 
@@ -1337,7 +1471,9 @@
       const grouped = new Map();
       items.forEach(item => {
         const key = item.userName || 'Crew';
-        if (!grouped.has(key)) grouped.set(key, { userName: key, totalAmount: 0, entries: [] });
+        if (!grouped.has(key)) {
+          grouped.set(key, { userName: key, totalAmount: 0, entries: [] });
+        }
         const g = grouped.get(key);
         g.totalAmount += Number(item.amount || 0);
         g.entries.push(item);
@@ -1351,7 +1487,11 @@
         el.innerHTML = `<div class="rounded-xl bg-white/70 dark:bg-zinc-900/60 px-3 py-3 text-xs text-zinc-500">Tidak ada data ${kind === 'reimburse' ? 'reimburse' : 'pengembalian operasional'}.</div>`;
         return;
       }
-      const accentAmount = kind === 'reimburse' ? 'text-rose-600 dark:text-rose-400' : 'text-sky-600 dark:text-sky-400';
+
+      const accentAmount = kind === 'reimburse'
+        ? 'text-rose-600 dark:text-rose-400'
+        : 'text-sky-600 dark:text-sky-400';
+
       el.innerHTML = groups.map(grp => `
         <div class="rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/70 dark:border-zinc-800 px-3.5 py-3">
           <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-zinc-100 dark:border-zinc-800">
@@ -1373,13 +1513,18 @@
     function renderSummaryTab() {
       const scopeEl = document.getElementById('summary-scope-text');
       if (scopeEl) {
-        scopeEl.textContent = isAdmin() ? 'Menampilkan semua user (Admin)' : `Hanya data milik ${currentUser?.displayName || currentUser?.email || 'Anda'} (Crew)`;
+        scopeEl.textContent = isAdmin()
+          ? 'Menampilkan semua user (Admin)'
+          : `Hanya data milik ${currentUser?.displayName || currentUser?.email || 'Anda'} (Crew)`;
       }
+
       const { reimburseItems, returnItems } = buildSummaryBuckets();
       const reimGroups = groupByUser(reimburseItems);
       const retGroups = groupByUser(returnItems);
+
       document.getElementById('summary-reimburse-count').textContent = reimGroups.length;
       document.getElementById('summary-return-count').textContent = retGroups.length;
+
       renderSummaryBucketList(document.getElementById('summary-reimburse-list'), reimGroups, 'reimburse');
       renderSummaryBucketList(document.getElementById('summary-return-list'), retGroups, 'return');
     }
@@ -1387,21 +1532,34 @@
     function renderEventNotificationPanel() {
       const panel = document.getElementById('event-notif-panel');
       if (!panel) return;
-      if (!isAdmin()) { panel.classList.add('hidden'); return; }
+      if (!isAdmin()) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const reimEl = document.getElementById('notif-reimburse-list');
+      const retEl = document.getElementById('notif-return-list');
+      const reimCountEl = document.getElementById('notif-reimburse-count');
+      const retCountEl = document.getElementById('notif-return-count');
+      if (!reimEl || !retEl) return;
+
       const { reimburseItems, returnItems } = buildSummaryBuckets();
       const reimburseGroups = groupByUser(reimburseItems);
       const returnGroups = groupByUser(returnItems);
-      document.getElementById('notif-reimburse-count').textContent = reimburseGroups.length;
-      document.getElementById('notif-return-count').textContent = returnGroups.length;
-      renderSummaryBucketList(document.getElementById('notif-reimburse-list'), reimburseGroups, 'reimburse');
-      renderSummaryBucketList(document.getElementById('notif-return-list'), returnGroups, 'return');
+
+      reimCountEl.textContent = reimburseGroups.length;
+      retCountEl.textContent = returnGroups.length;
+
+      renderSummaryBucketList(reimEl, reimburseGroups, 'reimburse');
+      renderSummaryBucketList(retEl, returnGroups, 'return');
     }
 
     function populateYearFilterOptions() {
       const sel = document.getElementById('ev-filter-year');
       const prev = sel.value || 'all';
       const years = [...new Set(events.map(e => getEventStartDateStr(e).slice(0, 4)).filter(Boolean))].sort((a, b) => b - a);
-      sel.innerHTML = `<option value="all" class="text-zinc-900">Semua Tahun</option>` + years.map(y => `<option value="${y}" class="text-zinc-900">${y}</option>`).join('');
+      sel.innerHTML = `<option value="all" class="text-zinc-900">Semua Tahun</option>` +
+        years.map(y => `<option value="${y}" class="text-zinc-900">${y}</option>`).join('');
       sel.value = (years.includes(prev) || prev === 'all') ? prev : 'all';
     }
 
@@ -1445,28 +1603,36 @@
 
       if (!isDesktopMode()) {
         list.className = 'space-y-2';
-        list.innerHTML = events.length === 0
-          ? `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">${isAdmin() ? 'Belum ada event. Tekan <b>+ Buat Event</b>.' : 'Belum ada event.'}</div>`
-          : events.map(ev => buildEventCardHtml(ev)).join('');
+        if (events.length === 0) {
+          list.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">${isAdmin() ? 'Belum ada event. Tekan <b>+ Buat Event</b>.' : 'Belum ada event.'}</div>`;
+          return;
+        }
+        list.innerHTML = events.map(ev => buildEventCardHtml(ev)).join('');
         return;
       }
 
       list.className = 'space-y-4';
       const yearFilter = document.getElementById('ev-filter-year').value;
       const monthFilter = document.getElementById('ev-filter-month').value;
+
       const filtered = events.filter(ev => {
         const startStr = getEventStartDateStr(ev);
         if (!startStr) return yearFilter === 'all' && monthFilter === 'all';
         const d = new Date(startStr + 'T00:00:00');
-        return (yearFilter === 'all' || String(d.getFullYear()) === yearFilter) && (monthFilter === 'all' || String(d.getMonth()) === monthFilter);
+        const yMatch = yearFilter === 'all' || String(d.getFullYear()) === yearFilter;
+        const mMatch = monthFilter === 'all' || String(d.getMonth()) === monthFilter;
+        return yMatch && mMatch;
       });
 
+      const activeCount = filtered.filter(e => (e.status || 'Aktif') === 'Aktif').length;
+      const unpaidCount = filtered.filter(e => (e.status || 'Aktif') !== 'Lunas').length;
+
       document.getElementById('dash-event-total').textContent = filtered.length;
-      document.getElementById('dash-event-active').textContent = filtered.filter(e => (e.status || 'Aktif') === 'Aktif').length;
-      document.getElementById('dash-event-unpaid').textContent = filtered.filter(e => (e.status || 'Aktif') !== 'Lunas').length;
+      document.getElementById('dash-event-active').textContent = activeCount;
+      document.getElementById('dash-event-unpaid').textContent = unpaidCount;
 
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="surface-card rounded-3xl p-8 text-center text-zinc-500 text-sm">Belum ada event di periode ini.</div>`;
+        list.innerHTML = `<div class="surface-card rounded-3xl p-8 text-center text-zinc-500 text-sm">${isAdmin() ? 'Belum ada event di periode ini. Gunakan box <b>Buat Event Baru</b> di atas.' : 'Belum ada event di periode ini.'}</div>`;
         return;
       }
 
@@ -1481,14 +1647,28 @@
         grouped[y][mIdx].push(ev);
       });
 
-      list.innerHTML = Object.keys(grouped).sort((a, b) => b.localeCompare(a)).map(year => {
-        const months = Object.keys(grouped[year]).sort((a, b) => Number(b) - Number(a)).map(mIdx => `
-          <div class="mb-3">
-            <p class="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider mb-2 px-1">${MONTH_NAMES[Number(mIdx)]}</p>
-            <div class="ev-cards-grid grid grid-cols-1 gap-2.5">${grouped[year][mIdx].map(ev => buildEventCardHtml(ev)).join('')}</div>
+      const sortedYears = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      list.innerHTML = sortedYears.map(year => {
+        const months = Object.keys(grouped[year]).sort((a, b) => Number(b) - Number(a));
+        const monthsHtml = months.map(mIdx => {
+          const evCards = grouped[year][mIdx].map(ev => buildEventCardHtml(ev)).join('');
+          return `
+            <div class="mb-3">
+              <p class="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider mb-2 px-1">${MONTH_NAMES[Number(mIdx)]}</p>
+              <div class="ev-cards-grid grid grid-cols-1 gap-2.5">${evCards}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div>
+            <div class="flex items-center gap-2 mb-2.5">
+              <h2 class="text-base font-extrabold tracking-tight">Tahun ${year}</h2>
+              <div class="flex-1 h-px bg-zinc-300/70 dark:bg-zinc-800"></div>
+            </div>
+            ${monthsHtml}
           </div>
-        `).join('');
-        return `<div><div class="flex items-center gap-2 mb-2.5"><h2 class="text-base font-extrabold tracking-tight">Tahun ${year}</h2><div class="flex-1 h-px bg-zinc-300/70 dark:bg-zinc-800"></div></div>${months}</div>`;
+        `;
       }).join('');
     }
 
@@ -1500,35 +1680,60 @@
       const name = document.getElementById('ev-name').value.trim();
       const startDate = document.getElementById('ev-start-date').value;
       const endDate = document.getElementById('ev-end-date').value || startDate;
-      if (!name || !startDate || endDate < startDate) return showToast('Periksa nama & tanggal event');
+      if (!name) return showToast('Nama event wajib diisi');
+      if (!startDate) return showToast('Tanggal mulai wajib diisi');
+      if (endDate < startDate) return showToast('Tanggal selesai tidak boleh sebelum tanggal mulai');
       const btn = document.getElementById('btn-save-ev');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
-        await addDoc(collection(db, 'events'), { name, date: startDate, startDate, endDate, status: 'Aktif', createdBy: currentUser.uid, createdAt: Date.now() });
+        await addDoc(collection(db, 'events'), {
+          name, date: startDate, startDate, endDate, status: 'Aktif',
+          createdBy: currentUser.uid,
+          createdAt: Date.now()
+        });
         document.getElementById('ev-name').value = '';
         closeNewEventModal();
         showToast('Event berhasil dibuat');
-      } finally { btn.disabled = false; btn.textContent = 'Simpan'; }
+      } catch (e) {
+        showToast('Gagal membuat event');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Simpan';
+      }
     };
 
     window.saveInlineEvent = async function() {
       if (!isAdmin()) return;
       const nameInput = document.getElementById('ev-inline-name');
-      const startDate = document.getElementById('ev-inline-start-date').value;
-      const endDate = document.getElementById('ev-inline-end-date').value || startDate;
+      const startInput = document.getElementById('ev-inline-start-date');
+      const endInput = document.getElementById('ev-inline-end-date');
       const name = nameInput.value.trim();
-      if (!name || !startDate || endDate < startDate) return showToast('Periksa nama & tanggal event');
+      const startDate = startInput.value;
+      const endDate = endInput.value || startDate;
+      if (!name) return showToast('Ketik nama event dulu');
+      if (!startDate) return showToast('Tanggal mulai wajib diisi');
+      if (endDate < startDate) return showToast('Tanggal selesai tidak boleh sebelum tanggal mulai');
       const btn = document.getElementById('btn-inline-save-ev');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
-        await addDoc(collection(db, 'events'), { name, date: startDate, startDate, endDate, status: 'Aktif', createdBy: currentUser.uid, createdAt: Date.now() });
+        await addDoc(collection(db, 'events'), {
+          name, date: startDate, startDate, endDate, status: 'Aktif',
+          createdBy: currentUser.uid,
+          createdAt: Date.now()
+        });
         nameInput.value = '';
         showToast('Event berhasil dibuat');
-      } finally { btn.disabled = false; btn.textContent = '+ Buat Event'; }
+      } catch (e) {
+        showToast('Gagal membuat event');
+      } finally {
+        btn.disabled = false; btn.textContent = '+ Buat Event';
+      }
     };
 
     window.openEvent = function(id) {
-      currentEventId = id; currentFilter = 'all'; adminTxOwnerFilter = 'all'; currentTransactions = [];
+      currentEventId = id;
+      currentFilter = 'all';
+      adminTxOwnerFilter = 'all';
+      currentTransactions = [];
       switchTab('transaksi');
       subscribeTransactions(id);
     };
@@ -1537,8 +1742,10 @@
       if (txUnsubscribe) txUnsubscribe();
       const txCol = collection(db, 'events', eventId, 'transactions');
       const q = isAdmin() ? query(txCol) : query(txCol, where('ownerId', '==', currentUser.uid));
+
       txUnsubscribe = onSnapshot(q, (snapshot) => {
-        currentTransactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        currentTransactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        currentTransactions.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         let tin = 0, tout = 0;
         currentTransactions.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
         eventCashflows[eventId] = { in: tin, out: tout };
@@ -1548,9 +1755,10 @@
         updateMobileActiveHeroSummary();
         renderEventNotificationPanel();
         renderSummaryTab();
+
         populateAdminUserFilter();
         renderDetail();
-      });
+      }, () => showToast('Gagal memuat transaksi'));
     }
 
     function populateAdminUserFilter() {
@@ -1563,21 +1771,50 @@
       sel.value = adminTxOwnerFilter;
     }
 
-    window.onAdminUserFilterChange = () => { adminTxOwnerFilter = document.getElementById('admin-user-filter').value; renderDetail(); };
+    window.onAdminUserFilterChange = function() {
+      adminTxOwnerFilter = document.getElementById('admin-user-filter').value;
+      renderDetail();
+    };
 
     function renderAdminUserCards() {
       const wrap = document.getElementById('admin-user-cards');
       if (!wrap || !isAdmin()) return;
       const owners = [...new Set(currentTransactions.map(t => t.ownerName).filter(Boolean))].sort();
-      const cards = [{ key: 'all', label: 'Semua User', count: currentTransactions.length }, ...owners.map(name => ({ key: name, label: name, count: currentTransactions.filter(t => t.ownerName === name).length }))];
+
+      const cards = [
+        { key: 'all', label: 'Semua User', count: currentTransactions.length },
+        ...owners.map(name => ({
+          key: name,
+          label: name,
+          count: currentTransactions.filter(t => t.ownerName === name).length
+        }))
+      ];
+
       wrap.innerHTML = cards.map(c => {
         const active = adminTxOwnerFilter === c.key;
-        return `<button onclick="window.setAdminTxOwnerFilter('${c.key.replace(/'/g, "\\'")}')" class="shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold transition active:scale-95 flex items-center gap-2 ${active ? 'orange-btn text-white' : 'surface-card text-zinc-700 dark:text-zinc-300'}"><span>${c.label}</span><span class="text-[10px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/25 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'}">${c.count}</span></button>`;
+        return `
+          <button onclick="window.setAdminTxOwnerFilter('${c.key.replace(/'/g, "\\'")}')" class="shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold transition active:scale-95 flex items-center gap-2 ${active ? 'orange-btn text-white' : 'surface-card text-zinc-700 dark:text-zinc-300'}">
+            <span>${c.label}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/25 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'}">${c.count}</span>
+          </button>
+        `;
       }).join('');
     }
 
-    window.setAdminTxOwnerFilter = (val) => { adminTxOwnerFilter = val; const sel = document.getElementById('admin-user-filter'); if (sel) sel.value = val; renderDetail(); };
-    function getVisibleTransactions() { return (isAdmin() && adminTxOwnerFilter !== 'all') ? currentTransactions.filter(t => t.ownerName === adminTxOwnerFilter) : currentTransactions; }
+    window.setAdminTxOwnerFilter = function(val) {
+      adminTxOwnerFilter = val;
+      const sel = document.getElementById('admin-user-filter');
+      if (sel) sel.value = val;
+      renderDetail();
+    };
+
+    function getVisibleTransactions() {
+      let list = currentTransactions;
+      if (isAdmin() && adminTxOwnerFilter !== 'all') {
+        list = list.filter(t => t.ownerName === adminTxOwnerFilter);
+      }
+      return list;
+    }
 
     function buildConicGradient(totalsMap) {
       const entries = Object.entries(totalsMap).filter(([, v]) => v > 0);
@@ -1586,7 +1823,8 @@
       let deg = 0;
       const parts = entries.map(([name, val], i) => {
         const slice = (val / total) * 360;
-        const part = `${USER_COLORS[i % USER_COLORS.length]} ${deg.toFixed(1)}deg ${(deg + slice).toFixed(1)}deg`;
+        const color = USER_COLORS[i % USER_COLORS.length];
+        const part = `${color} ${deg.toFixed(1)}deg ${(deg + slice).toFixed(1)}deg`;
         deg += slice;
         return part;
       });
@@ -1595,20 +1833,37 @@
 
     function renderCharts() {
       if (!isDesktopMode()) return;
-      const outMap = {}, inMap = {}, allUsers = new Set();
+      const outMap = {};
+      const inMap = {};
+      const allUsers = new Set();
+
       currentTransactions.forEach(t => {
-        const u = t.ownerName || 'User'; allUsers.add(u);
+        const u = t.ownerName || 'User';
+        allUsers.add(u);
         if (t.type === 'in') inMap[u] = (inMap[u] || 0) + Number(t.amount || 0);
         else outMap[u] = (outMap[u] || 0) + Number(t.amount || 0);
       });
-      document.getElementById('chart-out-donut').style.background = buildConicGradient(outMap).bg;
-      document.getElementById('chart-in-donut').style.background = buildConicGradient(inMap).bg;
+
+      const outChart = buildConicGradient(outMap);
+      const inChart = buildConicGradient(inMap);
+
+      document.getElementById('chart-out-donut').style.background = outChart.bg;
+      document.getElementById('chart-in-donut').style.background = inChart.bg;
       document.getElementById('chart-out-count').textContent = Object.keys(outMap).length + ' u';
       document.getElementById('chart-in-count').textContent = Object.keys(inMap).length + ' u';
+
       const userList = [...allUsers];
-      document.getElementById('chart-user-legend').innerHTML = userList.length === 0
-        ? `<span class="text-zinc-400">Belum ada data transaksi</span>`
-        : userList.slice(0, 6).map((u, i) => `<span class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background:${USER_COLORS[i % USER_COLORS.length]}"></span><span class="truncate">${getFirstName(u)}</span></span>`).join('');
+      const legendEl = document.getElementById('chart-user-legend');
+      if (userList.length === 0) {
+        legendEl.innerHTML = `<span class="text-zinc-400">Belum ada data transaksi</span>`;
+      } else {
+        legendEl.innerHTML = userList.slice(0, 6).map((u, i) => `
+          <span class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 truncate">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${USER_COLORS[i % USER_COLORS.length]}"></span>
+            <span class="truncate">${getFirstName(u)}</span>
+          </span>
+        `).join('');
+      }
     }
 
     function renderDetailHeader() {
@@ -1619,94 +1874,193 @@
     }
 
     function renderDetail() {
-      renderDetailHeader(); renderAdminUserCards(); renderCharts();
+      renderDetailHeader();
+      renderAdminUserCards();
+      renderCharts();
+
       const baseList = getVisibleTransactions();
       let tin = 0, tout = 0;
-      baseList.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
+      baseList.forEach(t => {
+        if (t.type === 'in') tin += Number(t.amount || 0);
+        else tout += Number(t.amount || 0);
+      });
+
+      const labelEl = document.getElementById('detail-balance-label');
+      const baseLabel = isAdmin()
+        ? (adminTxOwnerFilter === 'all' ? 'Total Sisa Saldo (Semua User)' : `Sisa Saldo (${getFirstName(adminTxOwnerFilter)})`)
+        : 'Sisa Saldo Saya';
+
       const netBalance = tin - tout;
       const netMeta = getSettlementMeta(netBalance);
-      const baseLabel = isAdmin() ? (adminTxOwnerFilter === 'all' ? 'Total Sisa Saldo (Semua User)' : `Sisa Saldo (${getFirstName(adminTxOwnerFilter)})`) : 'Sisa Saldo Saya';
-      document.getElementById('detail-balance-label').textContent = isAdmin() ? `${baseLabel} • ${netMeta.shortLabel}` : baseLabel;
+      labelEl.textContent = isAdmin() ? `${baseLabel} • ${netMeta.shortLabel}` : baseLabel;
       document.getElementById('detail-balance').textContent = formatRp(netBalance);
       document.getElementById('detail-in').textContent = formatRp(tin);
       document.getElementById('detail-out').textContent = formatRp(tout);
       renderSettlementBanner(netBalance);
 
-      const filtered = baseList.filter(t => currentFilter === 'all' ? true : t.type === currentFilter);
       const list = document.getElementById('tx-list');
-      list.innerHTML = filtered.length === 0
-        ? `<div class="surface-card rounded-3xl text-center text-zinc-500 text-xs py-10 col-span-full">Belum ada transaksi di sini.</div>`
-        : [...filtered].reverse().map(tx => `
-          <div onclick="window.editTx('${tx.id}')" class="surface-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 cursor-pointer active:scale-[0.98] transition">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold ${tx.type === 'in' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-orange-500/15 text-orange-600 dark:text-orange-400'}">${tx.type === 'in' ? '↙' : '↗'}</div>
-              <div class="min-w-0">
-                <p class="text-sm font-semibold truncate leading-tight">${tx.category}</p>
-                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                  <span class="desktop-only-inline text-[11px] text-zinc-500 dark:text-zinc-400">${tx.date}</span>
-                  ${isAdmin() ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-orange-600 dark:text-orange-400">${getFirstName(tx.ownerName)}</span>` : ''}
-                  ${tx.receiptUrl ? `<a href="${tx.receiptUrl}" target="_blank" onclick="event.stopPropagation()" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400">📎 Nota</a>` : ''}
-                </div>
+      const filtered = baseList.filter(t => currentFilter === 'all' ? true : t.type === currentFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="surface-card rounded-3xl text-center text-zinc-500 text-xs py-10 col-span-full">Belum ada transaksi di sini.</div>`;
+        return;
+      }
+
+      list.innerHTML = [...filtered].reverse().map(tx => `
+        <div onclick="window.editTx('${tx.id}')" class="surface-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 cursor-pointer active:scale-[0.98] transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold ${tx.type === 'in' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-orange-500/15 text-orange-600 dark:text-orange-400'}">
+              ${tx.type === 'in' ? '↙' : '↗'}
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold truncate leading-tight">${tx.category}</p>
+              <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                <span class="desktop-only-inline text-[11px] text-zinc-500 dark:text-zinc-400">${tx.date}</span>
+                ${isAdmin() ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-orange-600 dark:text-orange-400">${getFirstName(tx.ownerName)}</span>` : ''}
+                ${tx.receiptUrl ? `<a href="${tx.receiptUrl}" target="_blank" onclick="event.stopPropagation()" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400">📎 Nota</a>` : ''}
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-sm font-bold ${tx.type === 'in' ? 'text-emerald-600 dark:text-emerald-400' : ''}">${tx.type === 'in' ? '+' : '-'}${Number(tx.amount).toLocaleString('id-ID')}</span>
-              <button onclick="event.stopPropagation(); window.deleteTx('${tx.id}')" class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center text-xs active:scale-90 transition">✕</button>
-            </div>
           </div>
-        `).join('');
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-sm font-bold ${tx.type === 'in' ? 'text-emerald-600 dark:text-emerald-400' : ''}">
+              ${tx.type === 'in' ? '+' : '-'}${Number(tx.amount).toLocaleString('id-ID')}
+            </span>
+            <button onclick="event.stopPropagation(); window.deleteTx('${tx.id}')" class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center text-xs active:scale-90 transition">✕</button>
+          </div>
+        </div>
+      `).join('');
     }
 
     window.setFilter = function(f) {
       currentFilter = f;
       ['all', 'in', 'out'].forEach(k => {
-        document.getElementById('flt-' + k).className = k === f ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-900 dark:bg-orange-500 text-white' : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-400';
+        const el = document.getElementById('flt-' + k);
+        el.className = k === f
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-900 dark:bg-orange-500 text-white'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-400';
       });
       renderDetail();
     };
 
     function getSettlementMeta(balance) {
       const n = Number(balance || 0);
-      if (n < 0) return { type: 'reimburse', shortLabel: 'Perlu Reimburse', isReimburse: true, amount: Math.abs(n), badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30' };
-      if (n > 0) return { type: 'return', shortLabel: 'Kembalikan Operasional', isReimburse: false, amount: n, badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30' };
-      return { type: 'balanced', shortLabel: 'Impas', isReimburse: false, amount: 0, badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' };
+      if (n < 0) {
+        return {
+          type: 'reimburse', shortLabel: 'Perlu Reimburse', longLabel: 'Masuk Reimburse (Admin -> Crew)',
+          isReimburse: true, amount: Math.abs(n),
+          badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+        };
+      }
+      if (n > 0) {
+        return {
+          type: 'return', shortLabel: 'Kembalikan Operasional', longLabel: 'Bukan Reimburse (Pengembalian Sisa Operasional)',
+          isReimburse: false, amount: n,
+          badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30'
+        };
+      }
+      return {
+        type: 'balanced', shortLabel: 'Impas', longLabel: 'Bukan Reimburse (Saldo Impas)',
+        isReimburse: false, amount: 0,
+        badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+      };
     }
 
     function computePerUserSettlement(txList) {
       const map = {};
       txList.forEach(t => {
         const key = t.ownerId || t.ownerName || 'unknown';
-        if (!map[key]) map[key] = { ownerId: t.ownerId || '', ownerName: t.ownerName || 'User', inSum: 0, outSum: 0, balance: 0 };
+        if (!map[key]) {
+          map[key] = { ownerId: t.ownerId || '', ownerName: t.ownerName || 'User', inSum: 0, outSum: 0, balance: 0 };
+        }
         const amt = Number(t.amount || 0);
-        if (t.type === 'in') map[key].inSum += amt; else map[key].outSum += amt;
+        if (t.type === 'in') map[key].inSum += amt;
+        else map[key].outSum += amt;
         map[key].balance = map[key].inSum - map[key].outSum;
       });
-      return Object.values(map).map(u => ({ ...u, ...getSettlementMeta(u.balance) }));
+      return Object.values(map).map(u => {
+        const meta = getSettlementMeta(u.balance);
+        return { ...u, settlementType: meta.type, settlementAmount: meta.amount, isReimburse: meta.isReimburse };
+      });
     }
 
     function renderSettlementBanner(currentBalance) {
       const ev = events.find(e => e.id === currentEventId);
       const banner = document.getElementById('settlement-banner');
-      if (!ev || !banner || !isAdmin()) { banner?.classList.add('hidden'); return; }
+      if (!ev || !banner) return;
+
+      if (!isAdmin()) {
+        banner.classList.add('hidden');
+        return;
+      }
+
       const status = ev.status || 'Aktif';
       const isClosed = status === 'Selesai' || status === 'Lunas';
       const snap = ev.settlementSnapshot;
-      if (!isClosed && !snap) { banner.classList.add('hidden'); return; }
+
+      if (!isClosed && !snap) {
+        banner.classList.add('hidden');
+        return;
+      }
+
       banner.classList.remove('hidden');
-      const meta = isClosed && snap ? getSettlementMeta(snap.balance) : getSettlementMeta(currentBalance);
-      document.getElementById('settlement-badge').textContent = status;
-      document.getElementById('settlement-badge').className = `text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${getStatusBadgeClass(status)}`;
-      const amtText = formatRp(meta.amount);
-      document.getElementById('settlement-title').textContent = meta.type === 'reimburse' ? `Masuk Reimburse — ${amtText}` : (meta.type === 'return' ? `Bukan Reimburse (Kembalikan Operasional) — ${amtText}` : 'Bukan Reimburse — Saldo Impas (Rp 0)');
-      document.getElementById('settlement-subtitle').textContent = meta.type === 'reimburse' ? 'Admin perlu me-reimburse ke crew.' : (meta.type === 'return' ? 'Crew perlu mengembalikan sisa operasional.' : 'Saldo impas.');
+      const badge = document.getElementById('settlement-badge');
+      const title = document.getElementById('settlement-title');
+      const subtitle = document.getElementById('settlement-subtitle');
+      const perUserEl = document.getElementById('settlement-per-user');
       const btnDone = document.getElementById('btn-toggle-settled');
-      if (status === 'Selesai') { btnDone.classList.remove('hidden'); btnDone.textContent = meta.type === 'reimburse' ? 'Tandai Reimburse Cair' : 'Tandai Dikembalikan'; }
-      else btnDone.classList.add('hidden');
+
+      const meta = isClosed && snap ? getSettlementMeta(snap.balance) : getSettlementMeta(currentBalance);
+      badge.textContent = status;
+      badge.className = `text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${getStatusBadgeClass(status)}`;
+
+      const amtText = formatRp(meta.amount);
+      if (meta.type === 'reimburse') {
+        title.textContent = `Masuk Reimburse — ${amtText}`;
+        title.className = 'text-xs font-extrabold text-rose-600 dark:text-rose-400';
+        subtitle.textContent = status === 'Lunas'
+          ? `Reimburse ${amtText} sudah ditandai selesai/lunas.`
+          : `Saldo minus: Admin perlu me-reimburse ${amtText} ke crew.`;
+      } else if (meta.type === 'return') {
+        title.textContent = `Bukan Reimburse (Kembalikan Operasional) — ${amtText}`;
+        title.className = 'text-xs font-extrabold text-sky-600 dark:text-sky-400';
+        subtitle.textContent = status === 'Lunas'
+          ? `Pengembalian sisa operasional ${amtText} sudah diterima/lunas.`
+          : `Ada sisa operasional ${amtText}: Crew perlu mengembalikan ke kas/admin.`;
+      } else {
+        title.textContent = 'Bukan Reimburse — Saldo Impas (Rp 0)';
+        title.className = 'text-xs font-extrabold text-emerald-600 dark:text-emerald-400';
+        subtitle.textContent = 'Tidak ada reimburse maupun pengembalian operasional.';
+      }
+
+      if (snap && Array.isArray(snap.perUser) && snap.perUser.length > 0) {
+        perUserEl.classList.remove('hidden');
+        perUserEl.innerHTML = snap.perUser.map(u => {
+          const uMeta = getSettlementMeta(u.balance);
+          const tag = uMeta.type === 'reimburse' ? 'Reimburse' : (uMeta.type === 'return' ? 'Kembali' : 'Impas');
+          return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-lg ${uMeta.badgeClass}">${getFirstName(u.ownerName)}: ${tag} ${formatRp(uMeta.amount)}</span>`;
+        }).join('');
+      } else {
+        perUserEl.classList.add('hidden');
+        perUserEl.innerHTML = '';
+      }
+
+      if (status === 'Selesai') {
+        btnDone.classList.remove('hidden');
+        btnDone.textContent = meta.type === 'reimburse' ? 'Tandai Reimburse Cair' : 'Tandai Dikembalikan';
+      } else {
+        btnDone.classList.add('hidden');
+      }
     }
 
     window.toggleSettlementDone = async function() {
       if (!isAdmin() || !currentEventId) return;
-      await updateDoc(doc(db, 'events', currentEventId), { status: 'Lunas', 'settlementSnapshot.settledDoneAt': Date.now(), 'settlementSnapshot.settledDoneBy': currentUser.displayName || currentUser.email });
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+      await updateDoc(doc(db, 'events', ev.id), {
+        status: 'Lunas',
+        'settlementSnapshot.settledDoneAt': Date.now(),
+        'settlementSnapshot.settledDoneBy': currentUser.displayName || currentUser.email
+      });
       showToast('Status settlement ditandai Lunas');
     };
 
@@ -1716,35 +2070,65 @@
       if (!ev) return;
       const nextStatus = STATUS_LIST[(STATUS_LIST.indexOf(ev.status || 'Aktif') + 1) % STATUS_LIST.length];
       const payload = { status: nextStatus };
+
       if (nextStatus === 'Selesai' || nextStatus === 'Lunas') {
-        const snap = await getDocs(query(collection(db, 'events', ev.id, 'transactions')));
+        const txCol = collection(db, 'events', ev.id, 'transactions');
+        const snap = await getDocs(query(txCol));
         const allTx = snap.docs.map(d => d.data());
         let tin = 0, tout = 0;
         allTx.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
         const balance = tin - tout;
         const meta = getSettlementMeta(balance);
-        payload.settlementSnapshot = { balance, type: meta.type, isReimburse: meta.isReimburse, amount: meta.amount, perUser: computePerUserSettlement(allTx), settledAt: Date.now(), settledBy: currentUser.displayName || currentUser.email };
+        payload.settlementSnapshot = {
+          balance, type: meta.type, isReimburse: meta.isReimburse, amount: meta.amount,
+          perUser: computePerUserSettlement(allTx),
+          settledAt: Date.now(), settledBy: currentUser.displayName || currentUser.email
+        };
       }
+
       await updateDoc(doc(db, 'events', ev.id), payload);
       showToast(`Status diubah ke ${nextStatus}`);
     };
 
     window.deleteCurrentEvent = async function() {
-      if (!isAdmin() || !confirm('Hapus event ini?')) return;
+      if (!isAdmin()) return;
+      if (!confirm('Hapus event ini?')) return;
       await deleteDoc(doc(db, 'events', currentEventId));
-      currentEventId = null; switchTab('transaksi'); showToast('Event dihapus');
+      currentEventId = null;
+      switchTab('transaksi');
+      showToast('Event dihapus');
     };
 
     window.toggleShareMenu = () => document.getElementById('share-menu').classList.toggle('hidden');
+
     window.triggerNotaUpload = () => document.getElementById('nota-file-input').click();
-    window.clearNotaSelection = () => { selectedNotaFile = null; existingNotaUrl = ''; document.getElementById('nota-file-input').value = ''; updateNotaUI(); };
+    window.clearNotaSelection = () => {
+      selectedNotaFile = null; existingNotaUrl = '';
+      document.getElementById('nota-file-input').value = '';
+      updateNotaUI();
+    };
     function updateNotaUI() {
-      const statusEl = document.getElementById('nota-status-text'), linkEl = document.getElementById('nota-view-link'), clearBtn = document.getElementById('nota-clear-btn'), labelEl = document.getElementById('nota-btn-label');
-      if (selectedNotaFile) { labelEl.textContent = 'Ganti Nota'; statusEl.textContent = selectedNotaFile.name; linkEl.classList.add('hidden'); clearBtn.classList.remove('hidden'); }
-      else if (existingNotaUrl) { labelEl.textContent = 'Ganti Nota'; statusEl.textContent = 'Nota tersimpan'; linkEl.href = existingNotaUrl; linkEl.classList.remove('hidden'); clearBtn.classList.remove('hidden'); }
-      else { labelEl.textContent = 'Upload Nota'; statusEl.textContent = 'Belum ada nota'; linkEl.classList.add('hidden'); clearBtn.classList.add('hidden'); }
+      const statusEl = document.getElementById('nota-status-text');
+      const linkEl = document.getElementById('nota-view-link');
+      const clearBtn = document.getElementById('nota-clear-btn');
+      const labelEl = document.getElementById('nota-btn-label');
+      if (selectedNotaFile) {
+        labelEl.textContent = 'Ganti Nota'; statusEl.textContent = selectedNotaFile.name;
+        statusEl.className = 'text-[11px] text-orange-500 font-medium truncate';
+        linkEl.classList.add('hidden'); clearBtn.classList.remove('hidden');
+      } else if (existingNotaUrl) {
+        labelEl.textContent = 'Ganti Nota'; statusEl.textContent = 'Nota tersimpan';
+        statusEl.className = 'text-[11px] text-emerald-500 font-medium truncate';
+        linkEl.href = existingNotaUrl; linkEl.classList.remove('hidden'); clearBtn.classList.remove('hidden');
+      } else {
+        labelEl.textContent = 'Upload Nota'; statusEl.textContent = 'Belum ada nota';
+        statusEl.className = 'text-[11px] text-zinc-500 truncate';
+        linkEl.classList.add('hidden'); clearBtn.classList.add('hidden');
+      }
     }
-    document.getElementById('nota-file-input').addEventListener('change', (e) => { if (e.target.files[0]) { selectedNotaFile = e.target.files[0]; updateNotaUI(); } });
+    document.getElementById('nota-file-input').addEventListener('change', (e) => {
+      if (e.target.files[0]) { selectedNotaFile = e.target.files[0]; updateNotaUI(); }
+    });
 
     function compressImageToBase64(file, maxWidth = 1024, quality = 0.72) {
       return new Promise((resolve, reject) => {
@@ -1754,7 +2138,8 @@
           img.onload = () => {
             const scale = img.width > maxWidth ? maxWidth / img.width : 1;
             const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', quality).split(',')[1]);
           };
@@ -1769,7 +2154,14 @@
       const base64 = await compressImageToBase64(file);
       const safeCat = (category || 'nota').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
       const year = eventDate ? eventDate.slice(0, 4) : String(new Date().getFullYear());
-      const res = await fetch(DRIVE_UPLOAD_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ year, ownerName: ownerName || 'Umum', eventName, fileName: `${safeCat}_${Date.now()}.jpg`, mimeType: 'image/jpeg', base64 }) });
+      const res = await fetch(DRIVE_UPLOAD_URL, {
+        method: 'POST', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          year, ownerName: ownerName || 'Umum', eventName,
+          fileName: `${safeCat}_${Date.now()}.jpg`, mimeType: 'image/jpeg', base64
+        })
+      });
       const json = JSON.parse(await res.text());
       if (!json.ok) throw new Error(json.error || 'Upload nota gagal');
       return json.url;
@@ -1777,89 +2169,204 @@
 
     function renderSheetChips(type) {
       const cats = type === 'in' ? IN_CATS : OUT_CATS;
-      document.getElementById('category-chips').innerHTML = cats.map(c => `<button type="button" onclick="window.selectChip('${c}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">${c}</button>`).join('');
+      document.getElementById('category-chips').innerHTML = cats.map(c => `
+        <button type="button" onclick="window.selectChip('${c}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 active:bg-orange-500 active:text-white transition">${c}</button>
+      `).join('');
     }
     function applySheetTheme(type, isEdit) {
-      const title = document.getElementById('sheet-title'), saveBtn = document.getElementById('btn-save-tx');
-      title.textContent = type === 'in' ? (isEdit ? 'Edit Pemasukan' : '+ Catat Pemasukan') : (isEdit ? 'Edit Pengeluaran' : '- Catat Pengeluaran');
-      title.className = `text-sm font-bold ${type === 'in' ? 'text-emerald-500' : 'text-orange-500'}`;
-      saveBtn.className = `w-full ${type === 'in' ? 'bg-emerald-500' : 'orange-btn'} text-white font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition`;
+      const title = document.getElementById('sheet-title');
+      const saveBtn = document.getElementById('btn-save-tx');
+      if (type === 'in') {
+        title.textContent = isEdit ? 'Edit Pemasukan' : '+ Catat Pemasukan';
+        title.className = 'text-sm font-bold text-emerald-500';
+        saveBtn.className = 'w-full bg-emerald-500 text-white font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition';
+      } else {
+        title.textContent = isEdit ? 'Edit Pengeluaran' : '- Catat Pengeluaran';
+        title.className = 'text-sm font-bold text-orange-500';
+        saveBtn.className = 'w-full orange-btn text-white font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition';
+      }
       saveBtn.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi';
     }
 
     window.openTxSheet = function(type) {
       if (!currentEventId) return showToast('Pilih event terlebih dahulu');
-      editingTxId = null; currentTxType = type; rawAmount = ''; selectedNotaFile = null; existingNotaUrl = '';
-      document.getElementById('nota-file-input').value = ''; updateNotaUI();
-      document.getElementById('amount-display').textContent = '0'; document.getElementById('tx-category').value = '';
-      applySheetTheme(type, false); renderSheetChips(type); document.getElementById('sheet-tx').classList.remove('hidden');
+      editingTxId = null; currentTxType = type; rawAmount = '';
+      selectedNotaFile = null; existingNotaUrl = '';
+      document.getElementById('nota-file-input').value = '';
+      updateNotaUI();
+      document.getElementById('amount-display').textContent = '0';
+      document.getElementById('tx-category').value = '';
+      applySheetTheme(type, false); renderSheetChips(type);
+      document.getElementById('sheet-tx').classList.remove('hidden');
     };
 
     window.editTx = function(txId) {
-      const tx = currentTransactions.find(t => t.id === txId); if (!tx) return;
-      editingTxId = txId; currentTxType = tx.type; rawAmount = String(tx.amount); selectedNotaFile = null; existingNotaUrl = tx.receiptUrl || '';
-      document.getElementById('nota-file-input').value = ''; updateNotaUI();
-      document.getElementById('amount-display').textContent = Number(tx.amount).toLocaleString('id-ID'); document.getElementById('tx-category').value = tx.category;
-      applySheetTheme(tx.type, true); renderSheetChips(tx.type); document.getElementById('sheet-tx').classList.remove('hidden');
+      const tx = currentTransactions.find(t => t.id === txId);
+      if (!tx) return;
+      editingTxId = txId; currentTxType = tx.type; rawAmount = String(tx.amount);
+      selectedNotaFile = null; existingNotaUrl = tx.receiptUrl || '';
+      document.getElementById('nota-file-input').value = '';
+      updateNotaUI();
+      document.getElementById('amount-display').textContent = Number(tx.amount).toLocaleString('id-ID');
+      document.getElementById('tx-category').value = tx.category;
+      applySheetTheme(tx.type, true); renderSheetChips(tx.type);
+      document.getElementById('sheet-tx').classList.remove('hidden');
     };
 
-    window.closeTxSheet = () => { editingTxId = null; selectedNotaFile = null; document.getElementById('sheet-tx').classList.add('hidden'); };
+    window.closeTxSheet = () => {
+      editingTxId = null; selectedNotaFile = null;
+      document.getElementById('sheet-tx').classList.add('hidden');
+    };
     window.selectChip = (cat) => { document.getElementById('tx-category').value = cat; };
-    window.pressKey = (val) => { if (rawAmount === '0') rawAmount = ''; if ((rawAmount + val).length > 12) return; rawAmount += val; document.getElementById('amount-display').textContent = parseInt(rawAmount || '0', 10).toLocaleString('id-ID'); };
-    window.pressBackspace = () => { rawAmount = rawAmount.slice(0, -1); document.getElementById('amount-display').textContent = parseInt(rawAmount || '0', 10).toLocaleString('id-ID'); };
+    window.pressKey = (val) => {
+      if (rawAmount === '0') rawAmount = '';
+      if ((rawAmount + val).length > 12) return;
+      rawAmount += val;
+      document.getElementById('amount-display').textContent = parseInt(rawAmount || '0', 10).toLocaleString('id-ID');
+    };
+    window.pressBackspace = () => {
+      rawAmount = rawAmount.slice(0, -1);
+      document.getElementById('amount-display').textContent = parseInt(rawAmount || '0', 10).toLocaleString('id-ID');
+    };
 
     window.saveTx = async function() {
-      const amount = parseInt(rawAmount || '0', 10), category = document.getElementById('tx-category').value.trim();
-      if (amount <= 0 || !category) return showToast('Lengkapi nominal & kategori');
-      const ev = events.find(e => e.id === currentEventId); if (!ev) return;
-      const btn = document.getElementById('btn-save-tx'); btn.disabled = true;
+      const amount = parseInt(rawAmount || '0', 10);
+      const category = document.getElementById('tx-category').value.trim();
+      if (amount <= 0) return showToast('Masukkan nominal dulu');
+      if (!category) return showToast('Pilih atau ketik kategori');
+
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+
+      const btn = document.getElementById('btn-save-tx');
+      btn.disabled = true;
       let receiptUrl = existingNotaUrl || '';
+
       if (selectedNotaFile) {
         btn.textContent = 'Mengupload nota...';
         try {
-          const txOwner = editingTxId ? (currentTransactions.find(t => t.id === editingTxId)?.ownerName || currentUser.displayName) : (currentUser.displayName || currentUser.email);
+          const txOwner = editingTxId
+            ? (currentTransactions.find(t => t.id === editingTxId)?.ownerName || currentUser.displayName)
+            : (currentUser.displayName || currentUser.email);
           receiptUrl = await uploadNotaToDrive(selectedNotaFile, txOwner, ev.name, getEventStartDateStr(ev), category);
-        } catch (err) { showToast(err.message || 'Gagal upload nota'); btn.disabled = false; return; }
+        } catch (err) {
+          showToast(err.message || 'Gagal upload nota');
+          btn.disabled = false;
+          applySheetTheme(currentTxType, Boolean(editingTxId));
+          return;
+        }
       }
+
       btn.textContent = 'Menyimpan...';
       try {
         const txCol = collection(db, 'events', currentEventId, 'transactions');
-        if (editingTxId) await updateDoc(doc(txCol, editingTxId), { category, amount, receiptUrl });
-        else await addDoc(txCol, { type: currentTxType, category, amount, date: new Date().toISOString().split('T')[0], receiptUrl, ownerId: currentUser.uid, ownerName: currentUser.displayName || currentUser.email, createdAt: Date.now() });
-        closeTxSheet(); showToast('Transaksi tersimpan');
-      } finally { btn.disabled = false; applySheetTheme(currentTxType, Boolean(editingTxId)); }
+        if (editingTxId) {
+          await updateDoc(doc(txCol, editingTxId), { category, amount, receiptUrl });
+        } else {
+          await addDoc(txCol, {
+            type: currentTxType, category, amount,
+            date: new Date().toISOString().split('T')[0],
+            receiptUrl, ownerId: currentUser.uid,
+            ownerName: currentUser.displayName || currentUser.email,
+            createdAt: Date.now()
+          });
+        }
+        closeTxSheet();
+        showToast('Transaksi tersimpan');
+      } catch (e) {
+        showToast('Gagal menyimpan transaksi');
+      } finally {
+        btn.disabled = false;
+        applySheetTheme(currentTxType, Boolean(editingTxId));
+      }
     };
 
     window.deleteTx = async function(txId) {
       if (!confirm('Hapus transaksi ini?')) return;
-      await deleteDoc(doc(db, 'events', currentEventId, 'transactions', txId)); showToast('Transaksi dihapus');
+      try {
+        await deleteDoc(doc(db, 'events', currentEventId, 'transactions', txId));
+        showToast('Transaksi dihapus');
+      } catch (e) {
+        showToast('Gagal menghapus');
+      }
     };
 
     window.copyWhatsAppReport = function() {
-      const ev = events.find(e => e.id === currentEventId); if (!ev) return;
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
       const list = getVisibleTransactions();
       let tin = 0, tout = 0;
       list.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
-      const bal = tin - tout, meta = getSettlementMeta(bal);
-      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nStatus: ${ev.status || 'Aktif'}\n\nPemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(bal)}*\n*Keterangan: ${meta.shortLabel}*\n`;
-      navigator.clipboard.writeText(text).then(() => { showToast('Laporan WA disalin!'); document.getElementById('share-menu').classList.add('hidden'); });
+      const scope = isAdmin() ? (adminTxOwnerFilter === 'all' ? 'Semua User' : adminTxOwnerFilter) : (currentUser.displayName || currentUser.email);
+      const bal = tin - tout;
+      const meta = getSettlementMeta(bal);
+      const statusEv = ev.status || 'Aktif';
+      const dateStr = ev.startDate && ev.endDate && ev.endDate !== ev.startDate
+        ? `${ev.startDate} s/d ${ev.endDate}`
+        : getEventStartDateStr(ev);
+      const ketSettlement = meta.type === 'reimburse'
+        ? `MASUK REIMBURSE (${formatRp(meta.amount)})`
+        : (meta.type === 'return' ? `BUKAN REIMBURSE / KEMBALIKAN OPERASIONAL (${formatRp(meta.amount)})` : 'BUKAN REIMBURSE / IMPAS');
+      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nStatus: ${statusEv}\nTanggal: ${dateStr}\nData: ${scope}\n\nPemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(bal)}*\n*Keterangan: ${ketSettlement}*\n\n*Rincian:*\n`;
+      list.forEach(t => {
+        const who = isAdmin() ? ` (${getFirstName(t.ownerName)})` : '';
+        text += `${t.type === 'in' ? '➕' : '➖'} ${t.category}${who}: ${formatRp(t.amount)}\n`;
+      });
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Laporan WA disalin!');
+        document.getElementById('share-menu').classList.add('hidden');
+      });
     };
 
     window.exportCSV = function() {
-      const ev = events.find(e => e.id === currentEventId); if (!ev) return;
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
       const list = getVisibleTransactions();
-      let csv = `Event,"${ev.name}"\n\nTanggal,PIC,Tipe,Kategori,Nominal,Nota\n`;
-      list.forEach(t => { csv += `${t.date},"${t.ownerName || '-'}",${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount},"${t.receiptUrl || ''}"\n`; });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `${ev.name.replace(/\s+/g, '_')}.csv`; a.click();
-      document.getElementById('share-menu').classList.add('hidden'); showToast('CSV berhasil diunduh');
+      const csvBal = list.reduce((a, t) => a + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+      const csvMeta = getSettlementMeta(csvBal);
+      const csvKet = csvMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)';
+      const startStr = getEventStartDateStr(ev);
+      const dateStr = ev.endDate && ev.endDate !== startStr ? `${startStr} s/d ${ev.endDate}` : (startStr || '-');
+      let csv = `Event,"${ev.name}"\nStatus,"${ev.status || 'Aktif'}"\nTanggal,"${dateStr}"\nKeterangan Settlement,"${csvKet}"\nNominal Settlement,${csvMeta.amount}\n\nTanggal,PIC,Tipe,Kategori,Nominal,Nota\n`;
+      list.forEach(t => {
+        csv += `${t.date},"${t.ownerName || '-'}",${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'},"${t.category}",${t.amount},"${t.receiptUrl || ''}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${ev.name.replace(/\s+/g, '_')}.csv`;
+      a.click();
+      document.getElementById('share-menu').classList.add('hidden');
+      showToast('CSV berhasil diunduh');
     };
 
     window.exportXLSX = function() {
-      const ev = events.find(e => e.id === currentEventId); if (!ev || typeof XLSX === 'undefined') return;
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev || typeof XLSX === 'undefined') return showToast('Library XLSX belum siap');
       const list = getVisibleTransactions();
-      const ws = XLSX.utils.json_to_sheet(list.map(t => ({ Tanggal: t.date, PIC: t.ownerName || '-', Tipe: t.type === 'in' ? 'Pemasukan' : 'Pengeluaran', Kategori: t.category, Nominal: Number(t.amount || 0), Nota: t.receiptUrl || '' })));
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Transaksi'); XLSX.writeFile(wb, `${ev.name.replace(/\s+/g, '_')}.xlsx`);
-      document.getElementById('share-menu').classList.add('hidden'); showToast('XLSX berhasil diunduh');
+      const rows = list.map(t => ({
+        Tanggal: t.date, PIC: t.ownerName || '-',
+        Tipe: t.type === 'in' ? 'Pemasukan' : 'Pengeluaran',
+        Kategori: t.category, Nominal: Number(t.amount || 0), Nota: t.receiptUrl || ''
+      }));
+      const xBal = list.reduce((a, t) => a + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+      const xMeta = getSettlementMeta(xBal);
+      const startStr = getEventStartDateStr(ev);
+      const dateStr = ev.endDate && ev.endDate !== startStr ? `${startStr} s/d ${ev.endDate}` : (startStr || '-');
+      const summaryRows = [
+        { Field: 'Event', Value: ev.name }, { Field: 'Status', Value: ev.status || 'Aktif' },
+        { Field: 'Tanggal', Value: dateStr }, { Field: 'Sisa Saldo', Value: xBal },
+        { Field: 'Keterangan Settlement', Value: xMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)' },
+        { Field: 'Nominal Settlement', Value: xMeta.amount }
+      ];
+      const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan');
+      XLSX.utils.book_append_sheet(wb, ws, 'Transaksi');
+      XLSX.writeFile(wb, `${ev.name.replace(/\s+/g, '_')}.xlsx`);
+      document.getElementById('share-menu').classList.add('hidden');
+      showToast('XLSX berhasil diunduh');
     };
   </script>
 </body>
