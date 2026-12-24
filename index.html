@@ -312,6 +312,31 @@
       gap: 8px;
     }
 
+
+    /* Side Nota Popup (Desktop Mode only, no backdrop blur) */
+    #nota-side-popup {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      bottom: 20px;
+      width: min(430px, 38vw);
+      z-index: 65;
+      display: none;
+      flex-direction: column;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 1px solid rgba(24, 24, 27, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+    html.dark #nota-side-popup {
+      background: #141417;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+    .app-shell.desktop-mode #nota-side-popup.is-open {
+      display: flex;
+    }
   </style>
 </head>
 <body class="h-[100dvh] w-full flex justify-center overflow-hidden">
@@ -967,6 +992,27 @@
       </div>
     </div>
 
+    <!-- ==================== SIDE POPUP PREVIEW NOTA (DESKTOP MODE) ==================== -->
+    <aside id="nota-side-popup" aria-label="Preview Nota">
+      <div class="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <p id="nota-popup-title" class="text-sm font-extrabold truncate">Preview Nota</p>
+          <p id="nota-popup-meta" class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">-</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a id="nota-popup-drive-link" href="#" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-100 dark:bg-zinc-800 hover:text-orange-500 transition">
+            Drive
+          </a>
+          <button type="button" onclick="window.closeNotaSidePopup()" aria-label="Tutup Preview Nota"
+            class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:text-rose-500 flex items-center justify-center text-xs font-bold transition">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="nota-popup-body" class="flex-1 bg-zinc-100 dark:bg-zinc-950 flex items-center justify-center p-2 overflow-hidden"></div>
+    </aside>
+
     <div id="toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-[80] bg-zinc-900 text-white border border-orange-500/40 text-xs font-medium px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
   </div>
 
@@ -1212,6 +1258,7 @@
     }
 
     window.switchTab = function(tab) {
+      window.closeNotaSidePopup();
       activeTab = tab;
       ['event', 'transaksi', 'summary', 'note', 'setting'].forEach(k => {
         const sec = document.getElementById('tab-' + k);
@@ -1866,6 +1913,7 @@
     };
 
     window.openEvent = function(id) {
+      window.closeNotaSidePopup();
       currentEventId = id;
       currentFilter = 'all';
       adminTxOwnerFilter = 'all';
@@ -2168,7 +2216,7 @@
               <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                 <span class="desktop-only-inline text-[11px] text-zinc-500 dark:text-zinc-400">${tx.date}</span>
                 ${isAdmin() ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-orange-600 dark:text-orange-400">${getFirstName(tx.ownerName)}</span>` : ''}
-                ${tx.receiptUrl ? `<a href="${tx.receiptUrl}" target="_blank" onclick="event.stopPropagation()" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400">📎 Nota</a>` : ''}
+                ${tx.receiptUrl ? `<button type="button" onclick="event.stopPropagation(); window.openNotaSidePopup('${tx.id}')" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400">📎 Nota</button>` : ''}
               </div>
             </div>
           </div>
@@ -2184,6 +2232,42 @@
         </div>
       `).join('');
     }
+
+    function extractDriveFileId(url) {
+      const s = String(url || '');
+      const m1 = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m2 ? m2[1] : '';
+    }
+
+    window.openNotaSidePopup = function(txId) {
+      const tx = currentTransactions.find(t => t.id === txId);
+      if (!tx || !tx.receiptUrl) return;
+
+      // Di luar Desktop Mode tetap buka di tab baru
+      if (!isDesktopMode()) {
+        window.open(tx.receiptUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      const popup = document.getElementById('nota-side-popup');
+      document.getElementById('nota-popup-title').textContent = tx.category || 'Nota Transaksi';
+      document.getElementById('nota-popup-meta').textContent = `${tx.type === 'in' ? '+' : '-'}${formatRp(tx.amount)} • ${getFirstName(tx.ownerName)}`;
+      document.getElementById('nota-popup-drive-link').href = tx.receiptUrl;
+
+      const fileId = extractDriveFileId(tx.receiptUrl);
+      const src = fileId ? `https://drive.google.com/file/d/${fileId}/preview` : tx.receiptUrl;
+      document.getElementById('nota-popup-body').innerHTML = `<iframe src="${src}" class="w-full h-full rounded-xl border-0 bg-white" allow="autoplay"></iframe>`;
+      popup.classList.add('is-open');
+    };
+
+    window.closeNotaSidePopup = function() {
+      const popup = document.getElementById('nota-side-popup');
+      const bodyEl = document.getElementById('nota-popup-body');
+      popup?.classList.remove('is-open');
+      if (bodyEl) bodyEl.innerHTML = '';
+    };
 
     window.setFilter = function(f) {
       currentFilter = f;
