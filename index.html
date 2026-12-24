@@ -30,11 +30,15 @@
     * { -webkit-tap-highlight-color: transparent; user-select: none; }
     input, textarea, select { user-select: text; }
     html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
       height: 100%;
       margin: 0;
       padding: 0;
+      overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overscroll-behavior-y: none;
+      overscroll-behavior: none;
     }
 
     body {
@@ -959,7 +963,7 @@
           class="w-full flex-1 min-h-0 overflow-y-auto bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base leading-relaxed focus:outline-none focus:border-orange-500 resize-none"></textarea>
         <div class="flex gap-2.5 shrink-0 pt-1">
           <button type="button" onclick="window.closeNotePopup()" class="flex-1 py-3 rounded-2xl bg-zinc-200 dark:bg-zinc-800 text-sm font-bold active:scale-95 transition">Batal</button>
-          <button type="button" id="note-popup-save-btn" onclick="window.saveNotePopup()" class="flex-[1.6] py-3 rounded-2xl orange-btn text-white text-sm font-bold active:scale-95 transition">Simpan</button>
+          <button type="button" id="note-popup-save-btn" onclick="window.saveNotePopup()" class="hidden flex-[1.6] py-3 rounded-2xl orange-btn text-white text-sm font-bold active:scale-95 transition">Simpan</button>
         </div>
       </div>
     </div>
@@ -1009,6 +1013,8 @@
     let notesUnsubscribe = null;
     let userNotes = [];
     let editingNoteId = null;
+    let initialNoteTitle = '';
+    let initialNoteBody = '';
     const collapsedNotes = new Set();
 
     let activeTab = 'event';
@@ -1228,6 +1234,7 @@
         renderSummaryTab();
       } else if (tab === 'note') {
         renderNotes();
+        resetNoteViewport();
       } else if (tab === 'transaksi') {
         if (txScrollArea) txScrollArea.scrollTop = 0;
         txActiveContent?.classList.remove('tx-compact');
@@ -2693,7 +2700,18 @@
       showToast('XLSX berhasil diunduh');
     };
 
-    // ==================== MY NOTES (TENGAH -> ATAS KEYBOARD, EXPAND/HIDE BODY, 3 KOLOM DESKTOP) ====================
+    // ==================== MY NOTES (TENGAH -> ATAS KEYBOARD, SAVE ON CHANGE, PWA SAFE) ====================
+    function updateNoteSaveButtonVisibility() {
+      const titleVal = (document.getElementById('note-popup-title')?.value || '').trim();
+      const bodyVal = (document.getElementById('note-popup-body')?.value || '').trim();
+      const saveBtn = document.getElementById('note-popup-save-btn');
+      if (!saveBtn) return;
+
+      const hasChanges = titleVal !== initialNoteTitle || bodyVal !== initialNoteBody;
+      const hasContent = Boolean(titleVal || bodyVal);
+      saveBtn.classList.toggle('hidden', !(hasChanges && hasContent));
+    }
+
     function syncNotePopupToViewport() {
       const overlay = document.getElementById('note-editor-modal');
       if (!overlay || overlay.classList.contains('hidden')) return;
@@ -2718,18 +2736,33 @@
     }
 
     function resetNoteViewport() {
+      const appEl = document.getElementById('app');
       const noteScroll = document.querySelector('#tab-note .scroll-area');
+      const bottomNav = document.getElementById('mobile-bottom-nav');
+
       const restore = () => {
-        if (noteScroll && noteScroll.scrollTop < 0) noteScroll.scrollTop = 0;
+        window.scrollTo(0, 0);
         document.documentElement.scrollTop = 0;
         document.documentElement.scrollLeft = 0;
         document.body.scrollTop = 0;
         document.body.scrollLeft = 0;
-        window.scrollTo(0, 0);
+        if (noteScroll && noteScroll.scrollTop < 0) noteScroll.scrollTop = 0;
+
+        if (appEl) {
+          appEl.style.height = '100%';
+          appEl.style.transform = 'translateZ(0)';
+        }
+        if (bottomNav) {
+          bottomNav.style.bottom = '0px';
+          bottomNav.style.transform = 'translateZ(0)';
+        }
       };
+
+      restore();
       requestAnimationFrame(restore);
-      setTimeout(restore, 140);
-      setTimeout(restore, 340);
+      setTimeout(restore, 100);
+      setTimeout(restore, 250);
+      setTimeout(restore, 450);
     }
 
     if (window.visualViewport) {
@@ -2744,6 +2777,21 @@
         syncNotePopupToViewport();
       });
     }
+
+    ['note-popup-title', 'note-popup-body'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', updateNoteSaveButtonVisibility);
+      el.addEventListener('blur', () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          if (active?.id !== 'note-popup-title' && active?.id !== 'note-popup-body') {
+            document.getElementById('note-editor-modal')?.classList.remove('keyboard-open');
+            resetNoteViewport();
+          }
+        }, 60);
+      });
+    });
 
     function subscribeNotes(uid) {
       if (notesUnsubscribe) { notesUnsubscribe(); notesUnsubscribe = null; }
@@ -2791,6 +2839,10 @@
       titleInput.value = existing?.title || '';
       bodyInput.value = existing?.body || '';
 
+      initialNoteTitle = (titleInput.value || '').trim();
+      initialNoteBody = (bodyInput.value || '').trim();
+      updateNoteSaveButtonVisibility();
+
       overlay.classList.remove('hidden', 'keyboard-open');
       syncNotePopupToViewport();
     };
@@ -2811,6 +2863,8 @@
         overlay.style.height = '';
       }
       editingNoteId = null;
+      initialNoteTitle = '';
+      initialNoteBody = '';
       resetNoteViewport();
     };
 
