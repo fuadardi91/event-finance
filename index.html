@@ -312,13 +312,14 @@
       gap: 8px;
     }
 
-    /* Side Nota Popup (Desktop Mode only, no backdrop blur) */
+    /* Side Nota Popup (Desktop Mode only, compact portrait 3:4, no backdrop blur) */
     #nota-side-popup {
       position: fixed;
-      top: 20px;
-      right: 20px;
-      bottom: 20px;
-      width: min(430px, 38vw);
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(410px, 32vw);
+      aspect-ratio: 3 / 4;
+      max-height: calc(100dvh - 48px);
       z-index: 65;
       display: none;
       flex-direction: column;
@@ -326,7 +327,7 @@
       overflow: hidden;
       background: #FFFFFF;
       border: 1px solid rgba(24, 24, 27, 0.14);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
     }
     html.dark #nota-side-popup {
       background: #141417;
@@ -2260,32 +2261,35 @@
       const src = fileId ? `https://drive.google.com/file/d/${fileId}/preview` : tx.receiptUrl;
       document.getElementById('nota-popup-body').innerHTML = `<iframe src="${src}" class="w-full h-full rounded-xl border-0 bg-white" allow="autoplay"></iframe>`;
 
-      // Reset posisi default (kanan layar untuk kolom 1 & 2)
-      popup.style.top = '20px';
-      popup.style.bottom = '20px';
-      popup.style.left = '';
-      popup.style.right = '20px';
-      popup.style.height = '';
-
-      // Jika kartu berada di kolom 3 (paling kanan), munculkan di sebelah kiri kartu
+      // Tentukan kolom kartu yang diklik (0 = col 1, 1 = col 2, 2 = col 3)
       const cardEl = triggerEl ? triggerEl.closest('.surface-card') : null;
       const gridEl = document.getElementById('tx-list');
+      let colIndex = 0;
       if (cardEl && gridEl) {
         const cards = Array.from(gridEl.querySelectorAll('.surface-card'));
         const idx = cards.indexOf(cardEl);
-        const isCol3 = idx >= 0 && (idx % 3 === 2);
-        if (isCol3) {
-          const rect = cardEl.getBoundingClientRect();
-          const popupW = Math.min(430, Math.round(window.innerWidth * 0.38));
-          const gap = 12;
-          let leftPos = rect.left - popupW - gap;
-          if (leftPos < 16) leftPos = 16;
+        if (idx >= 0) colIndex = idx % 3;
+      }
 
-          popup.style.left = `${Math.round(leftPos)}px`;
-          popup.style.right = 'auto';
-          popup.style.top = '20px';
-          popup.style.bottom = '20px';
-        }
+      const popupW = Math.min(410, Math.round(window.innerWidth * 0.32));
+      const gap = 12;
+
+      popup.style.left = 'auto';
+      popup.style.right = 'auto';
+
+      if (colIndex === 0) {
+        // Nota di kolom 1 -> pop-up di tengah (area kolom 2)
+        const leftPos = Math.round((window.innerWidth - popupW) / 2);
+        popup.style.left = `${Math.max(16, leftPos)}px`;
+      } else if (colIndex === 1) {
+        // Nota di kolom 2 -> pop-up di kolom 3 (kanan)
+        popup.style.right = '24px';
+      } else {
+        // Nota di kolom 3 -> pop-up di kolom 2 (kiri kartu)
+        const rect = cardEl ? cardEl.getBoundingClientRect() : null;
+        let leftPos = rect ? (rect.left - popupW - gap) : Math.round((window.innerWidth - popupW) / 2);
+        if (leftPos < 16) leftPos = 16;
+        popup.style.left = `${Math.round(leftPos)}px`;
       }
 
       popup.classList.add('is-open');
