@@ -6,6 +6,7 @@
   <title>Keuangan Event</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#5C0F08" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -167,7 +168,6 @@
     }
     .keypad-btn:active { transform: scale(0.94); }
 
-    /* Mobile Hero Scroll Behavior */
     #tx-hero-cashflow {
       transition: opacity 0.18s ease, max-height 0.2s ease, margin 0.2s ease;
       max-height: 100px;
@@ -190,7 +190,6 @@
       padding-bottom: 0.875rem !important;
     }
 
-    /* Desktop Full-Bleed Layout */
     .desktop-mode {
       max-width: 100% !important;
       width: 100vw !important;
@@ -245,7 +244,6 @@
       align-items: start;
     }
 
-    /* Mobile vs Desktop helpers */
     .desktop-only-block { display: none; }
     .desktop-mode .desktop-only-block { display: flex; }
     .desktop-only-inline { display: none; }
@@ -262,7 +260,6 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .scroll-area { -webkit-overflow-scrolling: touch; }
 
-    /* Pop-up Note: di tengah saat dibuka, menempel di atas keyboard saat mengetik */
     .note-popup-overlay {
       position: fixed;
       left: 0;
@@ -312,7 +309,6 @@
       gap: 8px;
     }
 
-    /* Side Nota Popup (Desktop Mode only, compact portrait 3:4, no backdrop blur) */
     #nota-side-popup {
       position: fixed;
       top: 50%;
@@ -563,7 +559,7 @@
 
                   <a id="drive-nota-box" href="https://drive.google.com/drive/folders/1eqERr4IzAwuS8gqrezwNrzHhDB3sO0Yu?usp=share_link" target="_blank" rel="noopener noreferrer" class="hidden surface-card rounded-[28px] p-5 flex flex-col items-center justify-center text-center gap-2.5 hover:border-orange-500/40 active:scale-[0.98] transition cursor-pointer">
                     <div class="w-12 h-12 rounded-2xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center">
-                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 0 01-1.06-.44z"/></svg>
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 1.5 0 01-1.06-.44z"/></svg>
                     </div>
                     <div>
                       <p class="text-sm font-extrabold leading-tight">Lihat Nota Event</p>
@@ -879,7 +875,7 @@
       </div>
     </div>
 
-    <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR (DI LUAR #main-shell) ===== -->
+    <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR ===== -->
     <div id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 px-3 safe-bottom-nav flex justify-center pointer-events-none">
        <nav class="floating-nav w-full max-w-md rounded-3xl p-1 flex items-center gap-1 pointer-events-auto">
         <button onclick="switchTab('event')" id="nav-event" class="mob-tab-btn mob-tab-active">
@@ -1078,6 +1074,13 @@
     let selectedNotaFile = null;
     let existingNotaUrl = '';
 
+    window.closeNotaSidePopup = function() {
+      const popup = document.getElementById('nota-side-popup');
+      const bodyEl = document.getElementById('nota-popup-body');
+      popup?.classList.remove('is-open');
+      if (bodyEl) bodyEl.innerHTML = '';
+    };
+
     const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('ev-inline-start-date').value = todayStr;
     document.getElementById('ev-inline-end-date').value = todayStr;
@@ -1192,7 +1195,7 @@
       } else {
         shell.classList.remove('desktop-mode');
         shell.classList.add('max-w-md');
-        window.closeNotaSidePopup();
+        window.closeNotaSidePopup?.();
         if (dLabel) dLabel.textContent = 'Mode Mobile (sempit)';
         if (dBtn) {
           dBtn.textContent = 'Off';
@@ -1259,7 +1262,7 @@
     }
 
     window.switchTab = function(tab) {
-      window.closeNotaSidePopup();
+      window.closeNotaSidePopup?.();
       activeTab = tab;
       ['event', 'transaksi', 'summary', 'note', 'setting'].forEach(k => {
         const sec = document.getElementById('tab-' + k);
@@ -1914,7 +1917,7 @@
     };
 
     window.openEvent = function(id) {
-      window.closeNotaSidePopup();
+      window.closeNotaSidePopup?.();
       currentEventId = id;
       currentFilter = 'all';
       adminTxOwnerFilter = 'all';
@@ -2246,7 +2249,6 @@
       const tx = currentTransactions.find(t => t.id === txId);
       if (!tx || !tx.receiptUrl) return;
 
-      // Di luar Desktop Mode tetap buka di tab baru
       if (!isDesktopMode()) {
         window.open(tx.receiptUrl, '_blank', 'noopener,noreferrer');
         return;
@@ -2261,7 +2263,6 @@
       const src = fileId ? `https://drive.google.com/file/d/${fileId}/preview` : tx.receiptUrl;
       document.getElementById('nota-popup-body').innerHTML = `<iframe src="${src}" class="w-full h-full rounded-xl border-0 bg-white" allow="autoplay"></iframe>`;
 
-      // Tentukan kolom kartu yang diklik (0 = col 1, 1 = col 2, 2 = col 3)
       const cardEl = triggerEl ? triggerEl.closest('.surface-card') : null;
       const gridEl = document.getElementById('tx-list');
       let colIndex = 0;
@@ -2278,14 +2279,11 @@
       popup.style.right = 'auto';
 
       if (colIndex === 0) {
-        // Nota di kolom 1 -> pop-up di tengah (area kolom 2)
         const leftPos = Math.round((window.innerWidth - popupW) / 2);
         popup.style.left = `${Math.max(16, leftPos)}px`;
       } else if (colIndex === 1) {
-        // Nota di kolom 2 -> pop-up di kolom 3 (kanan)
         popup.style.right = '24px';
       } else {
-        // Nota di kolom 3 -> pop-up di kolom 2 (kiri kartu)
         const rect = cardEl ? cardEl.getBoundingClientRect() : null;
         let leftPos = rect ? (rect.left - popupW - gap) : Math.round((window.innerWidth - popupW) / 2);
         if (leftPos < 16) leftPos = 16;
@@ -2295,19 +2293,11 @@
       popup.classList.add('is-open');
     };
 
-    window.closeNotaSidePopup = function() {
-      const popup = document.getElementById('nota-side-popup');
-      const bodyEl = document.getElementById('nota-popup-body');
-      popup?.classList.remove('is-open');
-      if (bodyEl) bodyEl.innerHTML = '';
-    };
-
-    // Auto-tutup saat klik area di luar pop-up nota
     document.addEventListener('click', (e) => {
       const popup = document.getElementById('nota-side-popup');
       if (!popup || !popup.classList.contains('is-open')) return;
       if (popup.contains(e.target)) return;
-      window.closeNotaSidePopup();
+      window.closeNotaSidePopup?.();
     });
 
     window.setFilter = function(f) {
