@@ -30,10 +30,8 @@
     * { -webkit-tap-highlight-color: transparent; user-select: none; }
     input, textarea, select { user-select: text; }
     html, body {
-      position: fixed;
-      inset: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       margin: 0;
       padding: 0;
       overflow: hidden;
@@ -258,7 +256,7 @@
     .desktop-mode .mobile-only-flex { display: none !important; }
 
     .safe-top { padding-top: max(1.25rem, env(safe-area-inset-top)); }
-    .safe-bottom-nav { padding-bottom: max(0.85rem, env(safe-area-inset-bottom)); }
+    .safe-bottom-nav { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
     .sheet-backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(6px); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -317,7 +315,7 @@
 </head>
 <body class="h-[100dvh] w-full flex justify-center overflow-hidden">
 
-  <div id="app" class="app-shell w-full max-w-md h-[100dvh] flex flex-col relative overflow-hidden">
+  <div id="app" class="app-shell w-full max-w-md h-full flex flex-col relative overflow-hidden">
     <input type="file" id="nota-file-input" accept="image/*" class="hidden" />
 
     <!-- ==================== VIEW 0: LOGIN ==================== -->
@@ -2716,7 +2714,10 @@
       const overlay = document.getElementById('note-editor-modal');
       if (!overlay || overlay.classList.contains('hidden')) return;
       const vv = window.visualViewport;
-      if (!vv) {
+      const active = document.activeElement;
+      const isTypingNote = active && (active.id === 'note-popup-title' || active.id === 'note-popup-body');
+
+      if (!vv || !isTypingNote) {
         overlay.classList.remove('keyboard-open');
         overlay.style.top = '0px';
         overlay.style.left = '0px';
@@ -2725,8 +2726,8 @@
         return;
       }
 
-      const kbHeight = window.innerHeight - vv.height;
-      const isKbOpen = kbHeight > 100;
+      const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      const isKbOpen = kbHeight > 90;
       overlay.classList.toggle('keyboard-open', isKbOpen);
 
       overlay.style.top = `${vv.offsetTop}px`;
@@ -2736,42 +2737,28 @@
     }
 
     function resetNoteViewport() {
-      const appEl = document.getElementById('app');
       const noteScroll = document.querySelector('#tab-note .scroll-area');
       const bottomNav = document.getElementById('mobile-bottom-nav');
 
       const restore = () => {
         window.scrollTo(0, 0);
         document.documentElement.scrollTop = 0;
-        document.documentElement.scrollLeft = 0;
         document.body.scrollTop = 0;
-        document.body.scrollLeft = 0;
         if (noteScroll && noteScroll.scrollTop < 0) noteScroll.scrollTop = 0;
-
-        if (appEl) {
-          appEl.style.height = '100%';
-          appEl.style.transform = 'translateZ(0)';
-        }
-        if (bottomNav) {
-          bottomNav.style.bottom = '0px';
-          bottomNav.style.transform = 'translateZ(0)';
-        }
+        if (bottomNav) bottomNav.style.bottom = '0px';
       };
 
       restore();
       requestAnimationFrame(restore);
-      setTimeout(restore, 100);
-      setTimeout(restore, 250);
-      setTimeout(restore, 450);
+      setTimeout(restore, 120);
+      setTimeout(restore, 320);
     }
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', () => {
         syncNotePopupToViewport();
-        if (activeTab === 'note') {
-          const overlay = document.getElementById('note-editor-modal');
-          if (overlay && overlay.classList.contains('hidden')) resetNoteViewport();
-        }
+        const overlay = document.getElementById('note-editor-modal');
+        if (overlay && overlay.classList.contains('hidden')) resetNoteViewport();
       });
       window.visualViewport.addEventListener('scroll', () => {
         syncNotePopupToViewport();
@@ -2781,6 +2768,9 @@
     ['note-popup-title', 'note-popup-body'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
+      el.addEventListener('focus', () => {
+        setTimeout(syncNotePopupToViewport, 60);
+      });
       el.addEventListener('input', updateNoteSaveButtonVisibility);
       el.addEventListener('blur', () => {
         setTimeout(() => {
@@ -2789,7 +2779,7 @@
             document.getElementById('note-editor-modal')?.classList.remove('keyboard-open');
             resetNoteViewport();
           }
-        }, 60);
+        }, 80);
       });
     });
 
@@ -2844,7 +2834,10 @@
       updateNoteSaveButtonVisibility();
 
       overlay.classList.remove('hidden', 'keyboard-open');
-      syncNotePopupToViewport();
+      overlay.style.top = '0px';
+      overlay.style.left = '0px';
+      overlay.style.width = '100vw';
+      overlay.style.height = '100dvh';
     };
 
     window.closeNotePopup = function() {
