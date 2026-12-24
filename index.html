@@ -236,6 +236,12 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1rem;
     }
+    .desktop-mode .note-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      align-items: start;
+    }
 
     /* Mobile vs Desktop helpers */
     .desktop-only-block { display: none; }
@@ -254,7 +260,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .scroll-area { -webkit-overflow-scrolling: touch; }
 
-    /* Pop-up Note Sheet di atas keyboard */
+    /* Pop-up Note: di tengah saat dibuka, menempel di atas keyboard saat mengetik */
     .note-popup-overlay {
       position: fixed;
       left: 0;
@@ -262,31 +268,46 @@
       width: 100vw;
       height: 100dvh;
       background: rgba(0, 0, 0, 0.68);
-      backdrop-filter: blur(5px);
+      backdrop-filter: blur(6px);
       z-index: 70;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
+      padding: 16px;
       overflow: hidden;
+      transition: align-items 0.16s ease, padding 0.16s ease;
     }
     .note-popup-overlay.hidden { display: none; }
+    .note-popup-overlay.keyboard-open {
+      align-items: flex-end;
+      padding: 8px 10px 0;
+    }
     .note-popup-sheet {
       width: 100%;
-      max-width: 640px;
+      max-width: 680px;
+      height: min(74dvh, 620px);
       max-height: 100%;
       background-color: #FFFFFF;
-      border-top: 1px solid rgba(24, 24, 27, 0.12);
-      border-radius: 24px 24px 0 0;
-      padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+      border: 1px solid rgba(24, 24, 27, 0.12);
+      border-radius: 26px;
+      padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+      transition: height 0.16s ease, border-radius 0.16s ease, padding 0.16s ease;
     }
     html.dark .note-popup-sheet {
       background-color: #141417;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.8);
+    }
+    .note-popup-overlay.keyboard-open .note-popup-sheet {
+      height: 100%;
+      max-height: 100%;
+      border-radius: 22px 22px 0 0;
+      padding: 10px 14px 10px;
+      gap: 8px;
     }
   </style>
 </head>
@@ -743,7 +764,7 @@
           </div>
         </section>
 
-        <!-- ===== TAB 3B: NOTE (PRIVAT PER AKUN - POP-UP KEYBOARD SAFE) ===== -->
+        <!-- ===== TAB 3B: NOTE (PRIVAT PER AKUN - 3 KOLOM DESKTOP) ===== -->
         <section id="tab-note" class="hidden flex-1 flex flex-col h-full overflow-hidden relative">
           <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-36 main-scroll-pad space-y-4">
             <div class="hero-gradient rounded-[28px] p-5 text-white flex items-center justify-between gap-3">
@@ -755,7 +776,7 @@
               <span class="glass-pill text-[10px] font-bold px-3 py-1 rounded-full shrink-0">Privat</span>
             </div>
 
-            <div id="note-list" class="space-y-2.5">
+            <div id="note-list" class="note-cards-grid space-y-2.5">
               <div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs">Memuat catatan...</div>
             </div>
           </div>
@@ -925,21 +946,21 @@
       </div>
     </div>
 
-    <!-- ==================== POP-UP EDITOR NOTE (DI ATAS KEYBOARD) ==================== -->
+    <!-- ==================== POP-UP EDITOR NOTE (TENGAH -> ATAS KEYBOARD, TOMBOL DI BAWAH) ==================== -->
     <div id="note-editor-modal" class="note-popup-overlay hidden" role="dialog" aria-modal="true" onclick="window.closeNotePopup()">
       <div class="note-popup-sheet" onclick="event.stopPropagation()">
-        <div class="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto"></div>
-        <div class="flex items-center justify-between gap-2">
+        <div class="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto shrink-0"></div>
+        <div class="flex items-center justify-between gap-2 shrink-0">
           <span id="note-popup-heading" class="text-sm font-extrabold">Catatan Baru</span>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="window.closeNotePopup()" class="px-3 py-1.5 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-xs font-bold">Batal</button>
-            <button type="button" id="note-popup-save-btn" onclick="window.saveNotePopup()" class="px-4 py-1.5 rounded-xl orange-btn text-white text-xs font-bold active:scale-95 transition">Simpan</button>
-          </div>
         </div>
         <input id="note-popup-title" type="text" placeholder="Judul catatan..."
-          class="w-full bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base font-bold focus:outline-none focus:border-orange-500" />
-        <textarea id="note-popup-body" rows="4" placeholder="Tulis catatan di sini..."
-          class="w-full bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base leading-relaxed focus:outline-none focus:border-orange-500 resize-none"></textarea>
+          class="w-full shrink-0 bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base font-bold focus:outline-none focus:border-orange-500" />
+        <textarea id="note-popup-body" placeholder="Tulis catatan di sini..."
+          class="w-full flex-1 min-h-0 overflow-y-auto bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base leading-relaxed focus:outline-none focus:border-orange-500 resize-none"></textarea>
+        <div class="flex gap-2.5 shrink-0 pt-1">
+          <button type="button" onclick="window.closeNotePopup()" class="flex-1 py-3 rounded-2xl bg-zinc-200 dark:bg-zinc-800 text-sm font-bold active:scale-95 transition">Batal</button>
+          <button type="button" id="note-popup-save-btn" onclick="window.saveNotePopup()" class="flex-[1.6] py-3 rounded-2xl orange-btn text-white text-sm font-bold active:scale-95 transition">Simpan</button>
+        </div>
       </div>
     </div>
 
@@ -988,6 +1009,7 @@
     let notesUnsubscribe = null;
     let userNotes = [];
     let editingNoteId = null;
+    const collapsedNotes = new Set();
 
     let activeTab = 'event';
     let events = [];
@@ -2671,18 +2693,24 @@
       showToast('XLSX berhasil diunduh');
     };
 
-    // ==================== MY NOTES (POP-UP DI ATAS KEYBOARD - IOS SAFE) ====================
+    // ==================== MY NOTES (TENGAH -> ATAS KEYBOARD, EXPAND/HIDE BODY, 3 KOLOM DESKTOP) ====================
     function syncNotePopupToViewport() {
       const overlay = document.getElementById('note-editor-modal');
       if (!overlay || overlay.classList.contains('hidden')) return;
       const vv = window.visualViewport;
       if (!vv) {
+        overlay.classList.remove('keyboard-open');
         overlay.style.top = '0px';
         overlay.style.left = '0px';
         overlay.style.width = '100vw';
         overlay.style.height = '100dvh';
         return;
       }
+
+      const kbHeight = window.innerHeight - vv.height;
+      const isKbOpen = kbHeight > 100;
+      overlay.classList.toggle('keyboard-open', isKbOpen);
+
       overlay.style.top = `${vv.offsetTop}px`;
       overlay.style.left = `${vv.offsetLeft}px`;
       overlay.style.width = `${vv.width}px`;
@@ -2740,6 +2768,15 @@
         .replace(/"/g, '&quot;');
     }
 
+    window.toggleNoteBody = function(id) {
+      if (collapsedNotes.has(id)) {
+        collapsedNotes.delete(id);
+      } else {
+        collapsedNotes.add(id);
+      }
+      window.renderNotes();
+    };
+
     window.openNotePopup = function(noteId = null) {
       if (!currentUser) return showToast('Silakan login dulu');
       editingNoteId = noteId;
@@ -2754,13 +2791,8 @@
       titleInput.value = existing?.title || '';
       bodyInput.value = existing?.body || '';
 
-      overlay.classList.remove('hidden');
+      overlay.classList.remove('hidden', 'keyboard-open');
       syncNotePopupToViewport();
-
-      setTimeout(() => {
-        bodyInput.focus({ preventScroll: true });
-        syncNotePopupToViewport();
-      }, 60);
     };
 
     window.closeNotePopup = function() {
@@ -2770,6 +2802,7 @@
 
       titleInput?.blur();
       bodyInput?.blur();
+      overlay?.classList.remove('keyboard-open');
       overlay?.classList.add('hidden');
       if (overlay) {
         overlay.style.top = '';
@@ -2829,6 +2862,7 @@
       if (!confirm('Hapus catatan ini?')) return;
       try {
         await deleteDoc(doc(db, 'users', currentUser.uid, 'notes', id));
+        collapsedNotes.delete(id);
         if (editingNoteId === id) window.closeNotePopup();
         showToast('Catatan dihapus');
         resetNoteViewport();
@@ -2847,24 +2881,41 @@
       }
 
       if (!userNotes.length) {
-        listEl.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs">Belum ada catatan. Tekan tombol <b>+</b> di kanan bawah untuk mulai menulis.</div>`;
+        listEl.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs col-span-full">Belum ada catatan. Tekan tombol <b>+</b> di kanan bawah untuk mulai menulis.</div>`;
         return;
       }
 
-      listEl.innerHTML = userNotes.map(n => `
-        <div onclick="window.openNotePopup('${n.id}')" class="surface-card rounded-2xl p-4 flex items-start justify-between gap-3 cursor-pointer active:scale-[0.98] transition">
-          <div class="min-w-0 flex-1">
-            <p class="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(n.title || 'Tanpa Judul')}</p>
-            <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1 whitespace-pre-wrap break-words line-clamp-4">${escapeHtml(n.body || '')}</p>
+      listEl.innerHTML = userNotes.map(n => {
+        const isCollapsed = collapsedNotes.has(n.id);
+        const hasBody = Boolean((n.body || '').trim());
+        return `
+          <div onclick="window.openNotePopup('${n.id}')" class="surface-card rounded-2xl p-4 flex items-start justify-between gap-3 cursor-pointer active:scale-[0.98] transition">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(n.title || 'Tanpa Judul')}</p>
+              ${hasBody && !isCollapsed
+                ? `<p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1.5 whitespace-pre-wrap break-words">${escapeHtml(n.body)}</p>`
+                : ''
+              }
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${hasBody ? `
+                <button type="button" onclick="event.stopPropagation(); window.toggleNoteBody('${n.id}')" title="${isCollapsed ? 'Tampilkan isi' : 'Sembunyikan isi'}"
+                  class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-orange-500 flex items-center justify-center active:scale-90 transition">
+                  <svg class="w-4 h-4 transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                  </svg>
+                </button>
+              ` : ''}
+              <button type="button" onclick="event.stopPropagation(); window.deleteInlineNote('${n.id}')" title="Hapus catatan"
+                class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center active:scale-90 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
           </div>
-          <button type="button" onclick="event.stopPropagation(); window.deleteInlineNote('${n.id}')" title="Hapus catatan"
-            class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center shrink-0 active:scale-90 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     };
   </script>
 </body>
