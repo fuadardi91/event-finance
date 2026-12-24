@@ -312,7 +312,6 @@
       gap: 8px;
     }
 
-
     /* Side Nota Popup (Desktop Mode only, no backdrop blur) */
     #nota-side-popup {
       position: fixed;
@@ -1192,6 +1191,7 @@
       } else {
         shell.classList.remove('desktop-mode');
         shell.classList.add('max-w-md');
+        window.closeNotaSidePopup();
         if (dLabel) dLabel.textContent = 'Mode Mobile (sempit)';
         if (dBtn) {
           dBtn.textContent = 'Off';
@@ -2216,7 +2216,7 @@
               <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                 <span class="desktop-only-inline text-[11px] text-zinc-500 dark:text-zinc-400">${tx.date}</span>
                 ${isAdmin() ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-orange-600 dark:text-orange-400">${getFirstName(tx.ownerName)}</span>` : ''}
-                ${tx.receiptUrl ? `<button type="button" onclick="event.stopPropagation(); window.openNotaSidePopup('${tx.id}')" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400">📎 Nota</button>` : ''}
+                ${tx.receiptUrl ? `<button type="button" onclick="event.stopPropagation(); window.openNotaSidePopup('${tx.id}', this)" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400">📎 Nota</button>` : ''}
               </div>
             </div>
           </div>
@@ -2241,7 +2241,7 @@
       return m2 ? m2[1] : '';
     }
 
-    window.openNotaSidePopup = function(txId) {
+    window.openNotaSidePopup = function(txId, triggerEl) {
       const tx = currentTransactions.find(t => t.id === txId);
       if (!tx || !tx.receiptUrl) return;
 
@@ -2259,6 +2259,35 @@
       const fileId = extractDriveFileId(tx.receiptUrl);
       const src = fileId ? `https://drive.google.com/file/d/${fileId}/preview` : tx.receiptUrl;
       document.getElementById('nota-popup-body').innerHTML = `<iframe src="${src}" class="w-full h-full rounded-xl border-0 bg-white" allow="autoplay"></iframe>`;
+
+      // Reset posisi default (kanan layar untuk kolom 1 & 2)
+      popup.style.top = '20px';
+      popup.style.bottom = '20px';
+      popup.style.left = '';
+      popup.style.right = '20px';
+      popup.style.height = '';
+
+      // Jika kartu berada di kolom 3 (paling kanan), munculkan di sebelah kiri kartu
+      const cardEl = triggerEl ? triggerEl.closest('.surface-card') : null;
+      const gridEl = document.getElementById('tx-list');
+      if (cardEl && gridEl) {
+        const cards = Array.from(gridEl.querySelectorAll('.surface-card'));
+        const idx = cards.indexOf(cardEl);
+        const isCol3 = idx >= 0 && (idx % 3 === 2);
+        if (isCol3) {
+          const rect = cardEl.getBoundingClientRect();
+          const popupW = Math.min(430, Math.round(window.innerWidth * 0.38));
+          const gap = 12;
+          let leftPos = rect.left - popupW - gap;
+          if (leftPos < 16) leftPos = 16;
+
+          popup.style.left = `${Math.round(leftPos)}px`;
+          popup.style.right = 'auto';
+          popup.style.top = '20px';
+          popup.style.bottom = '20px';
+        }
+      }
+
       popup.classList.add('is-open');
     };
 
@@ -2268,6 +2297,14 @@
       popup?.classList.remove('is-open');
       if (bodyEl) bodyEl.innerHTML = '';
     };
+
+    // Auto-tutup saat klik area di luar pop-up nota
+    document.addEventListener('click', (e) => {
+      const popup = document.getElementById('nota-side-popup');
+      if (!popup || !popup.classList.contains('is-open')) return;
+      if (popup.contains(e.target)) return;
+      window.closeNotaSidePopup();
+    });
 
     window.setFilter = function(f) {
       currentFilter = f;
@@ -2826,14 +2863,12 @@
 
     function resetNoteViewport() {
       const noteScroll = document.querySelector('#tab-note .scroll-area');
-      const bottomNav = document.getElementById('mobile-bottom-nav');
 
       const restore = () => {
         window.scrollTo(0, 0);
         document.documentElement.scrollTop = 0;
         document.body.scrollTop = 0;
         if (noteScroll && noteScroll.scrollTop < 0) noteScroll.scrollTop = 0;
-       
       };
 
       restore();
