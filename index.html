@@ -559,7 +559,7 @@
 
                   <a id="drive-nota-box" href="https://drive.google.com/drive/folders/1eqERr4IzAwuS8gqrezwNrzHhDB3sO0Yu?usp=share_link" target="_blank" rel="noopener noreferrer" class="hidden surface-card rounded-[28px] p-5 flex flex-col items-center justify-center text-center gap-2.5 hover:border-orange-500/40 active:scale-[0.98] transition cursor-pointer">
                     <div class="w-12 h-12 rounded-2xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center">
-                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 1.5 0 01-1.06-.44z"/></svg>
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/></svg>
                     </div>
                     <div>
                       <p class="text-sm font-extrabold leading-tight">Lihat Nota Event</p>
@@ -649,8 +649,9 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                       </button>
 
-                      <div id="share-menu" class="hidden absolute right-0 top-11 z-30 w-44 surface-card text-zinc-900 dark:text-zinc-100 rounded-2xl shadow-2xl overflow-hidden text-xs">
+                      <div id="share-menu" class="hidden absolute right-0 top-11 z-30 w-48 surface-card text-zinc-900 dark:text-zinc-100 rounded-2xl shadow-2xl overflow-hidden text-xs">
                         <button onclick="copyWhatsAppReport()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold"><span>📲</span> Share ke WA</button>
+                        <button id="btn-notify-finance-wa" onclick="window.notifyFinanceWhatsApp()" class="hidden w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold text-emerald-600 dark:text-emerald-400 border-t border-zinc-200/70 dark:border-zinc-800"><span>💬</span> Kabari Admin</button>
                         <button onclick="exportXLSX()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800"><span>📗</span> Export XLSX</button>
                         <button onclick="exportCSV()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800"><span>📊</span> Export CSV</button>
                       </div>
@@ -765,7 +766,14 @@
                 <h1 class="text-xl font-extrabold tracking-tight mt-0.5">Summary</h1>
                 <p id="summary-scope-text" class="text-xs text-white/80 mt-1">Menampilkan semua user</p>
               </div>
-              <span class="glass-pill text-[10px] font-bold px-3 py-1 rounded-full shrink-0">Live</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="glass-pill text-[10px] font-bold px-3 py-1 rounded-full shrink-0">Live</span>
+                <button type="button" onclick="window.notifyFinanceSummaryWA()" id="btn-summary-share-wa"
+                  class="bg-white text-zinc-900 hover:bg-orange-50 text-[11px] font-extrabold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 active:scale-95 transition shadow-sm">
+                  <span>💬</span>
+                  <span>Kabari Admin</span>
+                </button>
+              </div>
             </div>
 
             <div class="summary-grid flex flex-col gap-4">
@@ -853,6 +861,25 @@
                   </div>
                   <button onclick="window.toggleDesktopView()" id="btn-desktop-toggle" class="px-3.5 py-1.5 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold active:scale-95 transition">Off</button>
                 </div>
+              </div>
+            </div>
+
+            <div id="admin-finance-section" class="hidden">
+              <div class="flex items-center justify-between px-1 mb-2">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Pengaturan Finance (Admin)</h2>
+                <span class="text-[11px] text-zinc-500">WhatsApp</span>
+              </div>
+              <div class="surface-card rounded-3xl p-4 space-y-2.5">
+                <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300">Nomor WhatsApp Finance</label>
+                <div class="flex gap-2">
+                  <input id="finance-wa-input" type="tel" placeholder="Contoh: 081234567890 atau 6281234567890"
+                    class="flex-1 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
+                  <button type="button" onclick="window.saveFinanceWhatsapp()" id="btn-save-finance-wa"
+                    class="orange-btn text-white text-xs font-bold px-4 py-2.5 rounded-2xl shrink-0 active:scale-95 transition">
+                    Simpan
+                  </button>
+                </div>
+                <p id="finance-wa-hint" class="text-[11px] text-zinc-500 dark:text-zinc-400">Dipakai tombol "Kabari Admin" saat laporan Crew sudah Closed dan di tab Summary.</p>
               </div>
             </div>
 
@@ -1052,6 +1079,8 @@
     let txUnsubscribe = null;
     let usersUnsubscribe = null;
     let notesUnsubscribe = null;
+    let financeConfigUnsubscribe = null;
+    let financeWhatsapp = '';
     let userNotes = [];
     let editingNoteId = null;
     let initialNoteTitle = '';
@@ -1079,6 +1108,152 @@
       const bodyEl = document.getElementById('nota-popup-body');
       popup?.classList.remove('is-open');
       if (bodyEl) bodyEl.innerHTML = '';
+    };
+
+    function normalizeWaNumber(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
+
+    function syncShareNotifyButton() {
+      const btn = document.getElementById('btn-notify-finance-wa');
+      if (!btn) return;
+      const showForCrewClosed = Boolean(currentUser) && !isAdmin() && Boolean(currentEventId) && isCurrentEventClosed();
+      btn.classList.toggle('hidden', !showForCrewClosed);
+    }
+
+    function subscribeFinanceConfig() {
+      if (financeConfigUnsubscribe) { financeConfigUnsubscribe(); financeConfigUnsubscribe = null; }
+      const ref = doc(db, 'settings', 'finance');
+      financeConfigUnsubscribe = onSnapshot(ref, (snap) => {
+        financeWhatsapp = snap.exists() ? normalizeWaNumber(snap.data()?.whatsapp || '') : '';
+        const input = document.getElementById('finance-wa-input');
+        const hint = document.getElementById('finance-wa-hint');
+        if (input && document.activeElement !== input) input.value = financeWhatsapp;
+        if (hint) {
+          hint.textContent = financeWhatsapp
+            ? `Aktif: +${financeWhatsapp}`
+            : 'Belum diatur. Dipakai tombol "Kabari Admin" saat laporan Crew sudah Closed dan di tab Summary.';
+        }
+        syncShareNotifyButton();
+      }, () => {});
+    }
+
+    window.saveFinanceWhatsapp = async function() {
+      if (!isAdmin() || !currentUser) return;
+      const input = document.getElementById('finance-wa-input');
+      const btn = document.getElementById('btn-save-finance-wa');
+      const normalized = normalizeWaNumber(input?.value || '');
+      if (normalized.length < 9) return showToast('Masukkan nomor WA Finance yang valid');
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        await setDoc(doc(db, 'settings', 'finance'), {
+          whatsapp: normalized,
+          updatedAt: Date.now(),
+          updatedBy: currentUser.uid
+        }, { merge: true });
+        financeWhatsapp = normalized;
+        if (input) input.value = normalized;
+        showToast('Nomor WA Finance tersimpan');
+      } catch (e) {
+        showToast(isFirestorePermissionDenied(e) ? 'Akses ditolak rules Firestore' : 'Gagal menyimpan nomor WA Finance');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan';
+      }
+    };
+
+    window.notifyFinanceWhatsApp = function() {
+      if (!currentEventId || !currentUser) return;
+      if (isAdmin()) return showToast('Fitur ini khusus untuk Crew');
+      if (!isCurrentEventClosed()) return showToast('Laporan belum Closed');
+      if (!financeWhatsapp) return showToast('Nomor WA Finance belum diatur Admin');
+
+      const ev = events.find(e => e.id === currentEventId);
+      if (!ev) return;
+
+      let tin = 0, tout = 0;
+      currentTransactions.forEach(t => {
+        if (t.type === 'in') tin += Number(t.amount || 0);
+        else tout += Number(t.amount || 0);
+      });
+      const saldo = tin - tout;
+      const kewajiban = saldo < 0
+        ? `Perlu Reimburse (${formatRp(Math.abs(saldo))})`
+        : (saldo > 0 ? `Kembalikan Operasional (${formatRp(saldo)})` : 'Impas (Tidak ada reimburse / pengembalian operasional)');
+
+      const crewName = currentUser.displayName || currentUser.email || 'Crew';
+      const msg = [
+        '*INFO LAPORAN EVENT (CLOSED)*',
+        `Event: *${ev.name}*`,
+        `Crew: ${crewName}`,
+        'Status Laporan: *CLOSED*',
+        `Pemasukan: ${formatRp(tin)}`,
+        `Pengeluaran: ${formatRp(tout)}`,
+        `Total Sisa Saldo: *${formatRp(saldo)}*`,
+        `Keterangan: *${kewajiban}*`
+      ].join('\n');
+
+      const url = `https://wa.me/${financeWhatsapp}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      document.getElementById('share-menu')?.classList.add('hidden');
+    };
+
+    window.notifyFinanceSummaryWA = function() {
+      if (!currentUser) return;
+      if (!financeWhatsapp) return showToast('Nomor WA Finance belum diatur Admin');
+
+      const { reimburseItems, returnItems } = buildSummaryBuckets();
+      const reimGroups = groupByUser(reimburseItems);
+      const retGroups = groupByUser(returnItems);
+
+      if (!reimGroups.length && !retGroups.length) {
+        return showToast('Tidak ada data reimburse atau pengembalian operasional.');
+      }
+
+      const lines = [
+        '*SUMMARY REIMBURSE & OPERASIONAL*',
+        `Pengirim: ${currentUser.displayName || currentUser.email || 'User'}`,
+        ''
+      ];
+
+      let totalReimburse = 0;
+      if (reimGroups.length) {
+        lines.push('*PERLU REIMBURSE*');
+        reimGroups.forEach(grp => {
+          totalReimburse += Number(grp.totalAmount || 0);
+          lines.push(`• *${getFirstName(grp.userName)}* — ${formatRp(grp.totalAmount)}`);
+          grp.entries.forEach(item => {
+            lines.push(`   - ${item.eventName}: ${formatRp(item.amount)}`);
+          });
+        });
+        lines.push(`_Total Perlu Reimburse: ${formatRp(totalReimburse)}_`);
+        lines.push('');
+      } else {
+        lines.push('*PERLU REIMBURSE*: Tidak ada');
+        lines.push('');
+      }
+
+      let totalReturn = 0;
+      if (retGroups.length) {
+        lines.push('*KEMBALIKAN OPERASIONAL*');
+        retGroups.forEach(grp => {
+          totalReturn += Number(grp.totalAmount || 0);
+          lines.push(`• *${getFirstName(grp.userName)}* — ${formatRp(grp.totalAmount)}`);
+          grp.entries.forEach(item => {
+            lines.push(`   - ${item.eventName}: ${formatRp(item.amount)}`);
+          });
+        });
+        lines.push(`_Total Kembalikan Operasional: ${formatRp(totalReturn)}_`);
+      } else {
+        lines.push('*KEMBALIKAN OPERASIONAL*: Tidak ada');
+      }
+
+      const url = `https://wa.me/${financeWhatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
     };
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -1320,6 +1495,8 @@
       if (txUnsubscribe) { txUnsubscribe(); txUnsubscribe = null; }
       if (usersUnsubscribe) { usersUnsubscribe(); usersUnsubscribe = null; }
       if (notesUnsubscribe) { notesUnsubscribe(); notesUnsubscribe = null; }
+      if (financeConfigUnsubscribe) { financeConfigUnsubscribe(); financeConfigUnsubscribe = null; }
+      financeWhatsapp = '';
       userNotes = [];
       editingNoteId = null;
       await signOut(auth);
@@ -1359,6 +1536,8 @@
         currentTransactions = [];
         userNotes = [];
         editingNoteId = null;
+        financeWhatsapp = '';
+        syncShareNotifyButton();
         document.getElementById('main-shell').classList.add('hidden');
         document.getElementById('mobile-bottom-nav').classList.add('hidden');
         document.getElementById('view-login').classList.remove('hidden');
@@ -1393,6 +1572,7 @@
         if (txUnsubscribe) { txUnsubscribe(); txUnsubscribe = null; }
         if (usersUnsubscribe) { usersUnsubscribe(); usersUnsubscribe = null; }
         if (notesUnsubscribe) { notesUnsubscribe(); notesUnsubscribe = null; }
+        if (financeConfigUnsubscribe) { financeConfigUnsubscribe(); financeConfigUnsubscribe = null; }
         await signOut(auth);
         document.getElementById('main-shell').classList.add('hidden');
         document.getElementById('mobile-bottom-nav').classList.add('hidden');
@@ -1416,6 +1596,7 @@
       const driveNotaBox = document.getElementById('drive-nota-box');
       const topGrid = document.getElementById('event-top-grid');
       const btnDelEv = document.getElementById('btn-delete-event-icon');
+      const adminFinanceSection = document.getElementById('admin-finance-section');
       const adminUsersSection = document.getElementById('admin-users-section');
       const adminUserCardsWrap = document.getElementById('admin-user-cards-wrap');
       const adminUserFilterWrap = document.getElementById('admin-user-filter-wrap');
@@ -1427,6 +1608,7 @@
         driveNotaBox.classList.remove('hidden');
         topGrid.classList.remove('crew-only');
         btnDelEv.classList.remove('hidden');
+        adminFinanceSection?.classList.remove('hidden');
         adminUsersSection.classList.remove('hidden');
         adminUserCardsWrap.classList.remove('hidden');
         adminUserFilterWrap.classList.remove('hidden');
@@ -1438,6 +1620,7 @@
         driveNotaBox.classList.add('hidden');
         topGrid.classList.add('crew-only');
         btnDelEv.classList.add('hidden');
+        adminFinanceSection?.classList.add('hidden');
         adminUsersSection.classList.add('hidden');
         adminUserCardsWrap.classList.add('hidden');
         adminUserFilterWrap.classList.add('hidden');
@@ -1447,8 +1630,10 @@
       }
 
       switchTab('event');
+      subscribeFinanceConfig();
       subscribeEvents();
       subscribeNotes(user.uid);
+      syncShareNotifyButton();
     });
 
     function subscribeUsers() {
@@ -1517,6 +1702,7 @@
           const exists = events.find(e => e.id === currentEventId);
           if (!exists) {
             currentEventId = null;
+            syncShareNotifyButton();
             if (activeTab === 'transaksi') switchTab('transaksi');
           } else {
             renderDetailHeader();
@@ -1593,6 +1779,7 @@
       updateMobileActiveHeroSummary();
       renderEventNotificationPanel();
       renderSummaryTab();
+      syncShareNotifyButton();
     }
 
     function isItemOwnedByCurrentUser(item) {
@@ -1923,6 +2110,7 @@
       adminTxOwnerFilter = 'all';
       currentTransactions = [];
       switchTab('transaksi');
+      syncShareNotifyButton();
       subscribeTransactions(id);
     };
 
@@ -2095,6 +2283,7 @@
       const deskBox = document.getElementById('tx-desktop-action-box');
       if (mobBar) mobBar.style.display = closed ? 'none' : '';
       if (deskBox) deskBox.style.display = closed ? 'none' : '';
+      syncShareNotifyButton();
     }
 
     window.toggleCloseReport = async function() {
@@ -2464,11 +2653,15 @@
       if (!confirm('Hapus event ini?')) return;
       await deleteDoc(doc(db, 'events', currentEventId));
       currentEventId = null;
+      syncShareNotifyButton();
       switchTab('transaksi');
       showToast('Event dihapus');
     };
 
-    window.toggleShareMenu = () => document.getElementById('share-menu').classList.toggle('hidden');
+    window.toggleShareMenu = () => {
+      syncShareNotifyButton();
+      document.getElementById('share-menu').classList.toggle('hidden');
+    };
 
     window.triggerNotaUpload = () => document.getElementById('nota-file-input').click();
     window.clearNotaSelection = () => {
