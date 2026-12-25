@@ -766,14 +766,20 @@
                 <h1 class="text-xl font-extrabold tracking-tight mt-0.5">Summary</h1>
                 <p id="summary-scope-text" class="text-xs text-white/80 mt-1">Menampilkan semua user</p>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="glass-pill text-[10px] font-bold px-3 py-1 rounded-full shrink-0">Live</span>
-                <button type="button" onclick="window.notifyFinanceSummaryWA()" id="btn-summary-share-wa"
-                  class="bg-white text-zinc-900 hover:bg-orange-50 text-[11px] font-extrabold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 active:scale-95 transition shadow-sm">
-                  <span>💬</span>
-                  <span>Kabari Admin</span>
-                </button>
+              <div class="hero-gradient rounded-[28px] p-5 text-white flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-white/75">Reimburse & Operasional</p>
+                <h1 class="text-xl font-extrabold tracking-tight mt-0.5">Summary</h1>
+                <p id="summary-scope-text" class="text-xs text-white/80 mt-1">Menampilkan semua user</p>
               </div>
+              <button type="button" onclick="window.notifyFinanceSummaryWA()" id="btn-summary-share-wa"
+                class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0"
+                title="Kabari Admin via WA" aria-label="Kabari Admin via WA">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/>
+                </svg>
+              </button>
+            </div>
             </div>
 
             <div class="summary-grid flex flex-col gap-4">
