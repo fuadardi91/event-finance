@@ -1011,17 +1011,30 @@
     }
 
 
-    /* Standalone iPhone PWA: dock the floating nav lower.
-       Keep a small clearance while avoiding the oversized bottom gap. */
+    /* iOS 26/27 standalone: do not derive the floating nav position from
+       safe-area-inset-bottom. Some WebKit builds report an oversized inset,
+       which lifts the nav and creates a large visual gap. */
     @media (max-width: 767px) and (display-mode: standalone) {
       #mobile-bottom-nav {
-        bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 48px)) !important;
+        bottom: 8px !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-mobile-action-bar {
+        padding-bottom: 74px !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-active-content.tx-actions-docked #tx-mobile-action-bar {
+        padding-bottom: 74px !important;
       }
     }
-    /* iOS Safari's legacy standalone mode may not expose display-mode consistently. */
+    /* Fallback for iOS standalone detection via the body class. */
     @media (max-width: 767px) {
       body.is-ios-standalone #mobile-bottom-nav {
-        bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 48px)) !important;
+        bottom: 8px !important;
+      }
+      body.is-ios-standalone .app-shell:not(.desktop-mode) #tx-mobile-action-bar {
+        padding-bottom: 74px !important;
+      }
+      body.is-ios-standalone .app-shell:not(.desktop-mode) #tx-active-content.tx-actions-docked #tx-mobile-action-bar {
+        padding-bottom: 74px !important;
       }
     }
 
