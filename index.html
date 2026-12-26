@@ -141,6 +141,65 @@
       box-shadow: 0 6px 18px -6px rgba(249, 115, 22, 0.65);
     }
 
+    /* Mobile bottom nav: icon-only inactive tabs, animated label for active tab */
+    #mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      padding-bottom: env(safe-area-inset-bottom);
+      transform: translateZ(0);
+    }
+    #mobile-bottom-nav .floating-nav {
+      min-height: 58px;
+      padding: 5px;
+      border-radius: 22px;
+    }
+    .mob-tab-btn {
+      min-width: 0;
+      flex: 1 1 0;
+      flex-direction: row;
+      gap: 0;
+      padding: 10px 5px;
+      border-radius: 16px;
+      transition: flex-grow .32s cubic-bezier(.22,.8,.25,1),
+                  background-color .25s ease, color .25s ease,
+                  box-shadow .25s ease, transform .25s ease;
+    }
+    .mob-tab-btn svg {
+      width: 21px;
+      height: 21px;
+      flex: 0 0 21px;
+      transition: transform .28s cubic-bezier(.22,.8,.25,1);
+    }
+    .mob-tab-btn span {
+      display: inline-block;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      transform: translateX(-5px);
+      margin-left: 0;
+      transition: max-width .32s cubic-bezier(.22,.8,.25,1),
+                  opacity .2s ease, transform .28s ease, margin-left .28s ease;
+    }
+    .mob-tab-btn.mob-tab-active {
+      flex-grow: 1.65;
+      gap: 7px;
+    }
+    .mob-tab-btn.mob-tab-active span {
+      max-width: 80px;
+      opacity: 1;
+      transform: translateX(0);
+      margin-left: 1px;
+    }
+    .mob-tab-btn.mob-tab-active svg { transform: scale(1.04); }
+    @media (prefers-reduced-motion: reduce) {
+      .mob-tab-btn, .mob-tab-btn svg, .mob-tab-btn span { transition: none !important; }
+    }
+
     .side-nav-btn {
       color: #A1A1AA;
       transition: all 0.18s ease;
