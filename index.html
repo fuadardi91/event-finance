@@ -32,13 +32,11 @@
     input, textarea, select { user-select: text; }
     html, body {
       width: 100%;
-      height: 100%;
-      min-height: 100%;
+      min-height: 100vh;
       margin: 0;
       padding: 0;
-      overflow: hidden;
+      overflow-x: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overscroll-behavior: none;
     }
 
     body {
@@ -93,17 +91,16 @@
     }
 
     .event-date-badge {
-      /* Match the orange-btn gradient used by the floating + Notes button. */
       background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
       box-shadow: 0 8px 24px -6px rgba(234, 88, 12, 0.5);
     }
 
-    /* Compact white floating mobile navigation: inactive icons stay close, active tab expands */
+    /* Compact white floating mobile navigation: fixed bottom-4 */
     #mobile-bottom-nav {
-      position: fixed !important;
+      position: fixed;
       left: 0;
       right: 0;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+      bottom: 1rem;
       width: 100%;
       box-sizing: border-box;
       padding-left: max(28px, env(safe-area-inset-left) + 18px);
@@ -221,7 +218,7 @@
       .mob-tab-btn span { font-size: 9px; }
     }
 
-    /* Pull-to-refresh affordance for the scrollable content tabs */
+    /* Pull-to-refresh affordance */
     .pull-refresh-indicator {
       width: 100%;
       height: 0;
@@ -277,7 +274,7 @@
       .pull-refresh-indicator.is-refreshing .pull-refresh-symbol { animation-duration: 1.4s; }
     }
 
-    /* Event tab: compact its fixed hero as the event list scrolls, mirroring the transaction tab. */
+    /* Event tab compact hero on scroll */
     .app-shell:not(.desktop-mode) #event-mobile-header,
     .app-shell:not(.desktop-mode) #event-mobile-hero {
       transition: padding .34s cubic-bezier(.22,.8,.25,1),
@@ -363,24 +360,7 @@
       line-height: 1.15 !important;
     }
 
-    /* Keep the transaction sheet within the visible viewport while the native keyboard is open. */
-    #sheet-tx.keyboard-open {
-      align-items: flex-end !important;
-      justify-content: center !important;
-      padding: 8px 10px max(8px, env(safe-area-inset-bottom, 0px)) !important;
-      overflow: hidden !important;
-    }
-    #sheet-tx.keyboard-open > .tx-sheet-panel {
-      width: 100% !important;
-      max-height: calc(100% - 4px) !important;
-      border-radius: 22px 22px 18px 18px !important;
-      padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
-      overflow-y: auto !important;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    /* Transaction tab: compact the fixed hero while the transaction list scrolls */
+    /* Transaction tab compact hero on scroll */
     .app-shell:not(.desktop-mode) #tx-hero-box {
       transition: padding .34s cubic-bezier(.22,.8,.25,1),
                   border-radius .34s cubic-bezier(.22,.8,.25,1),
@@ -469,40 +449,21 @@
       pointer-events: none;
     }
 
-    /* Keep the transaction action buttons above the nav, then dock them lower with it */
+    /* Transaction action bar spacing above fixed bottom nav */
     .app-shell:not(.desktop-mode) #tx-mobile-action-bar {
-      padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px) + 18px) !important;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px) + 22px) !important;
       transition: padding-bottom .34s cubic-bezier(.22,.8,.25,1),
                   background-color .25s ease;
     }
     .app-shell:not(.desktop-mode) #tx-active-content.tx-actions-docked #tx-mobile-action-bar {
-      padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+      padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* On mobile, keep the transaction title/filter controls fixed; scroll only the transaction cards. */
-    .app-shell:not(.desktop-mode) #tx-scroll-area {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
-    }
-    .app-shell:not(.desktop-mode) #tx-list-scroll-area {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
-    }
-    .desktop-mode #tx-scroll-area {
-      overflow-y: auto;
-    }
-    .desktop-mode #tx-list-scroll-area {
-      flex: 0 0 auto;
-      min-height: auto;
-      overflow: visible;
-    }
-
-    /* Hide the mobile navigation whenever a modal or pop-up is open. */
+    /* Hide mobile nav whenever a modal or pop-up is open */
     body.nav-modal-open #mobile-bottom-nav {
       opacity: 0 !important;
       pointer-events: none !important;
@@ -515,6 +476,9 @@
     }
     .desktop-mode #desktop-sidebar {
       display: flex;
+      position: sticky;
+      top: 0;
+      height: 100vh;
     }
     .desktop-mode #mobile-bottom-nav {
       display: none !important;
@@ -579,12 +543,10 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .scroll-area { -webkit-overflow-scrolling: touch; }
 
+    /* Modal Note Editor: fixed inset-0, scroll di dalam konten */
     .note-popup-overlay {
       position: fixed;
-      left: 0;
-      top: 0;
-      width: 100vw;
-      height: 100%;
+      inset: 0;
       background: rgba(0, 0, 0, 0.68);
       backdrop-filter: blur(6px);
       z-index: 70;
@@ -592,20 +554,15 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      overflow: hidden;
-      transition: none;
+      overflow-y: auto;
       box-sizing: border-box;
     }
     .note-popup-overlay.hidden { display: none; }
-    .note-popup-overlay.keyboard-open {
-      align-items: flex-end;
-      padding: 8px 10px 0;
-    }
     .note-popup-sheet {
       width: 100%;
       max-width: 680px;
-      height: min(74dvh, 620px);
-      max-height: 100%;
+      height: min(74vh, 620px);
+      max-height: 92vh;
       background-color: #FFFFFF;
       border: 1px solid rgba(24, 24, 27, 0.12);
       border-radius: 26px;
@@ -614,7 +571,8 @@
       flex-direction: column;
       gap: 10px;
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
-      transition: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       min-height: 0;
       box-sizing: border-box;
     }
@@ -623,13 +581,6 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.8);
     }
-    .note-popup-overlay.keyboard-open .note-popup-sheet {
-      height: 100%;
-      max-height: 100%;
-      border-radius: 22px 22px 0 0;
-      padding: 10px 14px 10px;
-      gap: 8px;
-    }
 
     #nota-side-popup {
       position: fixed;
@@ -637,7 +588,7 @@
       transform: translateY(-50%);
       width: min(410px, 32vw);
       aspect-ratio: 3 / 4;
-      max-height: calc(100dvh - 48px);
+      max-height: calc(100vh - 48px);
       z-index: 65;
       display: none;
       flex-direction: column;
@@ -655,9 +606,8 @@
     .app-shell.desktop-mode #nota-side-popup.is-open {
       display: flex;
     }
-  
 
-    /* Dark mode support for the floating mobile navigation. */
+    /* Dark mode support for floating mobile navigation */
     html.dark #mobile-bottom-nav .floating-nav {
       background: rgba(24, 24, 27, .96);
       border-color: rgba(255, 255, 255, .12);
@@ -670,7 +620,7 @@
       box-shadow: 0 3px 10px rgba(0,0,0,.32);
     }
 
-    /* Denser mobile event and transaction lists: smaller type, padding and controls. */
+    /* Denser mobile event and transaction lists */
     @media (max-width: 767px) {
       .app-shell:not(.desktop-mode) #event-mobile-section-title {
         font-size: 14px !important;
@@ -722,7 +672,7 @@
       }
 
       .app-shell:not(.desktop-mode) #tx-list-scroll-area {
-        padding-bottom: 6px !important;
+        padding-bottom: 140px !important;
       }
       .app-shell:not(.desktop-mode) #tx-list {
         gap: 5px !important;
@@ -782,7 +732,6 @@
       }
     }
 
-  
     .mode-switch {
       width: 46px; height: 27px; padding: 3px; flex: 0 0 auto;
       display: inline-flex; align-items: center; border-radius: 9999px;
@@ -801,143 +750,59 @@
     .mode-switch:focus-visible { outline: 2px solid #fb923c; outline-offset: 3px; }
     .mode-switch:active .mode-switch-thumb { width: 21px; }
 
-    /* Mobile bottom-sheet presentation for transaction and notes editors.
-       Desktop mode intentionally keeps the existing centered dialogs. */
-    @media (max-width: 767px) {
-      .app-shell:not(.desktop-mode) #sheet-tx {
-        align-items: flex-end !important;
-        justify-content: center !important;
-        padding: 0 !important;
-        overflow: hidden !important;
-      }
-      .app-shell:not(.desktop-mode) #sheet-tx > .tx-sheet-panel {
-        width: 100% !important;
-        max-width: none !important;
-        max-height: min(88dvh, 760px) !important;
-        margin: 0 !important;
-        border-radius: 26px 26px 0 0 !important;
-        padding: 14px 16px max(16px, env(safe-area-inset-bottom, 0px)) !important;
-        overflow-y: auto !important;
-        overscroll-behavior: contain;
-        -webkit-overflow-scrolling: touch;
-      }
-      .app-shell:not(.desktop-mode) #sheet-tx.keyboard-open {
-        padding: 0 !important;
-      }
-      .app-shell:not(.desktop-mode) #sheet-tx.keyboard-open > .tx-sheet-panel {
-        max-height: 100% !important;
-        border-radius: 24px 24px 0 0 !important;
-        padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
-      }
-
-      .app-shell:not(.desktop-mode) #note-editor-modal {
-        align-items: flex-end !important;
-        justify-content: center !important;
-        padding: 0 !important;
-        overflow: hidden !important;
-      }
-      .app-shell:not(.desktop-mode) #note-editor-modal .note-popup-sheet {
-        width: 100% !important;
-        max-width: none !important;
-        height: min(86dvh, 760px) !important;
-        max-height: 100% !important;
-        margin: 0 !important;
-        border-radius: 26px 26px 0 0 !important;
-        padding: 14px 16px max(16px, env(safe-area-inset-bottom, 0px)) !important;
-        overflow: hidden !important;
-      }
-      .app-shell:not(.desktop-mode) #note-editor-modal.keyboard-open {
-        padding: 0 !important;
-      }
-      .app-shell:not(.desktop-mode) #note-editor-modal.keyboard-open .note-popup-sheet {
-        height: 100% !important;
-        max-height: 100% !important;
-        border-radius: 24px 24px 0 0 !important;
-        padding: 10px 14px max(10px, env(safe-area-inset-bottom, 0px)) !important;
-      }
-    }
-
-  
-
-    /* Native-style bottom sheets for mobile only. Desktop dialogs retain their original layout. */
+    /* Native-style bottom sheets on mobile, fixed inset-0 with overflow-y-auto inside content */
     @media (max-width: 767px) {
       .app-shell:not(.desktop-mode) #sheet-tx,
       .app-shell:not(.desktop-mode) #note-editor-modal {
-        position: fixed !important;
-        top: 0;
-        left: 0;
-        right: auto !important;
-        bottom: auto !important;
-        width: 100vw;
-        height: 100%;
-        box-sizing: border-box;
+        position: fixed;
+        inset: 0;
         display: flex;
-        align-items: flex-end !important;
-        justify-content: center !important;
-        padding: 0 !important;
-        overflow: hidden !important;
-        border-radius: 0;
-        touch-action: pan-y;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0;
+        overflow-y: auto;
+        box-sizing: border-box;
       }
 
       .app-shell:not(.desktop-mode) #sheet-tx > .tx-sheet-panel {
         position: relative;
         display: flex;
         flex-direction: column;
-        flex: 0 1 auto;
-        width: 100% !important;
-        max-width: none !important;
-        height: auto;
-        max-height: min(88dvh, 760px) !important;
-        min-height: 0;
-        margin: 0 !important;
-        padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
-        border: 0 !important;
-        border-top: 1px solid rgba(24, 24, 27, .10) !important;
-        border-radius: 28px 28px 0 0 !important;
-        box-shadow: 0 -12px 40px rgba(0, 0, 0, .18) !important;
-        overflow-x: hidden !important;
-        overflow-y: auto !important;
-        overscroll-behavior: contain;
+        width: 100%;
+        max-width: none;
+        max-height: 90vh;
+        margin: 0;
+        padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+        border: 0;
+        border-top: 1px solid rgba(24, 24, 27, .10);
+        border-radius: 28px 28px 0 0;
+        box-shadow: 0 -12px 40px rgba(0, 0, 0, .18);
+        overflow-x: hidden;
+        overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         box-sizing: border-box;
       }
 
       .app-shell:not(.desktop-mode) #note-editor-modal .note-popup-sheet {
         position: relative;
-        width: 100% !important;
-        max-width: none !important;
-        height: min(80dvh, 720px) !important;
-        max-height: 100% !important;
-        min-height: min(420px, 72dvh);
-        margin: 0 !important;
-        padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
-        border: 0 !important;
-        border-top: 1px solid rgba(24, 24, 27, .10) !important;
-        border-radius: 28px 28px 0 0 !important;
-        box-shadow: 0 -12px 40px rgba(0, 0, 0, .18) !important;
-        overflow: hidden !important;
+        width: 100%;
+        max-width: none;
+        height: auto;
+        max-height: 90vh;
+        min-height: 65vh;
+        margin: 0;
+        padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+        border: 0;
+        border-top: 1px solid rgba(24, 24, 27, .10);
+        border-radius: 28px 28px 0 0;
+        box-shadow: 0 -12px 40px rgba(0, 0, 0, .18);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         box-sizing: border-box;
       }
 
-      .app-shell:not(.desktop-mode) #sheet-tx.keyboard-open > .tx-sheet-panel {
-        max-height: 100% !important;
-        padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
-        border-radius: 26px 26px 0 0 !important;
-      }
-
-      .app-shell:not(.desktop-mode) #note-editor-modal.keyboard-open .note-popup-sheet {
-        height: 100% !important;
-        min-height: 0 !important;
-        max-height: 100% !important;
-        padding-top: 8px !important;
-        padding-bottom: 10px !important;
-        border-radius: 26px 26px 0 0 !important;
-      }
-
       .app-shell:not(.desktop-mode) #note-popup-body {
-        min-height: 0;
-        overscroll-behavior: contain;
+        min-height: 180px;
         -webkit-overflow-scrolling: touch;
       }
 
@@ -957,15 +822,8 @@
         background: #D4D4D8;
       }
       html.dark .native-sheet-handle span { background: #52525B; }
-
-      /* Prevent the page behind a sheet from becoming a second scroll surface. */
-      body.nav-modal-open { overscroll-behavior: none; }
-      body.nav-modal-open #app { overscroll-behavior: none; }
     }
 
-
-    /* Critical: keep native sheets closed on initial page load.
-       ID-based mobile layout selectors otherwise override the generic .hidden utility. */
     @media (max-width: 767px) {
       .app-shell:not(.desktop-mode) #note-editor-modal.hidden,
       .app-shell:not(.desktop-mode) #sheet-tx.hidden {
@@ -973,61 +831,22 @@
       }
     }
 
-
-    /* iPhone PWA: paint and size the app through the full standalone viewport. */
+    /* Unified background color */
     html, body {
-      min-height: 100%;
       background-color: #F5F5F7;
     }
     html.dark, html.dark body {
       background-color: #0D0D0F;
     }
-    @media (max-width: 767px) {
-      html, body {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        min-height: 100%;
-        min-height: 100dvh;
-        overflow: hidden;
-        background-color: #F5F5F7;
-      }
-      html.dark, html.dark body {
-        background-color: #0D0D0F;
-      }
-      #app {
-        height: 100%;
-        min-height: 100vh;
-        min-height: 100dvh;
-        width: 100%;
-        background-color: #F5F5F7;
-      }
-      html.dark #app {
-        background-color: #0D0D0F;
-      }
-    }
-
-    /* Unified mobile & iOS standalone bottom navigation positioning */
-    @media (max-width: 767px) {
-      #mobile-bottom-nav {
-        bottom: 12px !important;
-      }
-      .app-shell:not(.desktop-mode) #tx-mobile-action-bar,
-      .app-shell:not(.desktop-mode) #tx-active-content.tx-actions-docked #tx-mobile-action-bar {
-        padding-bottom: 76px !important;
-      }
-    }
-
-</style>
+  </style>
 </head>
-<body class="h-full w-full flex justify-center overflow-hidden">
+<body class="min-h-screen w-full flex justify-center">
 
-  <div id="app" class="app-shell w-full max-w-md h-full flex flex-col relative">
+  <div id="app" class="app-shell w-full max-w-md min-h-screen flex flex-col relative">
     <input type="file" id="nota-file-input" accept="image/*" class="hidden" />
 
     <!-- ==================== VIEW 0: LOGIN ==================== -->
-    <div id="view-login" class="flex-1 flex flex-col items-center justify-center px-6 h-full relative">
+    <div id="view-login" class="flex-1 flex flex-col items-center justify-center px-6 min-h-screen relative">
       <div class="w-full max-w-sm hero-gradient rounded-[32px] p-7 text-center text-white">
         <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center mx-auto mb-5 text-2xl font-extrabold overflow-hidden">
           <img src="icon-512.png" alt="Keuangan Event" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
@@ -1050,10 +869,10 @@
     </div>
 
     <!-- ==================== MAIN APP SHELL (LOGGED IN) ==================== -->
-    <div id="main-shell" class="hidden flex-1 flex flex-row h-full w-full overflow-hidden relative">
+    <div id="main-shell" class="hidden flex-1 flex flex-row min-h-screen w-full relative">
 
       <!-- ===== DESKTOP LEFT SIDEBAR ===== -->
-      <aside id="desktop-sidebar" class="hidden w-64 shrink-0 h-full sidebar-surface text-white flex-col justify-between p-5 z-30">
+      <aside id="desktop-sidebar" class="hidden w-64 shrink-0 sidebar-surface text-white flex-col justify-between p-5 z-30">
         <div class="flex flex-col gap-5">
           <div class="flex items-center gap-3 px-1">
             <div class="w-10 h-10 rounded-xl hero-gradient flex items-center justify-center font-extrabold text-sm shrink-0 overflow-hidden">
@@ -1124,11 +943,11 @@
       </aside>
 
       <!-- ===== MAIN CONTENT AREA ===== -->
-      <div class="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative">
+      <div class="flex-1 flex flex-col min-w-0 min-h-screen relative">
 
         <!-- ===== TAB 1: EVENT ===== -->
-        <section id="tab-event" class="flex-1 flex flex-col h-full overflow-hidden">
-          <div id="event-mobile-header" class="mobile-only-block shrink-0 px-4 safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-10">
+        <section id="tab-event" class="flex-1 flex flex-col">
+          <div id="event-mobile-header" class="mobile-only-block sticky top-0 px-4 safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20">
             <div id="event-mobile-hero" class="hero-gradient rounded-[28px] p-5 text-white mb-3">
               <div id="event-mobile-identity-row" class="flex items-center justify-between gap-3 mb-4">
                 <div class="flex items-center gap-3 min-w-0">
@@ -1169,7 +988,7 @@
             </div>
           </div>
 
-          <div id="event-scroll-area" data-pull-refresh="true" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1.5 pb-28 main-scroll-pad">
+          <div id="event-scroll-area" data-pull-refresh="true" class="flex-1 px-4 desktop-inner-pad pt-1.5 pb-28 main-scroll-pad">
             <div id="event-layout-grid" class="event-layout-grid">
               <div class="min-w-0">
                 <div id="event-top-grid" class="desktop-only-block event-top-grid grid-cols-1 gap-4 mb-5">
@@ -1263,7 +1082,7 @@
                 </div>
               </div>
 
-              <aside id="event-notif-panel" class="hidden surface-card rounded-[28px] p-5 flex-col h-full min-h-[520px] sticky top-0 border border-orange-500/20">
+              <aside id="event-notif-panel" class="hidden surface-card rounded-[28px] p-5 flex-col h-full min-h-[520px] sticky top-4 border border-orange-500/20">
                 <div class="flex items-center justify-between pb-3 mb-4 border-b border-zinc-200/70 dark:border-zinc-800">
                   <div>
                     <p class="text-[10px] font-bold uppercase tracking-widest text-orange-500">Ringkasan</p>
@@ -1299,8 +1118,8 @@
         </section>
 
         <!-- ===== TAB 2: TRANSAKSI ===== -->
-        <section id="tab-transaksi" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-          <div id="tx-empty-state" data-pull-refresh="true" class="hidden flex-1 flex flex-col items-center justify-center overflow-y-auto scroll-area px-6 text-center pb-10">
+        <section id="tab-transaksi" class="hidden flex-1 flex flex-col">
+          <div id="tx-empty-state" data-pull-refresh="true" class="hidden flex-1 flex flex-col items-center justify-center px-6 text-center min-h-[70vh] pb-24">
             <div class="surface-card rounded-3xl p-7 w-full max-w-sm">
               <div class="w-14 h-14 rounded-2xl bg-orange-500/15 text-orange-500 flex items-center justify-center mx-auto mb-4"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M8.5 10h7M8.5 14h7M8.5 18h4"/><path d="M9 3h6v3H9z"/></svg></div>
               <h2 class="text-lg font-bold">Belum Ada Event Dipilih</h2>
@@ -1309,8 +1128,8 @@
             </div>
           </div>
 
-          <div id="tx-active-content" class="flex-1 flex flex-col h-full overflow-hidden relative">
-            <div id="tx-fixed-header" class="shrink-0 px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-10">
+          <div id="tx-active-content" class="flex-1 flex flex-col relative">
+            <div id="tx-fixed-header" class="sticky top-0 px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20">
               <div class="tx-top-grid grid grid-cols-1 gap-4">
                 <div id="tx-hero-box" class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between relative">
                   <div class="flex items-start justify-between gap-3">
@@ -1402,7 +1221,7 @@
               </div>
             </div>
 
-            <div id="tx-scroll-area" class="flex-1 min-h-0 flex flex-col overflow-hidden px-4 desktop-inner-pad pt-1 pb-1">
+            <div id="tx-scroll-area" class="flex-1 flex flex-col px-4 desktop-inner-pad pt-1 pb-1">
               <div id="settlement-banner" class="hidden surface-card rounded-2xl px-4 py-3 mb-3 flex flex-wrap items-center justify-between gap-3 border border-orange-500/30">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
@@ -1437,12 +1256,12 @@
                 </div>
               </div>
 
-              <div id="tx-list-scroll-area" data-pull-refresh="true" class="flex-1 min-h-0 overflow-y-auto scroll-area no-scrollbar pb-2">
+              <div id="tx-list-scroll-area" data-pull-refresh="true" class="flex-1 pb-28">
                 <div id="tx-list" class="tx-cards-grid grid grid-cols-1 gap-1.5"></div>
               </div>
             </div>
 
-            <div id="tx-mobile-action-bar" class="mobile-only-flex shrink-0 gap-3 px-4 pt-2.5 pb-24 bg-[#F5F5F7]/95 dark:bg-[#0D0D0F]/95 backdrop-blur-md border-t border-zinc-200/70 dark:border-zinc-800/80 z-10">
+            <div id="tx-mobile-action-bar" class="mobile-only-flex shrink-0 gap-3 px-4 pt-2.5 bg-[#F5F5F7]/95 dark:bg-[#0D0D0F]/95 backdrop-blur-md border-t border-zinc-200/70 dark:border-zinc-800/80 z-30">
               <button onclick="openTxSheet('out')" class="flex-1 orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-white active:scale-95 transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg> Pengeluaran</button>
               <button onclick="openTxSheet('in')" class="flex-1 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10M8 17h9V8"/></svg> Pemasukan</button>
             </div>
@@ -1450,8 +1269,8 @@
         </section>
 
         <!-- ===== TAB 3: SUMMARY ===== -->
-        <section id="tab-summary" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-          <div id="summary-scroll-area" data-pull-refresh="true" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-24 main-scroll-pad space-y-4">
+        <section id="tab-summary" class="hidden flex-1 flex flex-col">
+          <div id="summary-scroll-area" data-pull-refresh="true" class="flex-1 px-4 desktop-inner-pad safe-top pb-28 main-scroll-pad space-y-4">
             <div class="hero-gradient rounded-[28px] p-5 text-white flex items-center justify-between gap-3">
               <div>
                 <p class="text-[10px] font-bold uppercase tracking-widest text-white/75">Reimburse & Operasional</p>
@@ -1488,8 +1307,8 @@
         </section>
 
         <!-- ===== TAB 3B: NOTE (PRIVAT PER AKUN - 3 KOLOM DESKTOP) ===== -->
-        <section id="tab-note" class="hidden flex-1 flex flex-col h-full overflow-hidden relative">
-          <div id="note-scroll-area" data-pull-refresh="true" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-36 main-scroll-pad space-y-4">
+        <section id="tab-note" class="hidden flex-1 flex flex-col relative">
+          <div id="note-scroll-area" data-pull-refresh="true" class="flex-1 px-4 desktop-inner-pad safe-top pb-36 main-scroll-pad space-y-4">
             <div class="hero-gradient rounded-[28px] p-5 text-white flex items-center justify-between gap-3">
               <div>
                 <p class="text-[10px] font-bold uppercase tracking-widest text-white/75">Catatan Pribadi</p>
@@ -1505,7 +1324,7 @@
           </div>
 
           <button type="button" onclick="window.openNotePopup(null)" title="Tambah Catatan" aria-label="Tambah Catatan"
-            class="fixed md:absolute right-5 bottom-24 md:bottom-7 z-30 w-14 h-14 rounded-full orange-btn text-white flex items-center justify-center active:scale-95 transition shadow-xl">
+            class="fixed right-5 bottom-24 z-30 w-14 h-14 rounded-full orange-btn text-white flex items-center justify-center active:scale-95 transition shadow-xl">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
             </svg>
@@ -1513,8 +1332,8 @@
         </section>
 
         <!-- ===== TAB 4: SETTING ===== -->
-        <section id="tab-setting" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-24 main-scroll-pad space-y-4">
+        <section id="tab-setting" class="hidden flex-1 flex flex-col">
+          <div class="flex-1 px-4 desktop-inner-pad safe-top pb-28 main-scroll-pad space-y-4">
             <div class="hero-gradient rounded-[28px] p-5 text-white">
               <h1 class="text-xl font-bold tracking-tight mb-4">Pengaturan</h1>
               <div class="flex items-center gap-3.5 glass-pill rounded-2xl p-3.5">
@@ -1598,7 +1417,7 @@
     </div>
 
     <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR ===== -->
-    <div id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 flex justify-center pointer-events-none">
+    <div id="mobile-bottom-nav" class="fixed bottom-4 left-0 right-0 z-40 flex justify-center pointer-events-none">
        <nav class="floating-nav w-full max-w-md rounded-3xl p-1 flex items-center gap-1 pointer-events-auto">
         <button onclick="switchTab('event')" id="nav-event" class="mob-tab-btn mob-tab-active">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
@@ -1625,7 +1444,7 @@
 
     <!-- ==================== MODAL: BUAT EVENT BARU ==================== -->
     <div id="modal-event" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4">
-      <div class="w-full max-w-md surface-card rounded-[28px] p-5 max-h-[90dvh] overflow-y-auto">
+      <div class="w-full max-w-md surface-card rounded-[28px] p-5 max-h-[90vh] overflow-y-auto">
         <h3 class="text-base font-bold mb-3">Buat Event Baru</h3>
         <input id="ev-name" type="text" placeholder="Nama event (mis. Gala Dinner)" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm mb-3 focus:outline-none focus:border-orange-500" />
         <div class="grid grid-cols-2 gap-2.5 mb-4">
@@ -1647,7 +1466,7 @@
 
     <!-- ==================== MODAL: INPUT / EDIT TRANSAKSI ==================== -->
     <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4" onclick="if (event.target === this) window.closeTxSheet()">
-      <div class="tx-sheet-panel w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92dvh] overflow-y-auto no-scrollbar" role="document" onclick="event.stopPropagation()">
+      <div class="tx-sheet-panel w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92vh] overflow-y-auto no-scrollbar" role="document" onclick="event.stopPropagation()">
         <div class="native-sheet-handle" aria-hidden="true"><span></span></div>
         <div class="flex items-center justify-between mb-3">
           <span id="sheet-title" class="text-sm font-bold text-orange-500">Tambah Pengeluaran</span>
@@ -1943,18 +1762,16 @@
     document.getElementById('ev-start-date').value = todayStr;
     document.getElementById('ev-end-date').value = todayStr;
 
-    const txScrollArea = document.getElementById('tx-list-scroll-area');
     const txActiveContent = document.getElementById('tx-active-content');
-    txScrollArea?.addEventListener('scroll', () => {
-      const compact = txScrollArea.scrollTop > 24;
-      txActiveContent?.classList.toggle('tx-compact', compact);
-    }, { passive: true });
-
-    const eventScrollArea = document.getElementById('event-scroll-area');
     const eventTab = document.getElementById('tab-event');
-    eventScrollArea?.addEventListener('scroll', () => {
-      const compact = eventScrollArea.scrollTop > 24;
-      eventTab?.classList.toggle('event-compact', compact);
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (activeTab === 'transaksi') {
+        txActiveContent?.classList.toggle('tx-compact', y > 24);
+      } else if (activeTab === 'event') {
+        eventTab?.classList.toggle('event-compact', y > 24);
+      }
     }, { passive: true });
 
     function getFirstName(name) {
@@ -2129,8 +1946,6 @@
       }
     }
 
-    // Pull-to-refresh uses the app's existing Firestore subscriptions, so all
-    // visible data is re-synced without reloading the whole PWA.
     async function refreshAppData() {
       if (!currentUser) return;
       try {
@@ -2174,7 +1989,8 @@
       };
 
       scroller.addEventListener('touchstart', (event) => {
-        if (refreshing || event.touches.length !== 1 || scroller.scrollTop > 1) return;
+        const atTop = (window.scrollY || document.documentElement.scrollTop || 0) <= 1;
+        if (refreshing || event.touches.length !== 1 || !atTop) return;
         const touch = event.touches[0];
         startY = touch.clientY;
         startX = touch.clientX;
@@ -2184,20 +2000,20 @@
 
       scroller.addEventListener('touchmove', (event) => {
         if (!tracking || refreshing || event.touches.length !== 1) return;
+        const atTop = (window.scrollY || document.documentElement.scrollTop || 0) <= 1;
         const touch = event.touches[0];
         const deltaY = touch.clientY - startY;
         const deltaX = touch.clientX - startX;
-        if (Math.abs(deltaX) > Math.abs(deltaY) || deltaY <= 0 || scroller.scrollTop > 1) {
-          if (deltaY < 0 || scroller.scrollTop > 1) resetPull();
+        if (Math.abs(deltaX) > Math.abs(deltaY) || deltaY <= 0 || !atTop) {
+          if (deltaY < 0 || !atTop) resetPull();
           return;
         }
-        if (event.cancelable) event.preventDefault();
         pullDistance = Math.min(86, deltaY * 0.72);
         indicator.style.height = `${Math.min(58, pullDistance)}px`;
         const ready = pullDistance >= triggerDistance;
         indicator.classList.toggle('is-ready', ready);
         label.textContent = ready ? 'Lepas untuk refresh' : 'Tarik untuk refresh';
-      }, { passive: false });
+      }, { passive: true });
 
       const finishPull = async () => {
         if (!tracking) return;
@@ -2237,33 +2053,25 @@
       const canHide = activeTab === 'transaksi' || activeTab === 'note';
       const shouldHide = Boolean(hidden && canHide);
       nav?.classList.toggle('nav-hidden-on-scroll', shouldHide);
-      // On the transaction tab, dock the two action buttons closer to the screen bottom
-      // when the nav slides away; restore their clearance when the nav returns.
       txContent?.classList.toggle('tx-actions-docked', shouldHide && activeTab === 'transaksi');
     }
 
-    function attachNavAutoHide(scroller, tabName) {
-      if (!scroller || scroller.dataset.navAutoHideReady === 'true') return;
-      scroller.dataset.navAutoHideReady = 'true';
-      let lastTop = scroller.scrollTop;
-      scroller.addEventListener('scroll', () => {
-        const top = scroller.scrollTop;
-        const delta = top - lastTop;
-        if (activeTab === tabName) {
-          if (top <= 14) setMobileNavHidden(false);
-          else if (delta > 5) setMobileNavHidden(true);
-          else if (delta < -4) setMobileNavHidden(false);
-        }
-        lastTop = top;
-      }, { passive: true });
-    }
+    let lastWindowScrollTop = 0;
+    window.addEventListener('scroll', () => {
+      const top = window.scrollY || document.documentElement.scrollTop || 0;
+      const delta = top - lastWindowScrollTop;
+      if (activeTab === 'transaksi' || activeTab === 'note') {
+        if (top <= 14) setMobileNavHidden(false);
+        else if (delta > 6) setMobileNavHidden(true);
+        else if (delta < -5) setMobileNavHidden(false);
+      }
+      lastWindowScrollTop = top;
+    }, { passive: true });
 
     function initializeMobileNavigationBehaviors() {
       ['event-scroll-area', 'tx-empty-state', 'tx-list-scroll-area', 'summary-scroll-area', 'note-scroll-area'].forEach(id => {
         attachPullToRefresh(document.getElementById(id));
       });
-      attachNavAutoHide(document.getElementById('tx-list-scroll-area'), 'transaksi');
-      attachNavAutoHide(document.getElementById('note-scroll-area'), 'note');
     }
 
     initializeMobileNavigationBehaviors();
@@ -2303,15 +2111,15 @@
         }
       });
       document.getElementById('share-menu')?.classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      eventTab?.classList.remove('event-compact');
+      txActiveContent?.classList.remove('tx-compact');
 
       if (tab === 'summary') {
         renderSummaryTab();
       } else if (tab === 'note') {
         renderNotes();
-        resetNoteViewport();
       } else if (tab === 'transaksi') {
-        if (txScrollArea) txScrollArea.scrollTop = 0;
-        txActiveContent?.classList.remove('tx-compact');
         if (!currentEventId) {
           document.getElementById('tx-empty-state').classList.remove('hidden');
           document.getElementById('tx-active-content').classList.add('hidden');
@@ -3599,74 +3407,6 @@
       saveBtn.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi';
     }
 
-    let txSheetBaseViewportHeight = null;
-    let txViewportSyncFrame = 0;
-
-    function isNativeMobileKeyboardDevice() {
-      const ua = navigator.userAgent || '';
-      const iosDevice = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const androidDevice = /Android/i.test(ua);
-      return iosDevice || androidDevice;
-    }
-
-    function resetTxSheetViewportStyles(overlay) {
-      overlay.classList.remove('keyboard-open');
-      overlay.style.top = '0px';
-      overlay.style.left = '0px';
-      overlay.style.width = '100vw';
-      overlay.style.height = '100%';
-    }
-
-    function syncTxSheetToViewport() {
-      const overlay = document.getElementById('sheet-tx');
-      if (!overlay || overlay.classList.contains('hidden')) {
-        txSheetBaseViewportHeight = null;
-        return;
-      }
-      const active = document.activeElement;
-      const typingInsideSheet = Boolean(active && overlay.contains(active) && active.matches('input, textarea, select'));
-      const vv = window.visualViewport;
-      if (!isNativeMobileKeyboardDevice() || !vv || !typingInsideSheet) {
-        resetTxSheetViewportStyles(overlay);
-        return;
-      }
-      const visualHeight = Number(vv.height || 0);
-      const layoutHeight = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
-      if (!txSheetBaseViewportHeight || layoutHeight > txSheetBaseViewportHeight + 80) {
-        txSheetBaseViewportHeight = Math.max(layoutHeight, visualHeight);
-      }
-      const keyboardOpen = visualHeight > 0 && (txSheetBaseViewportHeight - visualHeight) > 110;
-      if (!keyboardOpen) {
-        resetTxSheetViewportStyles(overlay);
-        return;
-      }
-      overlay.style.top = `${Math.max(0, Number(vv.offsetTop || 0))}px`;
-      overlay.style.left = `${Math.max(0, Number(vv.offsetLeft || 0))}px`;
-      overlay.style.width = `${Math.max(1, Number(vv.width || window.innerWidth))}px`;
-      overlay.style.height = `${Math.max(1, visualHeight)}px`;
-      overlay.classList.add('keyboard-open');
-    }
-
-    function scheduleTxSheetViewportSync() {
-      if (txViewportSyncFrame) cancelAnimationFrame(txViewportSyncFrame);
-      txViewportSyncFrame = requestAnimationFrame(() => {
-        txViewportSyncFrame = 0;
-        syncTxSheetToViewport();
-      });
-    }
-
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', scheduleTxSheetViewportSync, { passive: true });
-      window.visualViewport.addEventListener('scroll', scheduleTxSheetViewportSync, { passive: true });
-    }
-
-    ['tx-amount-input', 'tx-category'].forEach(id => {
-      const input = document.getElementById(id);
-      if (!input) return;
-      input.addEventListener('focus', scheduleTxSheetViewportSync);
-      input.addEventListener('blur', scheduleTxSheetViewportSync);
-    });
-
     window.openTxSheet = function(type) {
       if (!currentEventId) return showToast('Pilih event terlebih dahulu');
       if (isCurrentEventClosed()) return showToast('Laporan akun Anda sudah ditutup (Closed)');
@@ -3678,15 +3418,7 @@
       if (amountInput) amountInput.value = '';
       document.getElementById('tx-category').value = '';
       applySheetTheme(type, false); renderSheetChips(type);
-      const txOverlay = document.getElementById('sheet-tx');
-      txSheetBaseViewportHeight = Math.max(window.visualViewport?.height || 0, window.innerHeight || 0, document.documentElement.clientHeight || 0);
-      txOverlay.classList.remove('keyboard-open');
-      txOverlay.style.top = '0px';
-      txOverlay.style.left = '0px';
-      txOverlay.style.width = '100vw';
-      txOverlay.style.height = '100%';
-      txOverlay.classList.remove('hidden');
-      scheduleTxSheetViewportSync();
+      document.getElementById('sheet-tx').classList.remove('hidden');
     };
 
     window.editTx = function(txId) {
@@ -3703,15 +3435,7 @@
       if (amountInput) amountInput.value = formatAmountInput(String(tx.amount));
       document.getElementById('tx-category').value = tx.category;
       applySheetTheme(tx.type, true); renderSheetChips(tx.type);
-      const txOverlay = document.getElementById('sheet-tx');
-      txSheetBaseViewportHeight = Math.max(window.visualViewport?.height || 0, window.innerHeight || 0, document.documentElement.clientHeight || 0);
-      txOverlay.classList.remove('keyboard-open');
-      txOverlay.style.top = '0px';
-      txOverlay.style.left = '0px';
-      txOverlay.style.width = '100vw';
-      txOverlay.style.height = '100%';
-      txOverlay.classList.remove('hidden');
-      scheduleTxSheetViewportSync();
+      document.getElementById('sheet-tx').classList.remove('hidden');
     };
 
     window.closeTxSheet = () => {
@@ -3719,14 +3443,7 @@
       const txOverlay = document.getElementById('sheet-tx');
       const active = document.activeElement;
       if (active && txOverlay?.contains(active) && typeof active.blur === 'function') active.blur();
-      txOverlay?.classList.remove('keyboard-open');
       txOverlay?.classList.add('hidden');
-      if (txOverlay) {
-        txOverlay.style.top = '';
-        txOverlay.style.left = '';
-        txOverlay.style.width = '';
-        txOverlay.style.height = '';
-      }
     };
     window.selectChip = (cat) => { document.getElementById('tx-category').value = cat; };
     function formatAmountInput(digits) {
@@ -3985,56 +3702,10 @@
       saveBtn.classList.toggle('hidden', !(hasChanges && hasContent));
     }
 
-    let noteViewportSyncFrame = 0;
-
-    function syncNotePopupToViewport() {
-      const overlay = document.getElementById('note-editor-modal');
-      if (!overlay || overlay.classList.contains('hidden')) return;
-      const vv = window.visualViewport;
-      const active = document.activeElement;
-      const isTypingNote = active && (active.id === 'note-popup-title' || active.id === 'note-popup-body');
-      if (!vv || !isTypingNote) {
-        overlay.classList.remove('keyboard-open');
-        overlay.style.top = '0px';
-        overlay.style.left = '0px';
-        overlay.style.width = '100vw';
-        overlay.style.height = '100%';
-        return;
-      }
-      const layoutHeight = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
-      const keyboardOpen = (layoutHeight - Number(vv.height || 0)) > 110;
-      overlay.style.top = `${Math.max(0, Number(vv.offsetTop || 0))}px`;
-      overlay.style.left = `${Math.max(0, Number(vv.offsetLeft || 0))}px`;
-      overlay.style.width = `${Math.max(1, Number(vv.width || window.innerWidth))}px`;
-      overlay.style.height = `${Math.max(1, Number(vv.height || layoutHeight))}px`;
-      overlay.classList.toggle('keyboard-open', keyboardOpen);
-    }
-
-    function scheduleNoteViewportSync() {
-      if (noteViewportSyncFrame) cancelAnimationFrame(noteViewportSyncFrame);
-      noteViewportSyncFrame = requestAnimationFrame(() => {
-        noteViewportSyncFrame = 0;
-        syncNotePopupToViewport();
-      });
-    }
-
-    // Do not force the document to scroll to the top while iOS animates its keyboard.
-    function resetNoteViewport() {
-      const noteScroll = document.querySelector('#tab-note .scroll-area');
-      if (noteScroll && noteScroll.scrollTop < 0) noteScroll.scrollTop = 0;
-    }
-
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', scheduleNoteViewportSync, { passive: true });
-      window.visualViewport.addEventListener('scroll', scheduleNoteViewportSync, { passive: true });
-    }
-
     ['note-popup-title', 'note-popup-body'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.addEventListener('focus', scheduleNoteViewportSync);
       el.addEventListener('input', updateNoteSaveButtonVisibility);
-      el.addEventListener('blur', scheduleNoteViewportSync);
     });
 
     function subscribeNotes(uid) {
@@ -4087,11 +3758,7 @@
       initialNoteBody = (bodyInput.value || '').trim();
       updateNoteSaveButtonVisibility();
 
-      overlay.classList.remove('hidden', 'keyboard-open');
-      overlay.style.top = '0px';
-      overlay.style.left = '0px';
-      overlay.style.width = '100vw';
-      overlay.style.height = '100%';
+      overlay.classList.remove('hidden');
     };
 
     window.closeNotePopup = function() {
@@ -4101,18 +3768,10 @@
 
       titleInput?.blur();
       bodyInput?.blur();
-      overlay?.classList.remove('keyboard-open');
       overlay?.classList.add('hidden');
-      if (overlay) {
-        overlay.style.top = '';
-        overlay.style.left = '';
-        overlay.style.width = '';
-        overlay.style.height = '';
-      }
       editingNoteId = null;
       initialNoteTitle = '';
       initialNoteBody = '';
-      resetNoteViewport();
     };
 
     window.saveNotePopup = async function() {
@@ -4149,117 +3808,82 @@
           showToast('Catatan tersimpan');
         }
         window.closeNotePopup();
-      } catch (e) {
-        console.error('saveNotePopup error:', e);
-        showToast('Gagal menyimpan catatan');
+      } catch (err) {
+        showToast(isFirestorePermissionDenied(err) ? 'Akses catatan ditolak Firestore rules' : 'Gagal menyimpan catatan');
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = 'Simpan';
       }
     };
 
-    window.deleteInlineNote = async function(id) {
+    window.deleteUserNote = async function(id) {
       if (!currentUser) return;
       if (!confirm('Hapus catatan ini?')) return;
       try {
         await deleteDoc(doc(db, 'users', currentUser.uid, 'notes', id));
         collapsedNotes.delete(id);
-        if (editingNoteId === id) window.closeNotePopup();
         showToast('Catatan dihapus');
-        resetNoteViewport();
-      } catch (e) {
-        showToast('Gagal menghapus catatan');
+      } catch (err) {
+        showToast(isFirestorePermissionDenied(err) ? 'Akses catatan ditolak Firestore rules' : 'Gagal menghapus catatan');
       }
     };
 
-    window.renderNotes = function() {
+    function formatNoteTime(ts) {
+      if (!ts) return '';
+      try {
+        const d = new Date(ts);
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) + ' ' +
+               d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return '';
+      }
+    }
+
+    function renderNotes() {
       const listEl = document.getElementById('note-list');
       const countEl = document.getElementById('note-count-label');
-      if (!listEl) return;
-
       if (countEl) {
         countEl.textContent = `${userNotes.length} catatan tersimpan di akun Anda`;
       }
+      if (!listEl) return;
 
       if (!userNotes.length) {
-        listEl.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs col-span-full">Belum ada catatan. Tekan tombol <b>+</b> di kanan bawah untuk mulai menulis.</div>`;
+        listEl.innerHTML = `<div class="surface-card rounded-3xl p-8 text-center text-zinc-500 text-xs col-span-full">Belum ada catatan pribadi. Tekan tombol <b>+</b> di kanan bawah untuk menambahkan.</div>`;
         return;
       }
 
       listEl.innerHTML = userNotes.map(n => {
         const isCollapsed = collapsedNotes.has(n.id);
-        const hasBody = Boolean((n.body || '').trim());
+        const bodyClass = isCollapsed ? 'line-clamp-3' : 'whitespace-pre-wrap';
+
         return `
-          <div onclick="window.openNotePopup('${n.id}')" class="surface-card rounded-2xl p-4 flex items-start justify-between gap-3 cursor-pointer active:scale-[0.98] transition">
-            <div class="min-w-0 flex-1">
-              <p class="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(n.title || 'Tanpa Judul')}</p>
-              ${hasBody && !isCollapsed
-                ? `<p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1.5 whitespace-pre-wrap break-words">${escapeHtml(n.body)}</p>`
-                : ''
-              }
+        <div class="surface-card rounded-2xl p-3.5 space-y-2 h-full flex flex-col">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1 cursor-pointer" onclick="window.toggleNoteBody('${n.id}')">
+              <p class="text-sm font-bold leading-snug text-zinc-900 dark:text-zinc-100 break-words">${escapeHtml(n.title || '(Tanpa Judul)')}</p>
+              <p class="text-[10px] text-zinc-400 mt-0.5">${formatNoteTime(n.updatedAt || n.createdAt)}</p>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${hasBody ? `
-                <button type="button" onclick="event.stopPropagation(); window.toggleNoteBody('${n.id}')" title="${isCollapsed ? 'Tampilkan isi' : 'Sembunyikan isi'}"
-                  class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-orange-500 flex items-center justify-center active:scale-90 transition">
-                  <svg class="w-4 h-4 transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
-                  </svg>
-                </button>
-              ` : ''}
-              <button type="button" onclick="event.stopPropagation(); window.deleteInlineNote('${n.id}')" title="Hapus catatan"
-                class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center active:scale-90 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="window.toggleNoteBody('${n.id}')" title="${isCollapsed ? 'Perluas' : 'Ringkas'}" aria-label="Toggle ringkas catatan"
+                class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center justify-center transition">
+                <svg class="w-3.5 h-3.5 transition-transform duration-200 ${isCollapsed ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
                 </svg>
               </button>
+              <button type="button" onclick="window.openNotePopup('${n.id}')" title="Edit" aria-label="Edit catatan"
+                class="px-2 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-orange-500 text-[10px] font-bold flex items-center justify-center transition">
+                Edit
+              </button>
+              <button type="button" onclick="window.deleteUserNote('${n.id}')" title="Hapus" aria-label="Hapus catatan"
+                class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
             </div>
           </div>
-        `;
+          ${n.body ? `<p onclick="window.toggleNoteBody('${n.id}')" class="text-xs text-zinc-600 dark:text-zinc-300 ${bodyClass} leading-relaxed break-words cursor-pointer flex-1">${escapeHtml(n.body)}</p>` : ''}
+        </div>
+      `;
       }).join('');
-    };
+    }
+    window.renderNotes = renderNotes;
   </script>
-
-<script>
-  (function () {
-    try {
-      var isIOSStandalone = !!(window.navigator && window.navigator.standalone);
-      if (isIOSStandalone) document.body.classList.add('is-ios-standalone');
-    } catch (_) {}
-  })();
-</script>
-
-
-<script>
-  (function () {
-    function resetIOSViewport() {
-      try {
-        window.scrollTo(0, 0);
-        if (document.documentElement) document.documentElement.scrollTop = 0;
-        if (document.body) document.body.scrollTop = 0;
-      } catch (_) {}
-    }
-
-    document.addEventListener('focusout', function (e) {
-      if (e.target && e.target.matches && e.target.matches('input, textarea, select')) {
-        setTimeout(resetIOSViewport, 60);
-        setTimeout(resetIOSViewport, 280);
-      }
-    }, true);
-
-    if (window.visualViewport) {
-      var lastVVH = window.visualViewport.height;
-      window.visualViewport.addEventListener('resize', function () {
-        var curH = window.visualViewport.height;
-        if (curH > lastVVH + 80) {
-          setTimeout(resetIOSViewport, 60);
-          setTimeout(resetIOSViewport, 260);
-        }
-        lastVVH = curH;
-      }, { passive: true });
-    }
-  })();
-</script>
-
 </body>
 </html>
