@@ -963,6 +963,16 @@
       body.nav-modal-open #app { overscroll-behavior: none; }
     }
 
+
+    /* Critical: keep native sheets closed on initial page load.
+       ID-based mobile layout selectors otherwise override the generic .hidden utility. */
+    @media (max-width: 767px) {
+      .app-shell:not(.desktop-mode) #note-editor-modal.hidden,
+      .app-shell:not(.desktop-mode) #sheet-tx.hidden {
+        display: none !important;
+      }
+    }
+
 </style>
 </head>
 <body class="h-full w-full flex justify-center overflow-hidden">
