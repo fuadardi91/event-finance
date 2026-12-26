@@ -303,13 +303,29 @@
     .app-shell:not(.desktop-mode) .tx-compact #tx-hero-box > div:first-child {
       align-items: center !important;
     }
-    .app-shell:not(.desktop-mode) .tx-compact #tx-hero-box > div:first-child button {
+    .app-shell:not(.desktop-mode) .tx-compact #btn-back-to-events {
       width: 30px !important;
+      min-width: 30px !important;
       height: 30px !important;
+      min-height: 30px !important;
+      padding: 0 !important;
+      border-radius: 9999px !important;
     }
-    .app-shell:not(.desktop-mode) .tx-compact #tx-hero-box > div:first-child button svg {
+    .app-shell:not(.desktop-mode) .tx-compact #btn-back-to-events svg {
       width: 13px !important;
       height: 13px !important;
+    }
+    .app-shell:not(.desktop-mode) .tx-compact #btn-event-status,
+    .app-shell:not(.desktop-mode) .tx-compact #btn-close-report {
+      width: auto !important;
+      min-width: 0 !important;
+      height: auto !important;
+      min-height: 19px !important;
+      padding: 2px 8px !important;
+      border-radius: 9999px !important;
+      flex: 0 0 auto !important;
+      white-space: nowrap !important;
+      line-height: 1.15 !important;
     }
     .app-shell:not(.desktop-mode) .tx-compact #detail-title {
       font-size: 12px !important;
@@ -358,6 +374,36 @@
     }
     .app-shell:not(.desktop-mode) #tx-active-content.tx-actions-docked #tx-mobile-action-bar {
       padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* On mobile, keep the transaction title/filter controls fixed; scroll only the transaction cards. */
+    .app-shell:not(.desktop-mode) #tx-scroll-area {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .app-shell:not(.desktop-mode) #tx-list-scroll-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .desktop-mode #tx-scroll-area {
+      overflow-y: auto;
+    }
+    .desktop-mode #tx-list-scroll-area {
+      flex: 0 0 auto;
+      min-height: auto;
+      overflow: visible;
+    }
+
+    /* Hide the mobile navigation whenever a modal or pop-up is open. */
+    body.nav-modal-open #mobile-bottom-nav {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translate3d(0, calc(100% + env(safe-area-inset-bottom, 0px) + 24px), 0) !important;
     }
 
     .desktop-mode {
@@ -795,13 +841,13 @@
                 <div id="tx-hero-box" class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between relative">
                   <div class="flex items-start justify-between gap-3">
                     <div class="flex items-start gap-2.5 min-w-0">
-                      <button onclick="switchTab('event')" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0 mt-0.5" title="Kembali ke Daftar Event" aria-label="Kembali ke Daftar Event">
+                      <button id="btn-back-to-events" onclick="switchTab('event')" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center active:scale-95 transition shrink-0 mt-0.5" title="Kembali ke Daftar Event" aria-label="Kembali ke Daftar Event">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
                       </button>
                       <div class="min-w-0">
                         <h2 id="detail-title" class="text-base sm:text-lg font-bold truncate leading-tight">Nama Event</h2>
                         <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                          <button onclick="window.cycleEventStatus()" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center">
+                          <button id="btn-event-status" onclick="window.cycleEventStatus()" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center">
                             <span id="detail-status-badge">Aktif</span>
                           </button>
                           <button id="btn-close-report" onclick="window.toggleCloseReport()" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 hover:bg-white/25 active:scale-95 transition">
@@ -882,7 +928,7 @@
               </div>
             </div>
 
-            <div id="tx-scroll-area" data-pull-refresh="true" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1 pb-40 main-scroll-pad">
+            <div id="tx-scroll-area" class="flex-1 min-h-0 flex flex-col overflow-hidden px-4 desktop-inner-pad pt-1 pb-1">
               <div id="settlement-banner" class="hidden surface-card rounded-2xl px-4 py-3 mb-3 flex flex-wrap items-center justify-between gap-3 border border-orange-500/30">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
@@ -917,7 +963,9 @@
                 </div>
               </div>
 
-              <div id="tx-list" class="tx-cards-grid grid grid-cols-1 gap-1.5"></div>
+              <div id="tx-list-scroll-area" data-pull-refresh="true" class="flex-1 min-h-0 overflow-y-auto scroll-area no-scrollbar pb-2">
+                <div id="tx-list" class="tx-cards-grid grid grid-cols-1 gap-1.5"></div>
+              </div>
             </div>
 
             <div id="tx-mobile-action-bar" class="mobile-only-flex shrink-0 gap-3 px-4 pt-2.5 pb-24 bg-[#F5F5F7]/95 dark:bg-[#0D0D0F]/95 backdrop-blur-md border-t border-zinc-200/70 dark:border-zinc-800/80 z-10">
@@ -1142,24 +1190,9 @@
           </div>
         </div>
 
-        <div class="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-3 mb-2.5 flex items-baseline justify-between">
-          <span class="text-sm text-zinc-500 font-semibold">Rp</span>
-          <span id="amount-display" class="text-3xl font-extrabold tracking-tight">0</span>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 mb-3">
-          <button onclick="pressKey('1')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">1</button>
-          <button onclick="pressKey('2')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">2</button>
-          <button onclick="pressKey('3')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">3</button>
-          <button onclick="pressKey('4')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">4</button>
-          <button onclick="pressKey('5')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">5</button>
-          <button onclick="pressKey('6')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">6</button>
-          <button onclick="pressKey('7')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">7</button>
-          <button onclick="pressKey('8')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">8</button>
-          <button onclick="pressKey('9')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">9</button>
-          <button onclick="pressKey('000')" class="keypad-btn h-11 rounded-xl text-base font-bold text-orange-500">000</button>
-          <button onclick="pressKey('0')" class="keypad-btn h-11 rounded-xl text-xl font-semibold">0</button>
-          <button onclick="pressBackspace()" class="keypad-btn h-11 rounded-xl text-lg font-semibold">⌫</button>
+        <div class="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-3 mb-3 flex items-center gap-3">
+          <label for="tx-amount-input" class="text-sm text-zinc-500 font-semibold shrink-0">Rp</label>
+          <input id="tx-amount-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="12" enterkeyhint="done" placeholder="0" oninput="window.onTxAmountInput()" class="w-full min-w-0 bg-transparent text-right text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none" aria-label="Nominal transaksi dalam rupiah" />
         </div>
 
         <button onclick="saveTx()" id="btn-save-tx" class="w-full orange-btn text-white font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition">Simpan Transaksi</button>
@@ -1431,7 +1464,7 @@
     document.getElementById('ev-start-date').value = todayStr;
     document.getElementById('ev-end-date').value = todayStr;
 
-    const txScrollArea = document.getElementById('tx-scroll-area');
+    const txScrollArea = document.getElementById('tx-list-scroll-area');
     const txActiveContent = document.getElementById('tx-active-content');
     txScrollArea?.addEventListener('scroll', () => {
       const compact = txScrollArea.scrollTop > 24;
@@ -1735,14 +1768,30 @@
     }
 
     function initializeMobileNavigationBehaviors() {
-      ['event-scroll-area', 'tx-empty-state', 'tx-scroll-area', 'summary-scroll-area', 'note-scroll-area'].forEach(id => {
+      ['event-scroll-area', 'tx-empty-state', 'tx-list-scroll-area', 'summary-scroll-area', 'note-scroll-area'].forEach(id => {
         attachPullToRefresh(document.getElementById(id));
       });
-      attachNavAutoHide(document.getElementById('tx-scroll-area'), 'transaksi');
+      attachNavAutoHide(document.getElementById('tx-list-scroll-area'), 'transaksi');
       attachNavAutoHide(document.getElementById('note-scroll-area'), 'note');
     }
 
     initializeMobileNavigationBehaviors();
+
+    function syncMobileNavModalState() {
+      const openPopup = document.querySelector(
+        '.sheet-backdrop:not(.hidden), .note-popup-overlay:not(.hidden), #share-menu:not(.hidden)'
+      );
+      document.body.classList.toggle('nav-modal-open', Boolean(openPopup));
+    }
+
+    const mobileNavModalObserver = new MutationObserver(syncMobileNavModalState);
+    mobileNavModalObserver.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'aria-hidden']
+    });
+    syncMobileNavModalState();
 
     window.switchTab = function(tab) {
       window.closeNotaSidePopup?.();
@@ -3066,7 +3115,8 @@
       selectedNotaFile = null; existingNotaUrl = '';
       document.getElementById('nota-file-input').value = '';
       updateNotaUI();
-      document.getElementById('amount-display').textContent = '0';
+      const amountInput = document.getElementById('tx-amount-input');
+      if (amountInput) amountInput.value = '';
       document.getElementById('tx-category').value = '';
       applySheetTheme(type, false); renderSheetChips(type);
       document.getElementById('sheet-tx').classList.remove('hidden');
@@ -3082,7 +3132,8 @@
       selectedNotaFile = null; existingNotaUrl = tx.receiptUrl || '';
       document.getElementById('nota-file-input').value = '';
       updateNotaUI();
-      document.getElementById('amount-display').textContent = Number(tx.amount).toLocaleString('id-ID');
+      const amountInput = document.getElementById('tx-amount-input');
+      if (amountInput) amountInput.value = String(tx.amount);
       document.getElementById('tx-category').value = tx.category;
       applySheetTheme(tx.type, true); renderSheetChips(tx.type);
       document.getElementById('sheet-tx').classList.remove('hidden');
@@ -3093,15 +3144,12 @@
       document.getElementById('sheet-tx').classList.add('hidden');
     };
     window.selectChip = (cat) => { document.getElementById('tx-category').value = cat; };
-    window.pressKey = (val) => {
-      if (rawAmount === '0') rawAmount = '';
-      if ((rawAmount + val).length > 12) return;
-      rawAmount += val;
-      document.getElementById('amount-display').textContent = parseInt(rawAmount || '0', 10).toLocaleString('id-ID');
-    };
-    window.pressBackspace = () => {
-      rawAmount = rawAmount.slice(0, -1);
-      document.getElementById('amount-display').textContent = parseInt(rawAmount || '0', 10).toLocaleString('id-ID');
+    window.onTxAmountInput = function() {
+      const input = document.getElementById('tx-amount-input');
+      if (!input) { rawAmount = ''; return; }
+      const digits = String(input.value || '').replace(/\D/g, '').slice(0, 12);
+      if (input.value !== digits) input.value = digits;
+      rawAmount = digits;
     };
 
     window.saveTx = async function() {
