@@ -838,6 +838,54 @@
     html.dark, html.dark body {
       background-color: #0D0D0F;
     }
+
+    /* === APP SHELL FIXED HERO (MOBILE MODE, 100dvh FLEXBOX) === */
+    #app:not(.desktop-mode) {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #app:not(.desktop-mode) #main-shell {
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    #app:not(.desktop-mode) #main-shell > .flex-1 {
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    #app:not(.desktop-mode) #tab-event,
+    #app:not(.desktop-mode) #tab-transaksi,
+    #app:not(.desktop-mode) #tx-active-content,
+    #app:not(.desktop-mode) #tx-scroll-area,
+    #app:not(.desktop-mode) #tab-summary,
+    #app:not(.desktop-mode) #tab-note,
+    #app:not(.desktop-mode) #tab-setting {
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    #app:not(.desktop-mode) #event-mobile-header,
+    #app:not(.desktop-mode) #tx-fixed-header {
+      position: relative !important;
+      top: auto !important;
+      flex-shrink: 0 !important;
+    }
+    #app:not(.desktop-mode) #event-scroll-area,
+    #app:not(.desktop-mode) #tx-list-scroll-area,
+    #app:not(.desktop-mode) #tx-empty-state,
+    #app:not(.desktop-mode) #summary-scroll-area,
+    #app:not(.desktop-mode) #note-scroll-area,
+    #app:not(.desktop-mode) #tab-setting > div {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
   </style>
 </head>
 <body class="min-h-screen w-full flex justify-center">
@@ -1765,13 +1813,32 @@
     const txActiveContent = document.getElementById('tx-active-content');
     const eventTab = document.getElementById('tab-event');
 
-    window.addEventListener('scroll', () => {
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      if (activeTab === 'transaksi') {
-        txActiveContent?.classList.toggle('tx-compact', y > 24);
-      } else if (activeTab === 'event') {
+    const eventScrollEl = document.getElementById('event-scroll-area');
+    const txListScrollEl = document.getElementById('tx-list-scroll-area');
+    const noteScrollEl = document.getElementById('note-scroll-area');
+
+    function handleEventCompactScroll(y) {
+      if (activeTab === 'event') {
         eventTab?.classList.toggle('event-compact', y > 24);
       }
+    }
+    function handleTxCompactScroll(y) {
+      if (activeTab === 'transaksi') {
+        txActiveContent?.classList.toggle('tx-compact', y > 24);
+      }
+    }
+
+    eventScrollEl?.addEventListener('scroll', () => {
+      if (!isDesktopMode()) handleEventCompactScroll(eventScrollEl.scrollTop);
+    }, { passive: true });
+    txListScrollEl?.addEventListener('scroll', () => {
+      if (!isDesktopMode()) handleTxCompactScroll(txListScrollEl.scrollTop);
+    }, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (!isDesktopMode()) return;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      handleTxCompactScroll(y);
+      handleEventCompactScroll(y);
     }, { passive: true });
 
     function getFirstName(name) {
@@ -1989,7 +2056,7 @@
       };
 
       scroller.addEventListener('touchstart', (event) => {
-        const atTop = (window.scrollY || document.documentElement.scrollTop || 0) <= 1;
+        const atTop = (isDesktopMode() ? (window.scrollY || document.documentElement.scrollTop || 0) : scroller.scrollTop) <= 1;
         if (refreshing || event.touches.length !== 1 || !atTop) return;
         const touch = event.touches[0];
         startY = touch.clientY;
@@ -2000,7 +2067,7 @@
 
       scroller.addEventListener('touchmove', (event) => {
         if (!tracking || refreshing || event.touches.length !== 1) return;
-        const atTop = (window.scrollY || document.documentElement.scrollTop || 0) <= 1;
+        const atTop = (isDesktopMode() ? (window.scrollY || document.documentElement.scrollTop || 0) : scroller.scrollTop) <= 1;
         const touch = event.touches[0];
         const deltaY = touch.clientY - startY;
         const deltaX = touch.clientX - startX;
@@ -2057,8 +2124,7 @@
     }
 
     let lastWindowScrollTop = 0;
-    window.addEventListener('scroll', () => {
-      const top = window.scrollY || document.documentElement.scrollTop || 0;
+    function handleNavHideOnScroll(top) {
       const delta = top - lastWindowScrollTop;
       if (activeTab === 'transaksi' || activeTab === 'note') {
         if (top <= 14) setMobileNavHidden(false);
@@ -2066,6 +2132,16 @@
         else if (delta < -5) setMobileNavHidden(false);
       }
       lastWindowScrollTop = top;
+    }
+    txListScrollEl?.addEventListener('scroll', () => {
+      if (!isDesktopMode()) handleNavHideOnScroll(txListScrollEl.scrollTop);
+    }, { passive: true });
+    noteScrollEl?.addEventListener('scroll', () => {
+      if (!isDesktopMode()) handleNavHideOnScroll(noteScrollEl.scrollTop);
+    }, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (!isDesktopMode()) return;
+      handleNavHideOnScroll(window.scrollY || document.documentElement.scrollTop || 0);
     }, { passive: true });
 
     function initializeMobileNavigationBehaviors() {
@@ -2112,6 +2188,13 @@
       });
       document.getElementById('share-menu')?.classList.add('hidden');
       window.scrollTo({ top: 0, behavior: 'instant' });
+      ['event-scroll-area', 'tx-list-scroll-area', 'summary-scroll-area', 'note-scroll-area'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.scrollTop = 0;
+      });
+      const setScroll = document.querySelector('#tab-setting > div');
+      if (setScroll) setScroll.scrollTop = 0;
+      lastWindowScrollTop = 0;
       eventTab?.classList.remove('event-compact');
       txActiveContent?.classList.remove('tx-compact');
 
