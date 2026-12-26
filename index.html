@@ -651,6 +651,133 @@
     .app-shell.desktop-mode #nota-side-popup.is-open {
       display: flex;
     }
+  
+
+    /* Dark mode support for the floating mobile navigation. */
+    html.dark #mobile-bottom-nav .floating-nav {
+      background: rgba(24, 24, 27, .96);
+      border-color: rgba(255, 255, 255, .12);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    html.dark #mobile-bottom-nav .mob-tab-btn { color: #A1A1AA; }
+    html.dark #mobile-bottom-nav .mob-tab-btn.mob-tab-active {
+      color: #18181B !important;
+      background: #F4F4F5;
+      box-shadow: 0 3px 10px rgba(0,0,0,.32);
+    }
+
+    /* Denser mobile event and transaction lists: smaller type, padding and controls. */
+    @media (max-width: 767px) {
+      .app-shell:not(.desktop-mode) #event-mobile-section-title {
+        font-size: 14px !important;
+        line-height: 1.2 !important;
+      }
+      .app-shell:not(.desktop-mode) #btn-new-event {
+        font-size: 10px !important;
+        padding: 6px 11px !important;
+      }
+      .app-shell:not(.desktop-mode) #event-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px !important;
+      }
+      .app-shell:not(.desktop-mode) #event-list > .surface-card {
+        padding: 8px 10px !important;
+        border-radius: 17px !important;
+        gap: 6px !important;
+      }
+      .app-shell:not(.desktop-mode) #event-list .event-date-badge {
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 11px !important;
+      }
+      .app-shell:not(.desktop-mode) #event-list .event-date-badge span:first-child {
+        font-size: 14px !important;
+      }
+      .app-shell:not(.desktop-mode) #event-list .event-date-badge span:last-child {
+        font-size: 9px !important;
+        margin-top: 2px !important;
+      }
+      .app-shell:not(.desktop-mode) #event-list h3 {
+        font-size: 12.5px !important;
+        line-height: 1.2 !important;
+      }
+      .app-shell:not(.desktop-mode) #event-list [data-ev-bal] {
+        display: inline-block;
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+        margin-top: 2px;
+      }
+      .app-shell:not(.desktop-mode) #event-list .rounded-full.font-bold {
+        font-size: 9px !important;
+        padding: 4px 8px !important;
+      }
+      .app-shell:not(.desktop-mode) #event-list [class~="text-[10px]"].font-bold {
+        font-size: 9px !important;
+        line-height: 1.2 !important;
+      }
+
+      .app-shell:not(.desktop-mode) #tx-list-scroll-area {
+        padding-bottom: 6px !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-list {
+        gap: 5px !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-list > .surface-card {
+        padding: 7px 9px !important;
+        border-radius: 15px !important;
+        gap: 7px !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-list > .surface-card .w-9.h-9 {
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 10px !important;
+        font-size: 12px !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-list > .surface-card p.text-sm {
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-list > .surface-card span.text-sm.font-bold {
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-list > .surface-card [class~="text-[10px]"],
+      .app-shell:not(.desktop-mode) #tx-list > .surface-card [class~="text-[11px]"] {
+        font-size: 9px !important;
+        line-height: 1.2 !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-list > .surface-card button.w-7.h-7,
+      .app-shell:not(.desktop-mode) #tx-list > .surface-card span.w-7.h-7 {
+        width: 24px !important;
+        height: 24px !important;
+        border-radius: 8px !important;
+        font-size: 10px !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-scroll-area h3 {
+        font-size: 12px !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-scroll-area #flt-all,
+      .app-shell:not(.desktop-mode) #tx-scroll-area #flt-in,
+      .app-shell:not(.desktop-mode) #tx-scroll-area #flt-out {
+        padding: 4px 8px !important;
+        font-size: 10px !important;
+      }
+      .app-shell:not(.desktop-mode) #tx-mobile-action-bar button {
+        font-size: 12px !important;
+        padding: 10px 10px !important;
+        border-radius: 14px !important;
+      }
+      .app-shell:not(.desktop-mode) #admin-user-filter-wrap {
+        padding: 7px 9px !important;
+        border-radius: 13px !important;
+      }
+      .app-shell:not(.desktop-mode) #admin-user-filter-wrap span,
+      .app-shell:not(.desktop-mode) #admin-user-filter-wrap select {
+        font-size: 10px !important;
+      }
+    }
+
   </style>
 </head>
 <body class="h-[100dvh] w-full flex justify-center overflow-hidden">
@@ -1294,7 +1421,7 @@
 
         <div class="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-3 mb-3 flex items-center gap-3">
           <label for="tx-amount-input" class="text-sm text-zinc-500 font-semibold shrink-0">Rp</label>
-          <input id="tx-amount-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="12" enterkeyhint="done" placeholder="0" oninput="window.onTxAmountInput()" class="w-full min-w-0 bg-transparent text-right text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none" aria-label="Nominal transaksi dalam rupiah" />
+          <input id="tx-amount-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="15" enterkeyhint="done" placeholder="0" oninput="window.onTxAmountInput(event)" class="w-full min-w-0 bg-transparent text-right text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none" aria-label="Nominal transaksi dalam rupiah" />
         </div>
 
         <button onclick="saveTx()" id="btn-save-tx" class="w-full orange-btn text-white font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition">Simpan Transaksi</button>
@@ -3311,7 +3438,7 @@
       document.getElementById('nota-file-input').value = '';
       updateNotaUI();
       const amountInput = document.getElementById('tx-amount-input');
-      if (amountInput) amountInput.value = String(tx.amount);
+      if (amountInput) amountInput.value = formatAmountInput(String(tx.amount));
       document.getElementById('tx-category').value = tx.category;
       applySheetTheme(tx.type, true); renderSheetChips(tx.type);
       const txOverlay = document.getElementById('sheet-tx');
@@ -3339,12 +3466,31 @@
       }
     };
     window.selectChip = (cat) => { document.getElementById('tx-category').value = cat; };
-    window.onTxAmountInput = function() {
+    function formatAmountInput(digits) {
+      return String(digits || '').replace(/\D/g, '').slice(0, 12).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    window.onTxAmountInput = function(event) {
       const input = document.getElementById('tx-amount-input');
       if (!input) { rawAmount = ''; return; }
-      const digits = String(input.value || '').replace(/\D/g, '').slice(0, 12);
-      if (input.value !== digits) input.value = digits;
+      const before = String(input.value || '');
+      const caret = typeof input.selectionStart === 'number' ? input.selectionStart : before.length;
+      const digitsBeforeCaret = before.slice(0, caret).replace(/\D/g, '').length;
+      const digits = before.replace(/\D/g, '').slice(0, 12);
+      const formatted = formatAmountInput(digits);
       rawAmount = digits;
+      if (input.value !== formatted) {
+        input.value = formatted;
+        let nextCaret = 0;
+        let counted = 0;
+        while (nextCaret < formatted.length && counted < digitsBeforeCaret) {
+          if (/\d/.test(formatted[nextCaret])) counted++;
+          nextCaret++;
+        }
+        if (document.activeElement === input && typeof input.setSelectionRange === 'function') {
+          try { input.setSelectionRange(nextCaret, nextCaret); } catch (_) {}
+        }
+      }
     };
 
     window.saveTx = async function() {
