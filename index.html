@@ -857,7 +857,113 @@
       }
     }
 
-  </style>
+  
+
+    /* Native-style bottom sheets for mobile only. Desktop dialogs retain their original layout. */
+    @media (max-width: 767px) {
+      .app-shell:not(.desktop-mode) #sheet-tx,
+      .app-shell:not(.desktop-mode) #note-editor-modal {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        right: auto !important;
+        bottom: auto !important;
+        width: 100vw;
+        height: 100%;
+        box-sizing: border-box;
+        display: flex;
+        align-items: flex-end !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        border-radius: 0;
+        touch-action: pan-y;
+      }
+
+      .app-shell:not(.desktop-mode) #sheet-tx > .tx-sheet-panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        flex: 0 1 auto;
+        width: 100% !important;
+        max-width: none !important;
+        height: auto;
+        max-height: min(88dvh, 760px) !important;
+        min-height: 0;
+        margin: 0 !important;
+        padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+        border: 0 !important;
+        border-top: 1px solid rgba(24, 24, 27, .10) !important;
+        border-radius: 28px 28px 0 0 !important;
+        box-shadow: 0 -12px 40px rgba(0, 0, 0, .18) !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        box-sizing: border-box;
+      }
+
+      .app-shell:not(.desktop-mode) #note-editor-modal .note-popup-sheet {
+        position: relative;
+        width: 100% !important;
+        max-width: none !important;
+        height: min(80dvh, 720px) !important;
+        max-height: 100% !important;
+        min-height: min(420px, 72dvh);
+        margin: 0 !important;
+        padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+        border: 0 !important;
+        border-top: 1px solid rgba(24, 24, 27, .10) !important;
+        border-radius: 28px 28px 0 0 !important;
+        box-shadow: 0 -12px 40px rgba(0, 0, 0, .18) !important;
+        overflow: hidden !important;
+        box-sizing: border-box;
+      }
+
+      .app-shell:not(.desktop-mode) #sheet-tx.keyboard-open > .tx-sheet-panel {
+        max-height: 100% !important;
+        padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+        border-radius: 26px 26px 0 0 !important;
+      }
+
+      .app-shell:not(.desktop-mode) #note-editor-modal.keyboard-open .note-popup-sheet {
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: 100% !important;
+        padding-top: 8px !important;
+        padding-bottom: 10px !important;
+        border-radius: 26px 26px 0 0 !important;
+      }
+
+      .app-shell:not(.desktop-mode) #note-popup-body {
+        min-height: 0;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .native-sheet-handle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 18px;
+        width: 100%;
+        margin: 0 auto 5px;
+      }
+      .native-sheet-handle span {
+        display: block;
+        width: 38px;
+        height: 5px;
+        border-radius: 999px;
+        background: #D4D4D8;
+      }
+      html.dark .native-sheet-handle span { background: #52525B; }
+
+      /* Prevent the page behind a sheet from becoming a second scroll surface. */
+      body.nav-modal-open { overscroll-behavior: none; }
+      body.nav-modal-open #app { overscroll-behavior: none; }
+    }
+
+</style>
 </head>
 <body class="h-full w-full flex justify-center overflow-hidden">
 
@@ -1485,7 +1591,8 @@
 
     <!-- ==================== MODAL: INPUT / EDIT TRANSAKSI ==================== -->
     <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4" onclick="if (event.target === this) window.closeTxSheet()">
-      <div class="tx-sheet-panel w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92dvh] overflow-y-auto no-scrollbar" onclick="event.stopPropagation()">
+      <div class="tx-sheet-panel w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92dvh] overflow-y-auto no-scrollbar" role="document" onclick="event.stopPropagation()">
+        <div class="native-sheet-handle" aria-hidden="true"><span></span></div>
         <div class="flex items-center justify-between mb-3">
           <span id="sheet-title" class="text-sm font-bold text-orange-500">Tambah Pengeluaran</span>
           <button onclick="closeTxSheet()" class="text-zinc-400 text-sm px-2 py-1">Batal</button>
