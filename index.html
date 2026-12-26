@@ -141,106 +141,93 @@
       box-shadow: 0 6px 18px -6px rgba(249, 115, 22, 0.65);
     }
 
-    /* Mobile bottom nav: icon-only inactive tabs, animated label for active tab */
+    /* Mobile bottom nav: true viewport-fixed pill, icon above compact label */
     #mobile-bottom-nav {
-      position: fixed;
-      bottom: 0;
+      position: fixed !important;
       left: 0;
       right: 0;
-      padding-left: max(12px, env(safe-area-inset-left));
-      padding-right: max(12px, env(safe-area-inset-right));
-      padding-bottom: env(safe-area-inset-bottom);
-      transform: translateZ(0);
+      bottom: max(8px, env(safe-area-inset-bottom));
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0 max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
+      z-index: 999;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
     }
     #mobile-bottom-nav .floating-nav {
-      min-height: 58px;
-      padding: 5px;
-      border-radius: 22px;
+      width: 100%;
+      max-width: 420px;
+      min-height: 66px;
+      padding: 6px;
+      border-radius: 30px;
+      display: flex;
+      align-items: stretch;
+      gap: 3px;
+      box-sizing: border-box;
+      pointer-events: auto;
     }
     .mob-tab-btn {
       min-width: 0;
       flex: 1 1 0;
-      flex-direction: row;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       gap: 0;
-      padding: 10px 5px;
-      border-radius: 16px;
+      padding: 7px 2px;
+      border-radius: 24px;
+      font-size: 9px;
+      font-weight: 650;
+      line-height: 1;
+      color: #71717A;
+      overflow: hidden;
       transition: flex-grow .32s cubic-bezier(.22,.8,.25,1),
                   background-color .25s ease, color .25s ease,
-                  box-shadow .25s ease, transform .25s ease;
+                  box-shadow .25s ease, padding .25s ease;
     }
+    html.dark .mob-tab-btn { color: #A1A1AA; }
     .mob-tab-btn svg {
-      width: 21px;
-      height: 21px;
-      flex: 0 0 21px;
+      width: 23px;
+      height: 23px;
+      flex: 0 0 23px;
       transition: transform .28s cubic-bezier(.22,.8,.25,1);
     }
     .mob-tab-btn span {
-      display: inline-block;
-      max-width: 0;
+      display: block;
+      max-height: 0;
       opacity: 0;
       overflow: hidden;
       white-space: nowrap;
-      transform: translateX(-5px);
-      margin-left: 0;
-      transition: max-width .32s cubic-bezier(.22,.8,.25,1),
-                  opacity .2s ease, transform .28s ease, margin-left .28s ease;
+      margin-top: 0;
+      transform: translateY(4px);
+      transition: max-height .28s ease, opacity .2s ease,
+                  transform .28s ease, margin-top .28s ease;
     }
     .mob-tab-btn.mob-tab-active {
-      flex-grow: 1.65;
-      gap: 7px;
+      flex-grow: 1.55;
+      gap: 3px;
+      background-color: #18181B;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 16px -6px rgba(24,24,27,.45);
+      pointer-events: auto;
     }
     .mob-tab-btn.mob-tab-active span {
-      max-width: 80px;
+      max-height: 12px;
       opacity: 1;
-      transform: translateX(0);
-      margin-left: 1px;
+      margin-top: 2px;
+      transform: translateY(0);
     }
-    .mob-tab-btn.mob-tab-active svg { transform: scale(1.04); }
+    .mob-tab-btn.mob-tab-active svg { transform: scale(1.02); }
+    html.dark .mob-tab-btn.mob-tab-active {
+      background-color: #F97316;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 18px -6px rgba(249,115,22,.65);
+    }
     @media (prefers-reduced-motion: reduce) {
       .mob-tab-btn, .mob-tab-btn svg, .mob-tab-btn span { transition: none !important; }
     }
 
-    .side-nav-btn {
-      color: #A1A1AA;
-      transition: all 0.18s ease;
-    }
-    .side-nav-btn:hover {
-      background: rgba(255, 255, 255, 0.07);
-      color: #FFFFFF;
-    }
-    .side-nav-btn-active {
-      background: linear-gradient(135deg, #EA580C 0%, #F97316 100%);
-      color: #FFFFFF !important;
-      box-shadow: 0 8px 20px -6px rgba(234, 88, 12, 0.55);
-    }
-
-    .keypad-btn {
-      background: #F4F4F5;
-      border: 1px solid rgba(0, 0, 0, 0.05);
-      color: #18181B;
-      transition: transform 0.08s ease, background 0.1s ease;
-    }
-    html.dark .keypad-btn {
-      background: #1C1C1F;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      color: #F4F4F5;
-    }
-    .keypad-btn:active { transform: scale(0.94); }
-
-    #tx-hero-cashflow {
-      transition: opacity 0.18s ease, max-height 0.2s ease, margin 0.2s ease;
-      max-height: 100px;
-      overflow: hidden;
-    }
-    #detail-balance-label {
-      transition: font-size 0.18s ease, opacity 0.18s ease;
-    }
-    .app-shell:not(.desktop-mode) .tx-compact #tx-hero-cashflow {
-      opacity: 0;
-      max-height: 0 !important;
-      margin-top: 0 !important;
-      pointer-events: none;
-    }
     .app-shell:not(.desktop-mode) .tx-compact #detail-balance-label {
       font-size: 9px !important;
       opacity: 0.72;
@@ -961,7 +948,7 @@
     </div>
 
     <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR ===== -->
-    <div id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 px-3 safe-bottom-nav flex justify-center pointer-events-none">
+    <div id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 flex justify-center pointer-events-none">
        <nav class="floating-nav w-full max-w-md rounded-3xl p-1 flex items-center gap-1 pointer-events-auto">
         <button onclick="switchTab('event')" id="nav-event" class="mob-tab-btn mob-tab-active">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
