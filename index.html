@@ -800,6 +800,63 @@
     html.dark .mode-switch:not(.is-on) { background: #3f3f46; border-color: #52525b; }
     .mode-switch:focus-visible { outline: 2px solid #fb923c; outline-offset: 3px; }
     .mode-switch:active .mode-switch-thumb { width: 21px; }
+
+    /* Mobile bottom-sheet presentation for transaction and notes editors.
+       Desktop mode intentionally keeps the existing centered dialogs. */
+    @media (max-width: 767px) {
+      .app-shell:not(.desktop-mode) #sheet-tx {
+        align-items: flex-end !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+      .app-shell:not(.desktop-mode) #sheet-tx > .tx-sheet-panel {
+        width: 100% !important;
+        max-width: none !important;
+        max-height: min(88dvh, 760px) !important;
+        margin: 0 !important;
+        border-radius: 26px 26px 0 0 !important;
+        padding: 14px 16px max(16px, env(safe-area-inset-bottom, 0px)) !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      .app-shell:not(.desktop-mode) #sheet-tx.keyboard-open {
+        padding: 0 !important;
+      }
+      .app-shell:not(.desktop-mode) #sheet-tx.keyboard-open > .tx-sheet-panel {
+        max-height: 100% !important;
+        border-radius: 24px 24px 0 0 !important;
+        padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+      }
+
+      .app-shell:not(.desktop-mode) #note-editor-modal {
+        align-items: flex-end !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+      .app-shell:not(.desktop-mode) #note-editor-modal .note-popup-sheet {
+        width: 100% !important;
+        max-width: none !important;
+        height: min(86dvh, 760px) !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        border-radius: 26px 26px 0 0 !important;
+        padding: 14px 16px max(16px, env(safe-area-inset-bottom, 0px)) !important;
+        overflow: hidden !important;
+      }
+      .app-shell:not(.desktop-mode) #note-editor-modal.keyboard-open {
+        padding: 0 !important;
+      }
+      .app-shell:not(.desktop-mode) #note-editor-modal.keyboard-open .note-popup-sheet {
+        height: 100% !important;
+        max-height: 100% !important;
+        border-radius: 24px 24px 0 0 !important;
+        padding: 10px 14px max(10px, env(safe-area-inset-bottom, 0px)) !important;
+      }
+    }
+
   </style>
 </head>
 <body class="h-full w-full flex justify-center overflow-hidden">
