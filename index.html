@@ -1010,6 +1010,21 @@
       }
     }
 
+
+    /* Standalone iPhone PWA: dock the floating nav lower.
+       Keep a small clearance while avoiding the oversized bottom gap. */
+    @media (max-width: 767px) and (display-mode: standalone) {
+      #mobile-bottom-nav {
+        bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 48px)) !important;
+      }
+    }
+    /* iOS Safari's legacy standalone mode may not expose display-mode consistently. */
+    @media (max-width: 767px) {
+      body.is-ios-standalone #mobile-bottom-nav {
+        bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 48px)) !important;
+      }
+    }
+
 </style>
 </head>
 <body class="h-full w-full flex justify-center overflow-hidden">
@@ -4210,5 +4225,15 @@
       }).join('');
     };
   </script>
+
+<script>
+  (function () {
+    try {
+      var isIOSStandalone = !!(window.navigator && window.navigator.standalone);
+      if (isIOSStandalone) document.body.classList.add('is-ios-standalone');
+    } catch (_) {}
+  })();
+</script>
+
 </body>
 </html>
