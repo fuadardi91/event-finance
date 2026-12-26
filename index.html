@@ -92,11 +92,9 @@
     }
 
     .event-date-badge {
-      background: linear-gradient(160deg, #EA580C 0%, #9A1E0E 100%);
-      box-shadow: 0 6px 14px -6px rgba(234, 88, 12, 0.55);
-    }
-    html.dark .event-date-badge {
-      background: linear-gradient(160deg, #FB923C 0%, #EA580C 55%, #9A1E0E 100%);
+      /* Match the orange-btn gradient used by the floating + Notes button. */
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+      box-shadow: 0 8px 24px -6px rgba(234, 88, 12, 0.5);
     }
 
     /* Compact white floating mobile navigation: inactive icons stay close, active tab expands */
@@ -273,8 +271,112 @@
     @media (prefers-reduced-motion: reduce) {
       #mobile-bottom-nav, .mob-tab-btn, .mob-tab-btn svg, .mob-tab-btn span,
       .pull-refresh-indicator, .pull-refresh-symbol, #tx-hero-box,
-      #tx-hero-box *, #tx-mobile-action-bar { transition: none !important; }
+      #tx-hero-box *, #tx-mobile-action-bar, #event-mobile-header,
+      #event-mobile-hero, #event-mobile-hero *, #event-mobile-cashflow { transition: none !important; }
       .pull-refresh-indicator.is-refreshing .pull-refresh-symbol { animation-duration: 1.4s; }
+    }
+
+    /* Event tab: compact its fixed hero as the event list scrolls, mirroring the transaction tab. */
+    .app-shell:not(.desktop-mode) #event-mobile-header,
+    .app-shell:not(.desktop-mode) #event-mobile-hero {
+      transition: padding .34s cubic-bezier(.22,.8,.25,1),
+                  margin .34s cubic-bezier(.22,.8,.25,1),
+                  border-radius .34s cubic-bezier(.22,.8,.25,1),
+                  box-shadow .34s ease;
+    }
+    .app-shell:not(.desktop-mode) #event-mobile-hero #dash-avatar,
+    .app-shell:not(.desktop-mode) #event-mobile-hero #dash-avatar-fallback,
+    .app-shell:not(.desktop-mode) #event-mobile-hero #dash-name,
+    .app-shell:not(.desktop-mode) #event-mobile-hero #event-mobile-greeting,
+    .app-shell:not(.desktop-mode) #event-mobile-hero #dash-role-badge,
+    .app-shell:not(.desktop-mode) #event-mobile-hero #mob-sync-text,
+    .app-shell:not(.desktop-mode) #event-mobile-hero #event-mobile-balance-label,
+    .app-shell:not(.desktop-mode) #event-mobile-hero #mob-dash-active-balance,
+    .app-shell:not(.desktop-mode) #event-mobile-section-title {
+      transition: width .30s ease, height .30s ease, font-size .30s ease,
+                  line-height .30s ease, margin .30s ease, padding .30s ease,
+                  opacity .24s ease, transform .30s ease;
+    }
+    .app-shell:not(.desktop-mode) #event-mobile-cashflow {
+      max-height: 88px;
+      overflow: hidden;
+      opacity: 1;
+      transform: translateY(0);
+      transition: max-height .34s cubic-bezier(.22,.8,.25,1),
+                  margin-top .34s cubic-bezier(.22,.8,.25,1),
+                  opacity .22s ease, transform .30s ease;
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #event-mobile-header {
+      padding-bottom: .2rem !important;
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #event-mobile-hero {
+      padding: 11px 15px !important;
+      margin-bottom: .4rem !important;
+      border-radius: 21px !important;
+      box-shadow: 0 10px 24px -14px rgba(234, 88, 12, .45);
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #event-mobile-identity-row {
+      margin-bottom: .45rem !important;
+      gap: .5rem !important;
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #dash-avatar,
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #dash-avatar-fallback {
+      width: 34px !important;
+      height: 34px !important;
+      font-size: 12px !important;
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #event-mobile-greeting {
+      font-size: 9px !important;
+      line-height: 1.1 !important;
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #dash-name {
+      font-size: 13px !important;
+      line-height: 1.15 !important;
+      margin-top: 1px !important;
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #dash-role-badge {
+      font-size: 8px !important;
+      padding: 1px 7px !important;
+      margin-top: 2px !important;
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #mob-sync-text {
+      font-size: 9px !important;
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #event-mobile-balance-label {
+      font-size: 9px !important;
+      line-height: 1.1 !important;
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #mob-dash-active-balance {
+      font-size: clamp(22px, 6vw, 25px) !important;
+      line-height: 1.08 !important;
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #event-mobile-cashflow {
+      max-height: 0 !important;
+      margin-top: 0 !important;
+      opacity: 0;
+      transform: translateY(-7px);
+      pointer-events: none;
+    }
+    .app-shell:not(.desktop-mode) #tab-event.event-compact #event-mobile-section-title {
+      font-size: 14px !important;
+      line-height: 1.15 !important;
+    }
+
+    /* Keep the transaction sheet within the visible viewport while the native keyboard is open. */
+    #sheet-tx.keyboard-open {
+      align-items: flex-end !important;
+      justify-content: center !important;
+      padding: 8px 10px max(8px, env(safe-area-inset-bottom, 0px)) !important;
+      overflow: hidden !important;
+    }
+    #sheet-tx.keyboard-open > .tx-sheet-panel {
+      width: 100% !important;
+      max-height: calc(100% - 4px) !important;
+      border-radius: 22px 22px 18px 18px !important;
+      padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* Transaction tab: compact the fixed hero while the transaction list scrolls */
@@ -654,14 +756,14 @@
 
         <!-- ===== TAB 1: EVENT ===== -->
         <section id="tab-event" class="flex-1 flex flex-col h-full overflow-hidden">
-          <div class="mobile-only-block shrink-0 px-4 safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-10">
-            <div class="hero-gradient rounded-[28px] p-5 text-white mb-3">
-              <div class="flex items-center justify-between gap-3 mb-4">
+          <div id="event-mobile-header" class="mobile-only-block shrink-0 px-4 safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-10">
+            <div id="event-mobile-hero" class="hero-gradient rounded-[28px] p-5 text-white mb-3">
+              <div id="event-mobile-identity-row" class="flex items-center justify-between gap-3 mb-4">
                 <div class="flex items-center gap-3 min-w-0">
                   <img id="dash-avatar" src="" alt="" class="w-11 h-11 rounded-full object-cover border-2 border-white/40 bg-white/20 shrink-0 hidden" />
                   <div id="dash-avatar-fallback" class="w-11 h-11 rounded-full bg-white/25 border border-white/30 flex items-center justify-center font-bold text-base shrink-0">U</div>
                   <div class="min-w-0">
-                    <p class="text-[11px] text-white/75 leading-none">Selamat datang,</p>
+                    <p id="event-mobile-greeting" class="text-[11px] text-white/75 leading-none">Selamat datang,</p>
                     <h1 id="dash-name" class="text-base font-bold truncate mt-0.5">User</h1>
                     <span id="dash-role-badge" class="inline-block mt-1 text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white">Crew</span>
                   </div>
@@ -671,11 +773,11 @@
                   <span id="mob-sync-text" class="text-[10px] font-semibold">Sync</span>
                 </div>
               </div>
-              <p class="text-xs text-white/80">Saldo Event Aktif</p>
+              <p id="event-mobile-balance-label" class="text-xs text-white/80">Saldo Event Aktif</p>
               <div class="flex items-baseline gap-2 mt-0.5">
                 <span id="mob-dash-active-balance" class="text-3xl font-extrabold tracking-tight">Rp 0</span>
               </div>
-              <div class="grid grid-cols-2 gap-2.5 mt-4">
+              <div id="event-mobile-cashflow" class="grid grid-cols-2 gap-2.5 mt-4">
                 <div class="glass-pill rounded-2xl px-3.5 py-2.5">
                   <p class="text-[10px] text-white/75">Pengeluaran</p>
                   <p id="mob-dash-active-out" class="text-sm font-bold mt-0.5 text-amber-100 truncate">Rp 0</p>
@@ -688,7 +790,7 @@
             </div>
 
             <div class="flex items-center justify-between pt-0.5">
-              <h2 class="text-base font-bold">Daftar Event</h2>
+              <h2 id="event-mobile-section-title" class="text-base font-bold">Daftar Event</h2>
               <button id="btn-new-event" onclick="openNewEventModal()" class="hidden orange-btn text-white text-xs font-bold px-3.5 py-2 rounded-full active:scale-95 transition">
                 + Buat Event
               </button>
@@ -1168,8 +1270,8 @@
     </div>
 
     <!-- ==================== MODAL: INPUT / EDIT TRANSAKSI ==================== -->
-    <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4">
-      <div class="w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92dvh] overflow-y-auto no-scrollbar">
+    <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4" onclick="if (event.target === this) window.closeTxSheet()">
+      <div class="tx-sheet-panel w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92dvh] overflow-y-auto no-scrollbar" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between mb-3">
           <span id="sheet-title" class="text-sm font-bold text-orange-500">Tambah Pengeluaran</span>
           <button onclick="closeTxSheet()" class="text-zinc-400 text-sm px-2 py-1">Batal</button>
@@ -1469,6 +1571,13 @@
     txScrollArea?.addEventListener('scroll', () => {
       const compact = txScrollArea.scrollTop > 24;
       txActiveContent?.classList.toggle('tx-compact', compact);
+    }, { passive: true });
+
+    const eventScrollArea = document.getElementById('event-scroll-area');
+    const eventTab = document.getElementById('tab-event');
+    eventScrollArea?.addEventListener('scroll', () => {
+      const compact = eventScrollArea.scrollTop > 24;
+      eventTab?.classList.toggle('event-compact', compact);
     }, { passive: true });
 
     function getFirstName(name) {
@@ -3108,6 +3217,68 @@
       saveBtn.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi';
     }
 
+    function syncTxSheetToViewport() {
+      const overlay = document.getElementById('sheet-tx');
+      if (!overlay) return;
+      if (overlay.classList.contains('hidden')) {
+        overlay.classList.remove('keyboard-open');
+        overlay.style.top = '';
+        overlay.style.left = '';
+        overlay.style.width = '';
+        overlay.style.height = '';
+        return;
+      }
+
+      const vv = window.visualViewport;
+      const active = document.activeElement;
+      const typingInsideSheet = Boolean(active && overlay.contains(active) &&
+        (active.matches('input, textarea, select')));
+
+      if (vv && typingInsideSheet) {
+        const viewportTop = Math.max(0, vv.offsetTop || 0);
+        const viewportLeft = Math.max(0, vv.offsetLeft || 0);
+        // Use screen/document height as a fallback because some Android browsers
+        // shrink innerHeight together with visualViewport when the native keyboard opens.
+        const viewportBaseline = Math.max(
+          window.innerHeight || 0,
+          document.documentElement.clientHeight || 0,
+          window.screen?.height || 0
+        );
+        const keyboardHeight = Math.max(0, viewportBaseline - vv.height - viewportTop);
+        const keyboardOpen = keyboardHeight > 130;
+
+        overlay.style.top = `${viewportTop}px`;
+        overlay.style.left = `${viewportLeft}px`;
+        overlay.style.width = `${vv.width}px`;
+        overlay.style.height = `${vv.height}px`;
+        overlay.classList.toggle('keyboard-open', keyboardOpen);
+      } else {
+        overlay.classList.remove('keyboard-open');
+        overlay.style.top = '0px';
+        overlay.style.left = '0px';
+        overlay.style.width = '100vw';
+        overlay.style.height = '100dvh';
+      }
+    }
+
+    function scheduleTxSheetViewportSync() {
+      requestAnimationFrame(syncTxSheetToViewport);
+      setTimeout(syncTxSheetToViewport, 80);
+      setTimeout(syncTxSheetToViewport, 240);
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncTxSheetToViewport);
+      window.visualViewport.addEventListener('scroll', syncTxSheetToViewport);
+    }
+
+    ['tx-amount-input', 'tx-category'].forEach(id => {
+      const input = document.getElementById(id);
+      if (!input) return;
+      input.addEventListener('focus', scheduleTxSheetViewportSync);
+      input.addEventListener('blur', () => setTimeout(syncTxSheetToViewport, 100));
+    });
+
     window.openTxSheet = function(type) {
       if (!currentEventId) return showToast('Pilih event terlebih dahulu');
       if (isCurrentEventClosed()) return showToast('Laporan akun Anda sudah ditutup (Closed)');
@@ -3119,7 +3290,14 @@
       if (amountInput) amountInput.value = '';
       document.getElementById('tx-category').value = '';
       applySheetTheme(type, false); renderSheetChips(type);
-      document.getElementById('sheet-tx').classList.remove('hidden');
+      const txOverlay = document.getElementById('sheet-tx');
+      txOverlay.classList.remove('keyboard-open');
+      txOverlay.style.top = '0px';
+      txOverlay.style.left = '0px';
+      txOverlay.style.width = '100vw';
+      txOverlay.style.height = '100dvh';
+      txOverlay.classList.remove('hidden');
+      scheduleTxSheetViewportSync();
     };
 
     window.editTx = function(txId) {
@@ -3136,12 +3314,29 @@
       if (amountInput) amountInput.value = String(tx.amount);
       document.getElementById('tx-category').value = tx.category;
       applySheetTheme(tx.type, true); renderSheetChips(tx.type);
-      document.getElementById('sheet-tx').classList.remove('hidden');
+      const txOverlay = document.getElementById('sheet-tx');
+      txOverlay.classList.remove('keyboard-open');
+      txOverlay.style.top = '0px';
+      txOverlay.style.left = '0px';
+      txOverlay.style.width = '100vw';
+      txOverlay.style.height = '100dvh';
+      txOverlay.classList.remove('hidden');
+      scheduleTxSheetViewportSync();
     };
 
     window.closeTxSheet = () => {
       editingTxId = null; selectedNotaFile = null;
-      document.getElementById('sheet-tx').classList.add('hidden');
+      const txOverlay = document.getElementById('sheet-tx');
+      const active = document.activeElement;
+      if (active && txOverlay?.contains(active) && typeof active.blur === 'function') active.blur();
+      txOverlay?.classList.remove('keyboard-open');
+      txOverlay?.classList.add('hidden');
+      if (txOverlay) {
+        txOverlay.style.top = '';
+        txOverlay.style.left = '';
+        txOverlay.style.width = '';
+        txOverlay.style.height = '';
+      }
     };
     window.selectChip = (cat) => { document.getElementById('tx-category').value = cat; };
     window.onTxAmountInput = function() {
