@@ -32,7 +32,8 @@
     input, textarea, select { user-select: text; }
     html, body {
       width: 100%;
-      height: 100dvh;
+      height: 100%;
+      min-height: 100%;
       margin: 0;
       padding: 0;
       overflow: hidden;
@@ -583,7 +584,7 @@
       left: 0;
       top: 0;
       width: 100vw;
-      height: 100dvh;
+      height: 100%;
       background: rgba(0, 0, 0, 0.68);
       backdrop-filter: blur(6px);
       z-index: 70;
@@ -592,7 +593,8 @@
       justify-content: center;
       padding: 16px;
       overflow: hidden;
-      transition: align-items 0.16s ease, padding 0.16s ease;
+      transition: none;
+      box-sizing: border-box;
     }
     .note-popup-overlay.hidden { display: none; }
     .note-popup-overlay.keyboard-open {
@@ -612,7 +614,9 @@
       flex-direction: column;
       gap: 10px;
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
-      transition: height 0.16s ease, border-radius 0.16s ease, padding 0.16s ease;
+      transition: none;
+      min-height: 0;
+      box-sizing: border-box;
     }
     html.dark .note-popup-sheet {
       background-color: #141417;
@@ -798,7 +802,7 @@
     .mode-switch:active .mode-switch-thumb { width: 21px; }
   </style>
 </head>
-<body class="h-[100dvh] w-full flex justify-center overflow-hidden">
+<body class="h-full w-full flex justify-center overflow-hidden">
 
   <div id="app" class="app-shell w-full max-w-md h-full flex flex-col relative">
     <input type="file" id="nota-file-input" accept="image/*" class="hidden" />
@@ -3376,6 +3380,8 @@
     }
 
     let txSheetBaseViewportHeight = null;
+    let txViewportSyncFrame = 0;
+
     function isNativeMobileKeyboardDevice() {
       const ua = navigator.userAgent || '';
       const iosDevice = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -3388,71 +3394,57 @@
       overlay.style.top = '0px';
       overlay.style.left = '0px';
       overlay.style.width = '100vw';
-      overlay.style.height = '100dvh';
+      overlay.style.height = '100%';
     }
 
     function syncTxSheetToViewport() {
       const overlay = document.getElementById('sheet-tx');
-      if (!overlay) return;
-      if (overlay.classList.contains('hidden')) {
-        overlay.classList.remove('keyboard-open');
-        overlay.style.top = '';
-        overlay.style.left = '';
-        overlay.style.width = '';
-        overlay.style.height = '';
+      if (!overlay || overlay.classList.contains('hidden')) {
         txSheetBaseViewportHeight = null;
         return;
       }
-
       const active = document.activeElement;
       const typingInsideSheet = Boolean(active && overlay.contains(active) && active.matches('input, textarea, select'));
       const vv = window.visualViewport;
-
-      // Responsive preview on a laptop is still a desktop browser. Do not treat its
-      // smaller viewport or screen dimensions as a virtual keyboard.
       if (!isNativeMobileKeyboardDevice() || !vv || !typingInsideSheet) {
         resetTxSheetViewportStyles(overlay);
         return;
       }
-
-      const layoutHeight = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
       const visualHeight = Number(vv.height || 0);
-      if (!txSheetBaseViewportHeight || txSheetBaseViewportHeight < visualHeight) {
+      const layoutHeight = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+      if (!txSheetBaseViewportHeight || layoutHeight > txSheetBaseViewportHeight + 80) {
         txSheetBaseViewportHeight = Math.max(layoutHeight, visualHeight);
       }
-      const keyboardHeight = Math.max(0, txSheetBaseViewportHeight - visualHeight);
-      const keyboardOpen = visualHeight > 0 && keyboardHeight > 110;
-
+      const keyboardOpen = visualHeight > 0 && (txSheetBaseViewportHeight - visualHeight) > 110;
       if (!keyboardOpen) {
         resetTxSheetViewportStyles(overlay);
         return;
       }
-
-      const viewportTop = Math.max(0, Number(vv.offsetTop || 0));
-      const viewportLeft = Math.max(0, Number(vv.offsetLeft || 0));
-      overlay.style.top = `${viewportTop}px`;
-      overlay.style.left = `${viewportLeft}px`;
+      overlay.style.top = `${Math.max(0, Number(vv.offsetTop || 0))}px`;
+      overlay.style.left = `${Math.max(0, Number(vv.offsetLeft || 0))}px`;
       overlay.style.width = `${Math.max(1, Number(vv.width || window.innerWidth))}px`;
       overlay.style.height = `${Math.max(1, visualHeight)}px`;
       overlay.classList.add('keyboard-open');
     }
 
     function scheduleTxSheetViewportSync() {
-      requestAnimationFrame(syncTxSheetToViewport);
-      setTimeout(syncTxSheetToViewport, 80);
-      setTimeout(syncTxSheetToViewport, 240);
+      if (txViewportSyncFrame) cancelAnimationFrame(txViewportSyncFrame);
+      txViewportSyncFrame = requestAnimationFrame(() => {
+        txViewportSyncFrame = 0;
+        syncTxSheetToViewport();
+      });
     }
 
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', syncTxSheetToViewport);
-      window.visualViewport.addEventListener('scroll', syncTxSheetToViewport);
+      window.visualViewport.addEventListener('resize', scheduleTxSheetViewportSync, { passive: true });
+      window.visualViewport.addEventListener('scroll', scheduleTxSheetViewportSync, { passive: true });
     }
 
     ['tx-amount-input', 'tx-category'].forEach(id => {
       const input = document.getElementById(id);
       if (!input) return;
       input.addEventListener('focus', scheduleTxSheetViewportSync);
-      input.addEventListener('blur', () => setTimeout(syncTxSheetToViewport, 100));
+      input.addEventListener('blur', scheduleTxSheetViewportSync);
     });
 
     window.openTxSheet = function(type) {
@@ -3472,7 +3464,7 @@
       txOverlay.style.top = '0px';
       txOverlay.style.left = '0px';
       txOverlay.style.width = '100vw';
-      txOverlay.style.height = '100dvh';
+      txOverlay.style.height = '100%';
       txOverlay.classList.remove('hidden');
       scheduleTxSheetViewportSync();
     };
@@ -3497,7 +3489,7 @@
       txOverlay.style.top = '0px';
       txOverlay.style.left = '0px';
       txOverlay.style.width = '100vw';
-      txOverlay.style.height = '100dvh';
+      txOverlay.style.height = '100%';
       txOverlay.classList.remove('hidden');
       scheduleTxSheetViewportSync();
     };
@@ -3773,75 +3765,56 @@
       saveBtn.classList.toggle('hidden', !(hasChanges && hasContent));
     }
 
+    let noteViewportSyncFrame = 0;
+
     function syncNotePopupToViewport() {
       const overlay = document.getElementById('note-editor-modal');
       if (!overlay || overlay.classList.contains('hidden')) return;
       const vv = window.visualViewport;
       const active = document.activeElement;
       const isTypingNote = active && (active.id === 'note-popup-title' || active.id === 'note-popup-body');
-
       if (!vv || !isTypingNote) {
         overlay.classList.remove('keyboard-open');
         overlay.style.top = '0px';
         overlay.style.left = '0px';
         overlay.style.width = '100vw';
-        overlay.style.height = '100dvh';
+        overlay.style.height = '100%';
         return;
       }
-
-      const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      const isKbOpen = kbHeight > 90;
-      overlay.classList.toggle('keyboard-open', isKbOpen);
-
-      overlay.style.top = `${vv.offsetTop}px`;
-      overlay.style.left = `${vv.offsetLeft}px`;
-      overlay.style.width = `${vv.width}px`;
-      overlay.style.height = `${vv.height}px`;
+      const layoutHeight = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+      const keyboardOpen = (layoutHeight - Number(vv.height || 0)) > 110;
+      overlay.style.top = `${Math.max(0, Number(vv.offsetTop || 0))}px`;
+      overlay.style.left = `${Math.max(0, Number(vv.offsetLeft || 0))}px`;
+      overlay.style.width = `${Math.max(1, Number(vv.width || window.innerWidth))}px`;
+      overlay.style.height = `${Math.max(1, Number(vv.height || layoutHeight))}px`;
+      overlay.classList.toggle('keyboard-open', keyboardOpen);
     }
 
+    function scheduleNoteViewportSync() {
+      if (noteViewportSyncFrame) cancelAnimationFrame(noteViewportSyncFrame);
+      noteViewportSyncFrame = requestAnimationFrame(() => {
+        noteViewportSyncFrame = 0;
+        syncNotePopupToViewport();
+      });
+    }
+
+    // Do not force the document to scroll to the top while iOS animates its keyboard.
     function resetNoteViewport() {
       const noteScroll = document.querySelector('#tab-note .scroll-area');
-
-      const restore = () => {
-        window.scrollTo(0, 0);
-        document.documentElement.scrollTop = 0;
-        document.body.scrollTop = 0;
-        if (noteScroll && noteScroll.scrollTop < 0) noteScroll.scrollTop = 0;
-      };
-
-      restore();
-      requestAnimationFrame(restore);
-      setTimeout(restore, 120);
-      setTimeout(restore, 320);
+      if (noteScroll && noteScroll.scrollTop < 0) noteScroll.scrollTop = 0;
     }
 
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', () => {
-        syncNotePopupToViewport();
-        const overlay = document.getElementById('note-editor-modal');
-        if (overlay && overlay.classList.contains('hidden')) resetNoteViewport();
-      });
-      window.visualViewport.addEventListener('scroll', () => {
-        syncNotePopupToViewport();
-      });
+      window.visualViewport.addEventListener('resize', scheduleNoteViewportSync, { passive: true });
+      window.visualViewport.addEventListener('scroll', scheduleNoteViewportSync, { passive: true });
     }
 
     ['note-popup-title', 'note-popup-body'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.addEventListener('focus', () => {
-        setTimeout(syncNotePopupToViewport, 60);
-      });
+      el.addEventListener('focus', scheduleNoteViewportSync);
       el.addEventListener('input', updateNoteSaveButtonVisibility);
-      el.addEventListener('blur', () => {
-        setTimeout(() => {
-          const active = document.activeElement;
-          if (active?.id !== 'note-popup-title' && active?.id !== 'note-popup-body') {
-            document.getElementById('note-editor-modal')?.classList.remove('keyboard-open');
-            resetNoteViewport();
-          }
-        }, 80);
-      });
+      el.addEventListener('blur', scheduleNoteViewportSync);
     });
 
     function subscribeNotes(uid) {
@@ -3898,7 +3871,7 @@
       overlay.style.top = '0px';
       overlay.style.left = '0px';
       overlay.style.width = '100vw';
-      overlay.style.height = '100dvh';
+      overlay.style.height = '100%';
     };
 
     window.closeNotePopup = function() {
