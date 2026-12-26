@@ -984,9 +984,13 @@
     }
     @media (max-width: 767px) {
       html, body {
+        position: fixed;
+        inset: 0;
         width: 100%;
+        height: 100%;
         min-height: 100%;
         min-height: 100dvh;
+        overflow: hidden;
         background-color: #F5F5F7;
       }
       html.dark, html.dark body {
@@ -4222,6 +4226,38 @@
       var isIOSStandalone = !!(window.navigator && window.navigator.standalone);
       if (isIOSStandalone) document.body.classList.add('is-ios-standalone');
     } catch (_) {}
+  })();
+</script>
+
+
+<script>
+  (function () {
+    function resetIOSViewport() {
+      try {
+        window.scrollTo(0, 0);
+        if (document.documentElement) document.documentElement.scrollTop = 0;
+        if (document.body) document.body.scrollTop = 0;
+      } catch (_) {}
+    }
+
+    document.addEventListener('focusout', function (e) {
+      if (e.target && e.target.matches && e.target.matches('input, textarea, select')) {
+        setTimeout(resetIOSViewport, 60);
+        setTimeout(resetIOSViewport, 280);
+      }
+    }, true);
+
+    if (window.visualViewport) {
+      var lastVVH = window.visualViewport.height;
+      window.visualViewport.addEventListener('resize', function () {
+        var curH = window.visualViewport.height;
+        if (curH > lastVVH + 80) {
+          setTimeout(resetIOSViewport, 60);
+          setTimeout(resetIOSViewport, 260);
+        }
+        lastVVH = curH;
+      }, { passive: true });
+    }
   })();
 </script>
 
