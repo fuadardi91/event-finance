@@ -99,16 +99,16 @@
       background: linear-gradient(160deg, #FB923C 0%, #EA580C 55%, #9A1E0E 100%);
     }
 
-    /* Compact floating mobile navigation: icon-only inactive tabs, expanding active tab */
+    /* Compact white floating mobile navigation: inactive icons stay close, active tab expands */
     #mobile-bottom-nav {
       position: fixed !important;
       left: 0;
       right: 0;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
       width: 100%;
       box-sizing: border-box;
-      padding-left: max(16px, env(safe-area-inset-left));
-      padding-right: max(16px, env(safe-area-inset-right));
+      padding-left: max(28px, env(safe-area-inset-left) + 18px);
+      padding-right: max(28px, env(safe-area-inset-right) + 18px);
       z-index: 9999;
       display: flex;
       justify-content: center;
@@ -122,12 +122,12 @@
     #mobile-bottom-nav.nav-hidden-on-scroll {
       opacity: 0;
       pointer-events: none;
-      transform: translate3d(0, calc(100% + env(safe-area-inset-bottom, 0px) + 20px), 0);
+      transform: translate3d(0, calc(100% + env(safe-area-inset-bottom, 0px) + 24px), 0);
     }
     #mobile-bottom-nav .floating-nav {
-      width: min(370px, calc(100vw - 32px));
-      height: 60px;
-      min-height: 60px;
+      width: min(304px, 100%);
+      height: 54px;
+      min-height: 54px;
       padding: 4px;
       box-sizing: border-box;
       display: flex;
@@ -137,9 +137,9 @@
       border-radius: 9999px;
       overflow: hidden;
       pointer-events: auto;
-      background: rgba(10, 10, 12, .94);
-      border: 1px solid rgba(255, 255, 255, .18);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.10);
+      background: rgba(255, 255, 255, .97);
+      border: 1px solid rgba(24, 24, 27, .08);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .13), inset 0 1px 0 rgba(255,255,255,.95);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
     }
@@ -147,20 +147,20 @@
       appearance: none;
       border: 0;
       min-width: 0;
-      width: 44px;
-      height: 50px;
-      flex: 0 0 44px;
+      width: 39px;
+      height: 44px;
+      flex: 0 0 39px;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: center;
       gap: 0;
-      padding: 0 8px;
+      padding: 0 6px;
       border-radius: 9999px;
       background: transparent;
-      color: rgba(255,255,255,.68);
-      font-size: 11px;
-      font-weight: 650;
+      color: #71717A;
+      font-size: 10px;
+      font-weight: 700;
       line-height: 1;
       overflow: hidden;
       white-space: nowrap;
@@ -173,10 +173,10 @@
     }
     .mob-tab-btn svg {
       display: block;
-      width: 27px;
-      height: 27px;
-      flex: 0 0 27px;
-      stroke-width: 2.2;
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      stroke-width: 2.25;
       transition: transform .28s cubic-bezier(.22,.8,.25,1), opacity .2s ease;
     }
     .mob-tab-btn span {
@@ -188,37 +188,38 @@
       overflow: hidden;
       white-space: nowrap;
       transform: translateX(-6px);
-      font-size: 11px;
-      letter-spacing: .01em;
+      font-size: 10px;
+      letter-spacing: .005em;
       transition: max-width .34s cubic-bezier(.22,.8,.25,1),
                   margin-left .28s ease, opacity .2s ease,
                   transform .28s cubic-bezier(.22,.8,.25,1);
     }
     .mob-tab-btn.mob-tab-active {
       width: auto;
-      min-width: 92px;
-      max-width: 148px;
-      flex: 1 1 96px;
+      min-width: 86px;
+      max-width: 112px;
+      flex: 1 1 90px;
       justify-content: center;
       gap: 0;
-      padding: 0 12px;
+      padding: 0 9px;
       color: #FFFFFF !important;
-      background: rgba(255,255,255,.17);
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,.13), 0 3px 10px rgba(0,0,0,.16);
+      background: #18181B;
+      box-shadow: 0 3px 9px rgba(0,0,0,.16);
     }
     .mob-tab-btn.mob-tab-active span {
-      max-width: 90px;
-      margin-left: 7px;
+      max-width: 78px;
+      margin-left: 6px;
       opacity: 1;
       transform: translateX(0);
     }
-    .mob-tab-btn.mob-tab-active svg { transform: scale(1.04); }
+    .mob-tab-btn.mob-tab-active svg { transform: scale(1.03); }
     @media (max-width: 350px) {
-      #mobile-bottom-nav .floating-nav { width: calc(100vw - 24px); }
-      .mob-tab-btn { width: 41px; flex-basis: 41px; padding-left: 6px; padding-right: 6px; }
-      .mob-tab-btn svg { width: 25px; height: 25px; flex-basis: 25px; }
-      .mob-tab-btn.mob-tab-active { min-width: 86px; padding-left: 8px; padding-right: 8px; }
-      .mob-tab-btn span { font-size: 10px; }
+      #mobile-bottom-nav { padding-left: 22px; padding-right: 22px; }
+      #mobile-bottom-nav .floating-nav { width: min(292px, 100%); }
+      .mob-tab-btn { width: 36px; flex-basis: 36px; padding-left: 5px; padding-right: 5px; }
+      .mob-tab-btn svg { width: 22px; height: 22px; flex-basis: 22px; }
+      .mob-tab-btn.mob-tab-active { min-width: 80px; padding-left: 7px; padding-right: 7px; }
+      .mob-tab-btn span { font-size: 9px; }
     }
 
     /* Pull-to-refresh affordance for the scrollable content tabs */
@@ -271,16 +272,92 @@
 
     @media (prefers-reduced-motion: reduce) {
       #mobile-bottom-nav, .mob-tab-btn, .mob-tab-btn svg, .mob-tab-btn span,
-      .pull-refresh-indicator, .pull-refresh-symbol { transition: none !important; }
+      .pull-refresh-indicator, .pull-refresh-symbol, #tx-hero-box,
+      #tx-hero-box *, #tx-mobile-action-bar { transition: none !important; }
       .pull-refresh-indicator.is-refreshing .pull-refresh-symbol { animation-duration: 1.4s; }
     }
 
-    .app-shell:not(.desktop-mode) .tx-compact #detail-balance-label {
-      font-size: 9px !important;
-      opacity: 0.72;
+    /* Transaction tab: compact the fixed hero while the transaction list scrolls */
+    .app-shell:not(.desktop-mode) #tx-hero-box {
+      transition: padding .34s cubic-bezier(.22,.8,.25,1),
+                  border-radius .34s cubic-bezier(.22,.8,.25,1),
+                  box-shadow .34s ease;
+    }
+    .app-shell:not(.desktop-mode) #tx-hero-box #detail-balance,
+    .app-shell:not(.desktop-mode) #tx-hero-box #detail-balance-label,
+    .app-shell:not(.desktop-mode) #tx-hero-box #detail-title,
+    .app-shell:not(.desktop-mode) #tx-hero-box #tx-hero-cashflow,
+    .app-shell:not(.desktop-mode) #tx-hero-box > div:first-child button {
+      transition: font-size .30s ease, line-height .30s ease, margin .30s ease,
+                  padding .30s ease, width .30s ease, height .30s ease,
+                  max-height .34s ease, opacity .24s ease, transform .30s ease;
+    }
+    .app-shell:not(.desktop-mode) .tx-compact #tx-fixed-header {
+      padding-bottom: .25rem !important;
     }
     .app-shell:not(.desktop-mode) .tx-compact #tx-hero-box {
-      padding-bottom: 0.875rem !important;
+      padding: 11px 15px !important;
+      border-radius: 21px !important;
+      box-shadow: 0 10px 24px -14px rgba(234, 88, 12, .45);
+    }
+    .app-shell:not(.desktop-mode) .tx-compact #tx-hero-box > div:first-child {
+      align-items: center !important;
+    }
+    .app-shell:not(.desktop-mode) .tx-compact #tx-hero-box > div:first-child button {
+      width: 30px !important;
+      height: 30px !important;
+    }
+    .app-shell:not(.desktop-mode) .tx-compact #tx-hero-box > div:first-child button svg {
+      width: 13px !important;
+      height: 13px !important;
+    }
+    .app-shell:not(.desktop-mode) .tx-compact #detail-title {
+      font-size: 12px !important;
+      line-height: 1.15 !important;
+    }
+    .app-shell:not(.desktop-mode) .tx-compact #detail-status-badge,
+    .app-shell:not(.desktop-mode) .tx-compact #btn-close-report-text {
+      font-size: 8px !important;
+    }
+    .app-shell:not(.desktop-mode) .tx-compact #detail-balance-label {
+      font-size: 8px !important;
+      line-height: 1.15 !important;
+      letter-spacing: .08em !important;
+      opacity: .68;
+    }
+    .app-shell:not(.desktop-mode) .tx-compact #detail-balance {
+      font-size: clamp(21px, 6vw, 25px) !important;
+      line-height: 1.08 !important;
+      margin-top: 1px !important;
+    }
+    .app-shell:not(.desktop-mode) .tx-compact #tx-hero-box > div:nth-child(2) {
+      margin-top: 7px !important;
+    }
+    .app-shell:not(.desktop-mode) #tx-hero-cashflow {
+      max-height: 88px;
+      overflow: hidden;
+      opacity: 1;
+      transform: translateY(0);
+      transition: max-height .34s cubic-bezier(.22,.8,.25,1),
+                  margin-top .34s cubic-bezier(.22,.8,.25,1),
+                  opacity .22s ease, transform .30s ease;
+    }
+    .app-shell:not(.desktop-mode) .tx-compact #tx-hero-cashflow {
+      max-height: 0 !important;
+      margin-top: 0 !important;
+      opacity: 0;
+      transform: translateY(-7px);
+      pointer-events: none;
+    }
+
+    /* Keep the transaction action buttons above the nav, then dock them lower with it */
+    .app-shell:not(.desktop-mode) #tx-mobile-action-bar {
+      padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px) + 18px) !important;
+      transition: padding-bottom .34s cubic-bezier(.22,.8,.25,1),
+                  background-color .25s ease;
+    }
+    .app-shell:not(.desktop-mode) #tx-active-content.tx-actions-docked #tx-mobile-action-bar {
+      padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
     }
 
     .desktop-mode {
@@ -1632,9 +1709,13 @@
 
     function setMobileNavHidden(hidden) {
       const nav = document.getElementById('mobile-bottom-nav');
-      if (!nav) return;
+      const txContent = document.getElementById('tx-active-content');
       const canHide = activeTab === 'transaksi' || activeTab === 'note';
-      nav.classList.toggle('nav-hidden-on-scroll', Boolean(hidden && canHide));
+      const shouldHide = Boolean(hidden && canHide);
+      nav?.classList.toggle('nav-hidden-on-scroll', shouldHide);
+      // On the transaction tab, dock the two action buttons closer to the screen bottom
+      // when the nav slides away; restore their clearance when the nav returns.
+      txContent?.classList.toggle('tx-actions-docked', shouldHide && activeTab === 'transaksi');
     }
 
     function attachNavAutoHide(scroller, tabName) {
