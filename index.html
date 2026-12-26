@@ -99,133 +99,180 @@
       background: linear-gradient(160deg, #FB923C 0%, #EA580C 55%, #9A1E0E 100%);
     }
 
-    .floating-nav {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(24, 24, 27, 0.08);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
-    }
-    html.dark .floating-nav {
-      background: rgba(24, 24, 27, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
-    }
-
-    .mob-tab-btn {
-      flex: 1 1 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 6px 4px;
-      border-radius: 18px;
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1.1;
-      color: #71717A;
-      transition: all 0.18s ease;
-    }
-    html.dark .mob-tab-btn {
-      color: #A1A1AA;
-    }
-    .mob-tab-active {
-      background-color: #18181B;
-      color: #FFFFFF !important;
-      box-shadow: 0 6px 16px -6px rgba(24, 24, 27, 0.45);
-    }
-    html.dark .mob-tab-active {
-      background-color: #F97316;
-      color: #FFFFFF !important;
-      box-shadow: 0 6px 18px -6px rgba(249, 115, 22, 0.65);
-    }
-
-    /* Mobile bottom nav: true viewport-fixed pill, icon above compact label */
+    /* Compact floating mobile navigation: icon-only inactive tabs, expanding active tab */
     #mobile-bottom-nav {
       position: fixed !important;
       left: 0;
       right: 0;
-      bottom: max(8px, env(safe-area-inset-bottom));
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
       width: 100%;
       box-sizing: border-box;
-      padding: 0 max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
-      z-index: 999;
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      z-index: 9999;
       display: flex;
       justify-content: center;
       pointer-events: none;
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition: transform .34s cubic-bezier(.22,.8,.25,1), opacity .25s ease;
+      will-change: transform;
+    }
+    #mobile-bottom-nav.hidden { display: none !important; }
+    #mobile-bottom-nav.nav-hidden-on-scroll {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, calc(100% + env(safe-area-inset-bottom, 0px) + 20px), 0);
     }
     #mobile-bottom-nav .floating-nav {
-      width: 100%;
-      max-width: 420px;
-      min-height: 66px;
-      padding: 6px;
-      border-radius: 30px;
-      display: flex;
-      align-items: stretch;
-      gap: 3px;
+      width: min(370px, calc(100vw - 32px));
+      height: 60px;
+      min-height: 60px;
+      padding: 4px;
       box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      border-radius: 9999px;
+      overflow: hidden;
       pointer-events: auto;
+      background: rgba(10, 10, 12, .94);
+      border: 1px solid rgba(255, 255, 255, .18);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.10);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
     .mob-tab-btn {
+      appearance: none;
+      border: 0;
       min-width: 0;
-      flex: 1 1 0;
+      width: 44px;
+      height: 50px;
+      flex: 0 0 44px;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
       justify-content: center;
       gap: 0;
-      padding: 7px 2px;
-      border-radius: 24px;
-      font-size: 9px;
+      padding: 0 8px;
+      border-radius: 9999px;
+      background: transparent;
+      color: rgba(255,255,255,.68);
+      font-size: 11px;
       font-weight: 650;
       line-height: 1;
-      color: #71717A;
       overflow: hidden;
-      transition: flex-grow .32s cubic-bezier(.22,.8,.25,1),
-                  background-color .25s ease, color .25s ease,
-                  box-shadow .25s ease, padding .25s ease;
+      white-space: nowrap;
+      transition: flex .36s cubic-bezier(.22,.8,.25,1),
+                  flex-basis .36s cubic-bezier(.22,.8,.25,1),
+                  min-width .36s cubic-bezier(.22,.8,.25,1),
+                  background-color .24s ease, color .24s ease,
+                  box-shadow .24s ease, padding .24s ease;
+      -webkit-tap-highlight-color: transparent;
     }
-    html.dark .mob-tab-btn { color: #A1A1AA; }
     .mob-tab-btn svg {
-      width: 23px;
-      height: 23px;
-      flex: 0 0 23px;
-      transition: transform .28s cubic-bezier(.22,.8,.25,1);
+      display: block;
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      stroke-width: 2.2;
+      transition: transform .28s cubic-bezier(.22,.8,.25,1), opacity .2s ease;
     }
     .mob-tab-btn span {
       display: block;
-      max-height: 0;
+      flex: 0 1 auto;
+      max-width: 0;
+      margin-left: 0;
       opacity: 0;
       overflow: hidden;
       white-space: nowrap;
-      margin-top: 0;
-      transform: translateY(4px);
-      transition: max-height .28s ease, opacity .2s ease,
-                  transform .28s ease, margin-top .28s ease;
+      transform: translateX(-6px);
+      font-size: 11px;
+      letter-spacing: .01em;
+      transition: max-width .34s cubic-bezier(.22,.8,.25,1),
+                  margin-left .28s ease, opacity .2s ease,
+                  transform .28s cubic-bezier(.22,.8,.25,1);
     }
     .mob-tab-btn.mob-tab-active {
-      flex-grow: 1.55;
-      gap: 3px;
-      background-color: #18181B;
+      width: auto;
+      min-width: 92px;
+      max-width: 148px;
+      flex: 1 1 96px;
+      justify-content: center;
+      gap: 0;
+      padding: 0 12px;
       color: #FFFFFF !important;
-      box-shadow: 0 6px 16px -6px rgba(24,24,27,.45);
-      pointer-events: auto;
+      background: rgba(255,255,255,.17);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.13), 0 3px 10px rgba(0,0,0,.16);
     }
     .mob-tab-btn.mob-tab-active span {
-      max-height: 12px;
+      max-width: 90px;
+      margin-left: 7px;
       opacity: 1;
-      margin-top: 2px;
-      transform: translateY(0);
+      transform: translateX(0);
     }
-    .mob-tab-btn.mob-tab-active svg { transform: scale(1.02); }
-    html.dark .mob-tab-btn.mob-tab-active {
-      background-color: #F97316;
-      color: #FFFFFF !important;
-      box-shadow: 0 6px 18px -6px rgba(249,115,22,.65);
+    .mob-tab-btn.mob-tab-active svg { transform: scale(1.04); }
+    @media (max-width: 350px) {
+      #mobile-bottom-nav .floating-nav { width: calc(100vw - 24px); }
+      .mob-tab-btn { width: 41px; flex-basis: 41px; padding-left: 6px; padding-right: 6px; }
+      .mob-tab-btn svg { width: 25px; height: 25px; flex-basis: 25px; }
+      .mob-tab-btn.mob-tab-active { min-width: 86px; padding-left: 8px; padding-right: 8px; }
+      .mob-tab-btn span { font-size: 10px; }
     }
+
+    /* Pull-to-refresh affordance for the scrollable content tabs */
+    .pull-refresh-indicator {
+      width: 100%;
+      height: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #71717A;
+      transition: height .18s ease;
+      pointer-events: none;
+    }
+    html.dark .pull-refresh-indicator { color: #A1A1AA; }
+    .pull-refresh-indicator + * { margin-top: 0 !important; }
+    .pull-refresh-inner {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .pull-refresh-symbol {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      transform: rotate(0deg);
+      transition: transform .16s ease;
+    }
+    .pull-refresh-indicator.is-ready .pull-refresh-symbol { transform: rotate(180deg); }
+    .pull-refresh-indicator.is-refreshing .pull-refresh-symbol {
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      font-size: 0;
+      animation: pullRefreshSpin .7s linear infinite;
+    }
+    @keyframes pullRefreshSpin { to { transform: rotate(360deg); } }
+
     @media (prefers-reduced-motion: reduce) {
-      .mob-tab-btn, .mob-tab-btn svg, .mob-tab-btn span { transition: none !important; }
+      #mobile-bottom-nav, .mob-tab-btn, .mob-tab-btn svg, .mob-tab-btn span,
+      .pull-refresh-indicator, .pull-refresh-symbol { transition: none !important; }
+      .pull-refresh-indicator.is-refreshing .pull-refresh-symbol { animation-duration: 1.4s; }
     }
 
     .app-shell:not(.desktop-mode) .tx-compact #detail-balance-label {
@@ -525,7 +572,7 @@
             </div>
           </div>
 
-          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1.5 pb-24 main-scroll-pad">
+          <div id="event-scroll-area" data-pull-refresh="true" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1.5 pb-28 main-scroll-pad">
             <div id="event-layout-grid" class="event-layout-grid">
               <div class="min-w-0">
                 <div id="event-top-grid" class="desktop-only-block event-top-grid grid-cols-1 gap-4 mb-5">
@@ -656,7 +703,7 @@
 
         <!-- ===== TAB 2: TRANSAKSI ===== -->
         <section id="tab-transaksi" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-          <div id="tx-empty-state" class="hidden flex-1 flex flex-col items-center justify-center px-6 text-center pb-10">
+          <div id="tx-empty-state" data-pull-refresh="true" class="hidden flex-1 flex flex-col items-center justify-center overflow-y-auto scroll-area px-6 text-center pb-10">
             <div class="surface-card rounded-3xl p-7 w-full max-w-sm">
               <div class="w-14 h-14 rounded-2xl bg-orange-500/15 text-orange-500 flex items-center justify-center mx-auto mb-4 text-2xl">📋</div>
               <h2 class="text-lg font-bold">Belum Ada Event Dipilih</h2>
@@ -758,7 +805,7 @@
               </div>
             </div>
 
-            <div id="tx-scroll-area" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1 pb-40 main-scroll-pad">
+            <div id="tx-scroll-area" data-pull-refresh="true" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad pt-1 pb-40 main-scroll-pad">
               <div id="settlement-banner" class="hidden surface-card rounded-2xl px-4 py-3 mb-3 flex flex-wrap items-center justify-between gap-3 border border-orange-500/30">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
@@ -805,7 +852,7 @@
 
         <!-- ===== TAB 3: SUMMARY ===== -->
         <section id="tab-summary" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-24 main-scroll-pad space-y-4">
+          <div id="summary-scroll-area" data-pull-refresh="true" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-24 main-scroll-pad space-y-4">
             <div class="hero-gradient rounded-[28px] p-5 text-white flex items-center justify-between gap-3">
               <div>
                 <p class="text-[10px] font-bold uppercase tracking-widest text-white/75">Reimburse & Operasional</p>
@@ -843,7 +890,7 @@
 
         <!-- ===== TAB 3B: NOTE (PRIVAT PER AKUN - 3 KOLOM DESKTOP) ===== -->
         <section id="tab-note" class="hidden flex-1 flex flex-col h-full overflow-hidden relative">
-          <div class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-36 main-scroll-pad space-y-4">
+          <div id="note-scroll-area" data-pull-refresh="true" class="flex-1 overflow-y-auto scroll-area no-scrollbar px-4 desktop-inner-pad safe-top pb-36 main-scroll-pad space-y-4">
             <div class="hero-gradient rounded-[28px] p-5 text-white flex items-center justify-between gap-3">
               <div>
                 <p class="text-[10px] font-bold uppercase tracking-widest text-white/75">Catatan Pribadi</p>
@@ -1481,9 +1528,145 @@
       }
     }
 
+    // Pull-to-refresh uses the app's existing Firestore subscriptions, so all
+    // visible data is re-synced without reloading the whole PWA.
+    async function refreshAppData() {
+      if (!currentUser) return;
+      try {
+        subscribeEvents();
+        if (currentEventId) subscribeTransactions(currentEventId);
+        if (currentUser.uid) subscribeNotes(currentUser.uid);
+        await fetchEventBalances();
+      } catch (err) {
+        console.error('Pull-to-refresh failed:', err);
+        throw err;
+      }
+    }
+
+    function attachPullToRefresh(scroller) {
+      if (!scroller || scroller.dataset.pullRefreshReady === 'true') return;
+      scroller.dataset.pullRefreshReady = 'true';
+
+      const indicator = document.createElement('div');
+      indicator.className = 'pull-refresh-indicator';
+      indicator.setAttribute('aria-live', 'polite');
+      indicator.innerHTML = '<div class="pull-refresh-inner"><span class="pull-refresh-symbol">↓</span><span class="pull-refresh-label">Tarik untuk refresh</span></div>';
+      scroller.insertBefore(indicator, scroller.firstChild);
+
+      const label = indicator.querySelector('.pull-refresh-label');
+      const triggerDistance = 48;
+      let startY = 0;
+      let startX = 0;
+      let pullDistance = 0;
+      let tracking = false;
+      let refreshing = false;
+
+      const resetPull = () => {
+        tracking = false;
+        pullDistance = 0;
+        indicator.classList.remove('is-ready');
+        if (!refreshing) {
+          indicator.classList.remove('is-refreshing');
+          indicator.style.height = '0px';
+          label.textContent = 'Tarik untuk refresh';
+        }
+      };
+
+      scroller.addEventListener('touchstart', (event) => {
+        if (refreshing || event.touches.length !== 1 || scroller.scrollTop > 1) return;
+        const touch = event.touches[0];
+        startY = touch.clientY;
+        startX = touch.clientX;
+        pullDistance = 0;
+        tracking = true;
+      }, { passive: true });
+
+      scroller.addEventListener('touchmove', (event) => {
+        if (!tracking || refreshing || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        const deltaY = touch.clientY - startY;
+        const deltaX = touch.clientX - startX;
+        if (Math.abs(deltaX) > Math.abs(deltaY) || deltaY <= 0 || scroller.scrollTop > 1) {
+          if (deltaY < 0 || scroller.scrollTop > 1) resetPull();
+          return;
+        }
+        if (event.cancelable) event.preventDefault();
+        pullDistance = Math.min(86, deltaY * 0.72);
+        indicator.style.height = `${Math.min(58, pullDistance)}px`;
+        const ready = pullDistance >= triggerDistance;
+        indicator.classList.toggle('is-ready', ready);
+        label.textContent = ready ? 'Lepas untuk refresh' : 'Tarik untuk refresh';
+      }, { passive: false });
+
+      const finishPull = async () => {
+        if (!tracking) return;
+        tracking = false;
+        if (pullDistance < triggerDistance || refreshing) {
+          resetPull();
+          return;
+        }
+        refreshing = true;
+        indicator.classList.remove('is-ready');
+        indicator.classList.add('is-refreshing');
+        indicator.style.height = '54px';
+        label.textContent = 'Memuat ulang...';
+        try {
+          await refreshAppData();
+          label.textContent = 'Berhasil diperbarui';
+        } catch (err) {
+          label.textContent = 'Gagal memperbarui';
+          if (typeof showToast === 'function') showToast('Gagal memperbarui data');
+        } finally {
+          window.setTimeout(() => {
+            refreshing = false;
+            indicator.classList.remove('is-refreshing', 'is-ready');
+            indicator.style.height = '0px';
+            label.textContent = 'Tarik untuk refresh';
+          }, 550);
+        }
+      };
+
+      scroller.addEventListener('touchend', finishPull, { passive: true });
+      scroller.addEventListener('touchcancel', resetPull, { passive: true });
+    }
+
+    function setMobileNavHidden(hidden) {
+      const nav = document.getElementById('mobile-bottom-nav');
+      if (!nav) return;
+      const canHide = activeTab === 'transaksi' || activeTab === 'note';
+      nav.classList.toggle('nav-hidden-on-scroll', Boolean(hidden && canHide));
+    }
+
+    function attachNavAutoHide(scroller, tabName) {
+      if (!scroller || scroller.dataset.navAutoHideReady === 'true') return;
+      scroller.dataset.navAutoHideReady = 'true';
+      let lastTop = scroller.scrollTop;
+      scroller.addEventListener('scroll', () => {
+        const top = scroller.scrollTop;
+        const delta = top - lastTop;
+        if (activeTab === tabName) {
+          if (top <= 14) setMobileNavHidden(false);
+          else if (delta > 5) setMobileNavHidden(true);
+          else if (delta < -4) setMobileNavHidden(false);
+        }
+        lastTop = top;
+      }, { passive: true });
+    }
+
+    function initializeMobileNavigationBehaviors() {
+      ['event-scroll-area', 'tx-empty-state', 'tx-scroll-area', 'summary-scroll-area', 'note-scroll-area'].forEach(id => {
+        attachPullToRefresh(document.getElementById(id));
+      });
+      attachNavAutoHide(document.getElementById('tx-scroll-area'), 'transaksi');
+      attachNavAutoHide(document.getElementById('note-scroll-area'), 'note');
+    }
+
+    initializeMobileNavigationBehaviors();
+
     window.switchTab = function(tab) {
       window.closeNotaSidePopup?.();
       activeTab = tab;
+      setMobileNavHidden(false);
       ['event', 'transaksi', 'summary', 'note', 'setting'].forEach(k => {
         const sec = document.getElementById('tab-' + k);
         const nav = document.getElementById('nav-' + k);
