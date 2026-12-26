@@ -778,6 +778,24 @@
       }
     }
 
+  
+    .mode-switch {
+      width: 46px; height: 27px; padding: 3px; flex: 0 0 auto;
+      display: inline-flex; align-items: center; border-radius: 9999px;
+      border: 1px solid rgba(113,113,122,.24); background: #d4d4d8;
+      transition: background-color .22s ease, border-color .22s ease, box-shadow .22s ease;
+      cursor: pointer;
+    }
+    .mode-switch-thumb {
+      display: block; width: 19px; height: 19px; border-radius: 9999px;
+      background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.22);
+      transform: translateX(0); transition: transform .22s cubic-bezier(.2,.8,.2,1);
+    }
+    .mode-switch.is-on { background: #f97316; border-color: #ea580c; }
+    .mode-switch.is-on .mode-switch-thumb { transform: translateX(19px); }
+    html.dark .mode-switch:not(.is-on) { background: #3f3f46; border-color: #52525b; }
+    .mode-switch:focus-visible { outline: 2px solid #fb923c; outline-offset: 3px; }
+    .mode-switch:active .mode-switch-thumb { width: 21px; }
   </style>
 </head>
 <body class="h-[100dvh] w-full flex justify-center overflow-hidden">
@@ -861,16 +879,20 @@
         </div>
 
         <div class="flex flex-col gap-1.5 pt-4 border-t border-white/10">
-          <button onclick="window.toggleTheme()" class="side-nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold w-full text-left">
-            <span class="flex items-center gap-3">
-              <span>🌗</span>
+          <div class="side-nav-btn flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold w-full">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
               <span id="side-theme-label">Light Mode</span>
             </span>
-          </button>
-          <button onclick="window.toggleDesktopView()" class="side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold w-full text-left">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/></svg>
-            <span>Mobile View</span>
-          </button>
+            <button type="button" role="switch" aria-checked="false" aria-label="Aktifkan dark mode" onclick="window.toggleTheme()" id="side-theme-toggle" class="mode-switch"><span class="mode-switch-thumb"></span></button>
+          </div>
+          <div class="side-nav-btn flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold w-full">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+              <span id="side-desktop-label">Mobile View</span>
+            </span>
+            <button type="button" role="switch" aria-checked="false" aria-label="Aktifkan desktop view" onclick="window.toggleDesktopView()" id="side-desktop-toggle" class="mode-switch"><span class="mode-switch-thumb"></span></button>
+          </div>
           <button onclick="window.logoutGoogle()" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10 w-full text-left transition mt-1">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
             <span>Sign Out</span>
@@ -1057,7 +1079,7 @@
         <section id="tab-transaksi" class="hidden flex-1 flex flex-col h-full overflow-hidden">
           <div id="tx-empty-state" data-pull-refresh="true" class="hidden flex-1 flex flex-col items-center justify-center overflow-y-auto scroll-area px-6 text-center pb-10">
             <div class="surface-card rounded-3xl p-7 w-full max-w-sm">
-              <div class="w-14 h-14 rounded-2xl bg-orange-500/15 text-orange-500 flex items-center justify-center mx-auto mb-4 text-2xl">📋</div>
+              <div class="w-14 h-14 rounded-2xl bg-orange-500/15 text-orange-500 flex items-center justify-center mx-auto mb-4"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M8.5 10h7M8.5 14h7M8.5 18h4"/><path d="M9 3h6v3H9z"/></svg></div>
               <h2 class="text-lg font-bold">Belum Ada Event Dipilih</h2>
               <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 mb-5">Pilih salah satu event di tab <b>Event</b> untuk melihat saldo dan mencatat pemasukan atau pengeluaran.</p>
               <button onclick="switchTab('event')" class="orange-btn text-white text-sm font-bold px-5 py-3 rounded-2xl w-full active:scale-95 transition">Pilih Event</button>
@@ -1080,7 +1102,7 @@
                             <span id="detail-status-badge">Aktif</span>
                           </button>
                           <button id="btn-close-report" onclick="window.toggleCloseReport()" class="glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 hover:bg-white/25 active:scale-95 transition">
-                            <span id="btn-close-report-text">🔒 Close Laporan</span>
+                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg><span id="btn-close-report-text">Close Laporan</span>
                           </button>
                         </div>
                       </div>
@@ -1095,10 +1117,10 @@
                       </button>
 
                       <div id="share-menu" class="hidden absolute right-0 top-11 z-30 w-48 surface-card text-zinc-900 dark:text-zinc-100 rounded-2xl shadow-2xl overflow-hidden text-xs">
-                        <button onclick="copyWhatsAppReport()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold"><span>📲</span> Share ke WA</button>
-                        <button id="btn-notify-finance-wa" onclick="window.notifyFinanceWhatsApp()" class="hidden w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold text-emerald-600 dark:text-emerald-400 border-t border-zinc-200/70 dark:border-zinc-800"><span>💬</span> Kabari Admin</button>
-                        <button onclick="exportXLSX()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800"><span>📗</span> Export XLSX</button>
-                        <button onclick="exportCSV()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800"><span>📊</span> Export CSV</button>
+                        <button onclick="copyWhatsAppReport()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 19.5 1-3M8 9.5c.5 2.8 3.7 5.8 6.5 6.5l1.5-1.5-2.5-1.5-1.2 1c-1.2-.6-2.3-1.7-2.9-2.9l1-1.2L8.9 7 7.5 8.5z"/></svg> Share ke WA</button>
+                        <button id="btn-notify-finance-wa" onclick="window.notifyFinanceWhatsApp()" class="hidden w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold text-emerald-600 dark:text-emerald-400 border-t border-zinc-200/70 dark:border-zinc-800"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 20l1.9-4.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 9.5c.5 2 2 3.5 4 4"/></svg> Kabari Admin</button>
+                        <button onclick="exportXLSX()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/><path d="m11 11 2 6m0-6-2 6"/></svg> Export XLSX</button>
+                        <button onclick="exportCSV()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5m0 15h17"/><rect x="7" y="12" width="3" height="5" rx=".5"/><rect x="13" y="8" width="3" height="9" rx=".5"/><rect x="19" y="4" width="2" height="13" rx=".5"/></svg> Export CSV</button>
                       </div>
                     </div>
                   </div>
@@ -1123,10 +1145,10 @@
                 <div id="tx-desktop-action-box" class="desktop-only-block surface-card rounded-[28px] p-4 flex-col justify-center gap-2.5">
                   <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 text-center">Catat Transaksi</p>
                   <button onclick="openTxSheet('out')" class="orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold text-white active:scale-95 transition">
-                    <span class="text-base">↗</span> Catat Pengeluaran
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg> Catat Pengeluaran
                   </button>
                   <button onclick="openTxSheet('in')" class="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition">
-                    <span class="text-base">↙</span> Catat Pemasukan
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10M8 17h9V8"/></svg> Catat Pemasukan
                   </button>
                 </div>
 
@@ -1198,8 +1220,8 @@
             </div>
 
             <div id="tx-mobile-action-bar" class="mobile-only-flex shrink-0 gap-3 px-4 pt-2.5 pb-24 bg-[#F5F5F7]/95 dark:bg-[#0D0D0F]/95 backdrop-blur-md border-t border-zinc-200/70 dark:border-zinc-800/80 z-10">
-              <button onclick="openTxSheet('out')" class="flex-1 orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-white active:scale-95 transition"><span>↗</span> Pengeluaran</button>
-              <button onclick="openTxSheet('in')" class="flex-1 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition"><span>↙</span> Pemasukan</button>
+              <button onclick="openTxSheet('out')" class="flex-1 orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-white active:scale-95 transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg> Pengeluaran</button>
+              <button onclick="openTxSheet('in')" class="flex-1 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10M8 17h9V8"/></svg> Pemasukan</button>
             </div>
           </div>
         </section>
@@ -1287,25 +1309,29 @@
               <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 px-1 mb-2">Tampilan & Aplikasi</h2>
               <div class="surface-card rounded-3xl overflow-hidden divide-y divide-zinc-200/70 dark:divide-zinc-800">
                 <div class="px-4 py-3.5 flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center text-base">🌗</div>
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2M12 19v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M3 12h2m14 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="4"/><path d="M16 8a5.5 5.5 0 0 1-7.8 7.8"/></svg>
+                    </div>
                     <div>
                       <p class="text-sm font-semibold">Mode Tampilan</p>
                       <p id="theme-status-label" class="text-[11px] text-zinc-500 dark:text-zinc-400">Light Mode aktif</p>
                     </div>
                   </div>
-                  <button onclick="window.toggleTheme()" id="btn-theme-toggle" class="px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-orange-500 text-white text-xs font-bold active:scale-95 transition">Ubah</button>
+                  <button type="button" role="switch" aria-checked="false" aria-label="Aktifkan dark mode" onclick="window.toggleTheme()" id="btn-theme-toggle" class="mode-switch"><span class="mode-switch-thumb"></span></button>
                 </div>
 
                 <div class="px-4 py-3.5 flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center text-base">🖥️</div>
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M7 8h10"/></svg>
+                    </div>
                     <div>
                       <p class="text-sm font-semibold">Desktop View</p>
                       <p id="desktop-status-label" class="text-[11px] text-zinc-500 dark:text-zinc-400">Mode Mobile (sempit)</p>
                     </div>
                   </div>
-                  <button onclick="window.toggleDesktopView()" id="btn-desktop-toggle" class="px-3.5 py-1.5 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold active:scale-95 transition">Off</button>
+                  <button type="button" role="switch" aria-checked="false" aria-label="Aktifkan desktop view" onclick="window.toggleDesktopView()" id="btn-desktop-toggle" class="mode-switch"><span class="mode-switch-thumb"></span></button>
                 </div>
               </div>
             </div>
@@ -1409,13 +1435,13 @@
 
         <div class="flex items-center justify-between gap-2 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 mb-3">
           <button type="button" onclick="triggerNotaUpload()" class="flex items-center gap-2 text-xs font-bold text-orange-600 dark:text-orange-400 active:scale-95 transition shrink-0">
-            <span>📷</span>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
             <span id="nota-btn-label">Upload Nota</span>
           </button>
           <div class="flex items-center gap-2 min-w-0">
             <span id="nota-status-text" class="text-[11px] text-zinc-500 truncate">Belum ada nota</span>
             <a id="nota-view-link" href="#" target="_blank" class="hidden text-[11px] font-bold text-emerald-500 shrink-0 underline">Lihat</a>
-            <button type="button" id="nota-clear-btn" onclick="clearNotaSelection()" class="hidden text-[11px] text-rose-500 shrink-0 px-1">✕</button>
+            <button type="button" id="nota-clear-btn" onclick="clearNotaSelection()" class="hidden text-[11px] text-rose-500 shrink-0 px-1" aria-label="Hapus nota"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
           </div>
         </div>
 
@@ -1460,7 +1486,7 @@
           </a>
           <button type="button" onclick="window.closeNotaSidePopup()" aria-label="Tutup Preview Nota"
             class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:text-rose-500 flex items-center justify-center text-xs font-bold transition">
-            ✕
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
           </button>
         </div>
       </div>
@@ -1782,6 +1808,14 @@
       return isEventClosedForUser(currentEventId, currentUser.uid);
     }
 
+    function updateModeSwitchState(id, enabled, enabledLabel, disabledLabel) {
+      const button = document.getElementById(id);
+      if (!button) return;
+      button.classList.toggle('is-on', Boolean(enabled));
+      button.setAttribute('aria-checked', String(Boolean(enabled)));
+      button.setAttribute('aria-label', enabled ? disabledLabel : enabledLabel);
+    }
+
     function applyPreferences() {
       const savedTheme = localStorage.getItem('ef_theme') || 'light';
       const isDark = savedTheme === 'dark';
@@ -1795,26 +1829,23 @@
       const isDesktop = isDesktopMode();
       const shell = document.getElementById('app');
       const dLabel = document.getElementById('desktop-status-label');
-      const dBtn = document.getElementById('btn-desktop-toggle');
-
       if (isDesktop) {
         shell.classList.add('desktop-mode');
         shell.classList.remove('max-w-md');
         if (dLabel) dLabel.textContent = 'Mode Desktop (Full + Sidebar)';
-        if (dBtn) {
-          dBtn.textContent = 'On';
-          dBtn.className = 'px-3.5 py-1.5 rounded-xl bg-orange-500 text-white text-xs font-bold active:scale-95 transition';
-        }
       } else {
         shell.classList.remove('desktop-mode');
         shell.classList.add('max-w-md');
         window.closeNotaSidePopup?.();
         if (dLabel) dLabel.textContent = 'Mode Mobile (sempit)';
-        if (dBtn) {
-          dBtn.textContent = 'Off';
-          dBtn.className = 'px-3.5 py-1.5 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold active:scale-95 transition';
-        }
       }
+
+      const sideDesktopLabel = document.getElementById('side-desktop-label');
+      if (sideDesktopLabel) sideDesktopLabel.textContent = isDesktop ? 'Desktop View' : 'Mobile View';
+      updateModeSwitchState('btn-theme-toggle', isDark, 'Aktifkan dark mode', 'Nonaktifkan dark mode');
+      updateModeSwitchState('side-theme-toggle', isDark, 'Aktifkan dark mode', 'Nonaktifkan dark mode');
+      updateModeSwitchState('btn-desktop-toggle', isDesktop, 'Aktifkan desktop view', 'Nonaktifkan desktop view');
+      updateModeSwitchState('side-desktop-toggle', isDesktop, 'Aktifkan desktop view', 'Nonaktifkan desktop view');
 
       const eventLayoutGrid = document.getElementById('event-layout-grid');
       if (eventLayoutGrid) {
@@ -2850,24 +2881,24 @@
           const targets = getAdminTargetUsersForFilter();
           const scopeClosed = isAdminScopeClosed();
           if (!targets.length) {
-            closeBtnText.textContent = '🔒 Close Laporan';
+            closeBtnText.textContent = 'Close Laporan';
             closeBtn.disabled = true;
             closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 opacity-70 cursor-default';
           } else if (scopeClosed) {
-            closeBtnText.textContent = '🔓 Buka Laporan';
+            closeBtnText.textContent = 'Buka Laporan';
             closeBtn.disabled = false;
             closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 bg-amber-500/30 border-amber-300/50 hover:bg-amber-500/40 active:scale-95 transition';
           } else {
-            closeBtnText.textContent = '🔒 Close Laporan';
+            closeBtnText.textContent = 'Close Laporan';
             closeBtn.disabled = false;
             closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 hover:bg-white/25 active:scale-95 transition';
           }
         } else if (closed) {
-          closeBtnText.textContent = '🔒 Closed';
+          closeBtnText.textContent = 'Closed';
           closeBtn.disabled = true;
           closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 opacity-75 cursor-default';
         } else {
-          closeBtnText.textContent = '🔒 Close Laporan';
+          closeBtnText.textContent = 'Close Laporan';
           closeBtn.disabled = false;
           closeBtn.className = 'glass-pill text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 hover:bg-white/25 active:scale-95 transition';
         }
@@ -2996,14 +3027,14 @@
         <div onclick="window.editTx('${tx.id}')" class="surface-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 ${lockedForCrew ? 'opacity-85 cursor-default' : 'cursor-pointer active:scale-[0.98]'} transition">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold ${tx.type === 'in' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-orange-500/15 text-orange-600 dark:text-orange-400'}">
-              ${tx.type === 'in' ? '↙' : '↗'}
+              ${tx.type === 'in' ? '<svg class=\"w-4 h-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7l10 10M8 17h9V8\"/></svg>' : '<svg class=\"w-4 h-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg>'}
             </div>
             <div class="min-w-0">
               <p class="text-sm font-semibold truncate leading-tight">${tx.category}</p>
               <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                 <span class="desktop-only-inline text-[11px] text-zinc-500 dark:text-zinc-400">${tx.date}</span>
                 ${isAdmin() ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-orange-600 dark:text-orange-400">${getFirstName(tx.ownerName)}</span>` : ''}
-                ${tx.receiptUrl ? `<button type="button" onclick="event.stopPropagation(); window.openNotaSidePopup('${tx.id}', this)" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400">📎 Nota</button>` : ''}
+                ${tx.receiptUrl ? `<button type="button" onclick="event.stopPropagation(); window.openNotaSidePopup('${tx.id}', this)" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400 inline-flex items-center gap-1"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 12 6.5-6.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a6 6 0 0 1-8.5-8.5L12 2.5"/></svg> Nota</button>` : ''}
               </div>
             </div>
           </div>
@@ -3012,8 +3043,8 @@
               ${tx.type === 'in' ? '+' : '-'}${Number(tx.amount).toLocaleString('id-ID')}
             </span>
             ${lockedForCrew
-              ? `<span title="Terkunci" class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs">🔒</span>`
-              : `<button onclick="event.stopPropagation(); window.deleteTx('${tx.id}')" class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center text-xs active:scale-90 transition">✕</button>`
+              ? `<span title="Terkunci" class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg></span>`
+              : `<button onclick="event.stopPropagation(); window.deleteTx('${tx.id}')" class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center active:scale-90 transition" aria-label="Hapus transaksi"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`
             }
           </div>
         </div>
@@ -3344,6 +3375,22 @@
       saveBtn.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi';
     }
 
+    let txSheetBaseViewportHeight = null;
+    function isNativeMobileKeyboardDevice() {
+      const ua = navigator.userAgent || '';
+      const iosDevice = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const androidDevice = /Android/i.test(ua);
+      return iosDevice || androidDevice;
+    }
+
+    function resetTxSheetViewportStyles(overlay) {
+      overlay.classList.remove('keyboard-open');
+      overlay.style.top = '0px';
+      overlay.style.left = '0px';
+      overlay.style.width = '100vw';
+      overlay.style.height = '100dvh';
+    }
+
     function syncTxSheetToViewport() {
       const overlay = document.getElementById('sheet-tx');
       if (!overlay) return;
@@ -3353,39 +3400,41 @@
         overlay.style.left = '';
         overlay.style.width = '';
         overlay.style.height = '';
+        txSheetBaseViewportHeight = null;
         return;
       }
 
-      const vv = window.visualViewport;
       const active = document.activeElement;
-      const typingInsideSheet = Boolean(active && overlay.contains(active) &&
-        (active.matches('input, textarea, select')));
+      const typingInsideSheet = Boolean(active && overlay.contains(active) && active.matches('input, textarea, select'));
+      const vv = window.visualViewport;
 
-      if (vv && typingInsideSheet) {
-        const viewportTop = Math.max(0, vv.offsetTop || 0);
-        const viewportLeft = Math.max(0, vv.offsetLeft || 0);
-        // Use screen/document height as a fallback because some Android browsers
-        // shrink innerHeight together with visualViewport when the native keyboard opens.
-        const viewportBaseline = Math.max(
-          window.innerHeight || 0,
-          document.documentElement.clientHeight || 0,
-          window.screen?.height || 0
-        );
-        const keyboardHeight = Math.max(0, viewportBaseline - vv.height - viewportTop);
-        const keyboardOpen = keyboardHeight > 130;
-
-        overlay.style.top = `${viewportTop}px`;
-        overlay.style.left = `${viewportLeft}px`;
-        overlay.style.width = `${vv.width}px`;
-        overlay.style.height = `${vv.height}px`;
-        overlay.classList.toggle('keyboard-open', keyboardOpen);
-      } else {
-        overlay.classList.remove('keyboard-open');
-        overlay.style.top = '0px';
-        overlay.style.left = '0px';
-        overlay.style.width = '100vw';
-        overlay.style.height = '100dvh';
+      // Responsive preview on a laptop is still a desktop browser. Do not treat its
+      // smaller viewport or screen dimensions as a virtual keyboard.
+      if (!isNativeMobileKeyboardDevice() || !vv || !typingInsideSheet) {
+        resetTxSheetViewportStyles(overlay);
+        return;
       }
+
+      const layoutHeight = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+      const visualHeight = Number(vv.height || 0);
+      if (!txSheetBaseViewportHeight || txSheetBaseViewportHeight < visualHeight) {
+        txSheetBaseViewportHeight = Math.max(layoutHeight, visualHeight);
+      }
+      const keyboardHeight = Math.max(0, txSheetBaseViewportHeight - visualHeight);
+      const keyboardOpen = visualHeight > 0 && keyboardHeight > 110;
+
+      if (!keyboardOpen) {
+        resetTxSheetViewportStyles(overlay);
+        return;
+      }
+
+      const viewportTop = Math.max(0, Number(vv.offsetTop || 0));
+      const viewportLeft = Math.max(0, Number(vv.offsetLeft || 0));
+      overlay.style.top = `${viewportTop}px`;
+      overlay.style.left = `${viewportLeft}px`;
+      overlay.style.width = `${Math.max(1, Number(vv.width || window.innerWidth))}px`;
+      overlay.style.height = `${Math.max(1, visualHeight)}px`;
+      overlay.classList.add('keyboard-open');
     }
 
     function scheduleTxSheetViewportSync() {
@@ -3418,6 +3467,7 @@
       document.getElementById('tx-category').value = '';
       applySheetTheme(type, false); renderSheetChips(type);
       const txOverlay = document.getElementById('sheet-tx');
+      txSheetBaseViewportHeight = Math.max(window.visualViewport?.height || 0, window.innerHeight || 0, document.documentElement.clientHeight || 0);
       txOverlay.classList.remove('keyboard-open');
       txOverlay.style.top = '0px';
       txOverlay.style.left = '0px';
@@ -3442,6 +3492,7 @@
       document.getElementById('tx-category').value = tx.category;
       applySheetTheme(tx.type, true); renderSheetChips(tx.type);
       const txOverlay = document.getElementById('sheet-tx');
+      txSheetBaseViewportHeight = Math.max(window.visualViewport?.height || 0, window.innerHeight || 0, document.documentElement.clientHeight || 0);
       txOverlay.classList.remove('keyboard-open');
       txOverlay.style.top = '0px';
       txOverlay.style.left = '0px';
@@ -3470,8 +3521,10 @@
       return String(digits || '').replace(/\D/g, '').slice(0, 12).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
 
-    window.onTxAmountInput = function(event) {
-      const input = document.getElementById('tx-amount-input');
+    window.onTxAmountInput = function(eventOrInput) {
+      const input = eventOrInput && eventOrInput.currentTarget && eventOrInput.currentTarget.id === 'tx-amount-input'
+        ? eventOrInput.currentTarget
+        : (eventOrInput && eventOrInput.id === 'tx-amount-input' ? eventOrInput : document.getElementById('tx-amount-input'));
       if (!input) { rawAmount = ''; return; }
       const before = String(input.value || '');
       const caret = typeof input.selectionStart === 'number' ? input.selectionStart : before.length;
@@ -3601,7 +3654,7 @@
         const lines = items.map(t => {
           const amt = Number(t.amount || 0);
           if (t.type === 'in') uIn += amt; else uOut += amt;
-          return `${t.type === 'in' ? '➕' : '➖'} ${t.category}: ${formatRp(amt)}`;
+          return `${t.type === 'in' ? '+' : '-'} ${t.category}: ${formatRp(amt)}`;
         });
         const uBal = uIn - uOut;
         const uMeta = getSettlementMeta(uBal);
