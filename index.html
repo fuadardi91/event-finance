@@ -1204,123 +1204,40 @@
       height: 5px;
       border-radius: 999px;
     }
-  
-    /* ===== GLASSMORPHISM SEARCH BOX (MOBILE NAVBAR + DESKTOP) ===== */
-    #mobile-nav-search-wrap {
-      display: none;
-      align-items: center;
-      height: 56px;
-      border-radius: 9999px;
-      padding: 0 12px 0 14px;
-      gap: 8px;
-      box-sizing: border-box;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255,255,255,0.95);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      pointer-events: auto;
-      opacity: 0;
-      width: 0;
-      overflow: hidden;
-      flex: 0 0 0px;
-      transition: opacity .28s ease, flex-basis .34s cubic-bezier(.22,.8,.25,1), width .34s cubic-bezier(.22,.8,.25,1), padding .28s ease;
-    }
-    html.dark #mobile-nav-search-wrap {
-      background: rgba(28, 28, 30, 0.74);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.08);
-    }
-    #mobile-bottom-nav.search-visible #mobile-nav-search-wrap {
-      display: flex;
-      opacity: 1;
-      flex: 1 1 auto;
-      width: auto;
-      min-width: 0;
-    }
-    #mobile-nav-search-input {
-      background: transparent;
-      border: 0;
-      outline: none;
-      width: 100%;
-      min-width: 0;
-      font-size: 13px;
-      font-weight: 500;
-      color: #18181b;
-    }
-    html.dark #mobile-nav-search-input {
-      color: #f4f4f5;
-    }
-    #mobile-nav-search-input::placeholder,
-    .desktop-search-input::placeholder {
-      color: #9ca3af;
-      font-weight: 400;
-    }
-    .desktop-search-wrap {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      height: 36px;
-      padding: 0 12px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.68);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
-      min-width: 190px;
-      max-width: 260px;
-    }
-    html.dark .desktop-search-wrap {
-      background: rgba(28, 28, 30, 0.68);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-    }
-    #app.desktop-mode .desktop-search-wrap {
-      display: flex;
-    }
-    .desktop-search-input {
-      background: transparent;
-      border: 0;
-      outline: none;
-      width: 100%;
-      min-width: 0;
-      font-size: 12px;
-      font-weight: 500;
-      color: #18181b;
-    }
-    html.dark .desktop-search-input {
-      color: #f4f4f5;
-    }
-    .search-clear-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      border: 0;
-      background: rgba(113, 113, 122, 0.25);
-      color: #52525b;
-      cursor: pointer;
-      flex-shrink: 0;
-      padding: 0;
-      font-size: 11px;
-      line-height: 1;
-    }
-    html.dark .search-clear-btn {
-      background: rgba(161, 161, 170, 0.28);
-      color: #e4e4e7;
-    }
-    .search-clear-btn.visible {
-      display: flex;
-    }
-    #mobile-bottom-nav.nav-collapsed {
-      padding-left: 16px;
-      padding-right: 16px;
-      gap: 8px;
-    }
 
+    .view-mode-seg {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 9999px;
+      background: #e4e4e7;
+      border: 1px solid rgba(113,113,122,.18);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    html.dark .view-mode-seg {
+      background: #27272a;
+      border-color: rgba(255,255,255,.1);
+    }
+    .view-mode-seg button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #52525b;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+      white-space: nowrap;
+    }
+    html.dark .view-mode-seg button { color: #a1a1aa; }
+    .view-mode-seg button.is-active {
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
+    }
   </style>
 </head>
 <body class="min-h-screen w-full flex justify-center">
@@ -1411,12 +1328,16 @@
             </span>
             <button type="button" role="switch" aria-checked="false" aria-label="Aktifkan dark mode" onclick="window.toggleTheme()" id="side-theme-toggle" class="mode-switch"><span class="mode-switch-thumb"></span></button>
           </div>
-          <div class="side-nav-btn flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold w-full">
-            <span class="flex items-center gap-3 min-w-0">
+          <div class="side-nav-btn flex flex-col gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold w-full">
+            <span class="flex items-center gap-2.5 min-w-0">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-              <span id="side-desktop-label">Mobile View</span>
+              <span id="side-desktop-label">Layout: Auto</span>
             </span>
-            <button type="button" role="switch" aria-checked="false" aria-label="Aktifkan desktop view" onclick="window.toggleDesktopView()" id="side-desktop-toggle" class="mode-switch"><span class="mode-switch-thumb"></span></button>
+            <div class="view-mode-seg w-full grid grid-cols-3 text-center" role="group" aria-label="Pilih mode tampilan">
+              <button type="button" data-view-mode="auto" onclick="window.setViewMode('auto')">Auto</button>
+              <button type="button" data-view-mode="mobile" onclick="window.setViewMode('mobile')">Mob</button>
+              <button type="button" data-view-mode="desktop" onclick="window.setViewMode('desktop')">Desk</button>
+            </div>
           </div>
           <button onclick="window.logoutGoogle()" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10 w-full text-left transition mt-1">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
@@ -1485,13 +1406,6 @@
                         </div>
                       </div>
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <div class="desktop-search-wrap" role="search">
-                          <svg class="w-3.5 h-3.5 shrink-0 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
-                          </svg>
-                          <input id="desktop-search-event" class="desktop-search-input" type="search" autocomplete="off" placeholder="cari event..." oninput="window.onGlobalSearchInput(this.value)" />
-                          <button type="button" id="desktop-search-event-clear" class="search-clear-btn" onclick="window.clearGlobalSearch()" aria-label="Hapus pencarian">&times;</button>
-                        </div>
                         <select id="ev-filter-year" onchange="window.onEventFilterChange()" class="glass-pill text-[11px] font-bold px-2.5 py-1.5 rounded-xl text-white focus:outline-none">
                           <option value="all" class="text-zinc-900">Semua Tahun</option>
                         </select>
@@ -1737,21 +1651,12 @@
                 </select>
               </div>
 
-              <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center justify-between mb-2">
                 <h3 class="text-sm font-bold">Riwayat Transaksi</h3>
-                <div class="flex items-center gap-2">
-                  <div class="desktop-search-wrap" role="search">
-                    <svg class="w-3.5 h-3.5 shrink-0 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
-                    </svg>
-                    <input id="desktop-search-tx" class="desktop-search-input" type="search" autocomplete="off" placeholder="cari transaksi..." oninput="window.onGlobalSearchInput(this.value)" />
-                    <button type="button" id="desktop-search-tx-clear" class="search-clear-btn" onclick="window.clearGlobalSearch()" aria-label="Hapus pencarian">&times;</button>
-                  </div>
-                  <div class="flex gap-1 bg-zinc-200/70 dark:bg-zinc-800/80 p-1 rounded-xl">
+                <div class="flex gap-1 bg-zinc-200/70 dark:bg-zinc-800/80 p-1 rounded-xl">
                   <button onclick="setFilter('all')" id="flt-all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-900 dark:bg-orange-500 text-white">Semua</button>
                   <button onclick="setFilter('in')" id="flt-in" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">Masuk</button>
                   <button onclick="setFilter('out')" id="flt-out" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">Keluar</button>
-                  </div>
                 </div>
               </div>
 
@@ -1868,17 +1773,21 @@
                   <button type="button" role="switch" aria-checked="false" aria-label="Aktifkan dark mode" onclick="window.toggleTheme()" id="btn-theme-toggle" class="mode-switch"><span class="mode-switch-thumb"></span></button>
                 </div>
 
-                <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
                       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M7 8h10"/></svg>
                     </div>
                     <div>
-                      <p class="text-sm font-semibold">Desktop View</p>
-                      <p id="desktop-status-label" class="text-[11px] text-zinc-500 dark:text-zinc-400">Mode Mobile (sempit)</p>
+                      <p class="text-sm font-semibold">Mode Layout</p>
+                      <p id="desktop-status-label" class="text-[11px] text-zinc-500 dark:text-zinc-400">Otomatis mengikuti layar</p>
                     </div>
                   </div>
-                  <button type="button" role="switch" aria-checked="false" aria-label="Aktifkan desktop view" onclick="window.toggleDesktopView()" id="btn-desktop-toggle" class="mode-switch"><span class="mode-switch-thumb"></span></button>
+                  <div class="view-mode-seg" role="group" aria-label="Pilih mode layout">
+                    <button type="button" data-view-mode="auto" onclick="window.setViewMode('auto')">Auto</button>
+                    <button type="button" data-view-mode="mobile" onclick="window.setViewMode('mobile')">Mobile</button>
+                    <button type="button" data-view-mode="desktop" onclick="window.setViewMode('desktop')">Desktop</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1945,13 +1854,6 @@
           <span>Setting</span>
         </button>
       </nav>
-      <div id="mobile-nav-search-wrap" role="search">
-        <svg class="w-4 h-4 shrink-0 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
-        </svg>
-        <input id="mobile-nav-search-input" type="search" autocomplete="off" placeholder="cari transaksi..." oninput="window.onGlobalSearchInput(this.value)" />
-        <button type="button" id="mobile-nav-search-clear" class="search-clear-btn" onclick="window.clearGlobalSearch()" aria-label="Hapus pencarian">&times;</button>
-      </div>
       <button type="button" id="mobile-fab-btn" onclick="window.onMobileFabClick()" aria-label="Tambah Transaksi" title="Tambah Transaksi">
         <svg id="mobile-fab-icon-plus" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -2142,7 +2044,6 @@
     const collapsedNotes = new Set();
 
     let activeTab = 'event';
-    let globalSearchQuery = '';
     let events = [];
     let eventBalances = {};
     let eventCashflows = {};
@@ -2437,17 +2338,25 @@
       };
     }
 
-    function isDesktopMode() {
-      const saved = localStorage.getItem('ef_desktop');
-      if (saved === '1') return true;
-      if (saved === '0') return false;
-      return window.innerWidth >= 768;
+    const desktopMediaQuery = window.matchMedia('(min-width: 768px)');
+
+    function getViewMode() {
+      const saved = localStorage.getItem('ef_view_mode');
+      return (saved === 'mobile' || saved === 'desktop' || saved === 'auto') ? saved : 'auto';
     }
-    window.addEventListener('resize', () => {
-      if (localStorage.getItem('ef_desktop') === null) {
-        applyPreferences();
-      }
-    });
+
+    function isDesktopMode() {
+      const mode = getViewMode();
+      if (mode === 'desktop') return true;
+      if (mode === 'mobile') return false;
+      return desktopMediaQuery.matches;
+    }
+
+    function updateViewModeButtons(mode) {
+      document.querySelectorAll('[data-view-mode]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.viewMode === mode);
+      });
+    }
     function isAdmin() { return currentUserRole === 'admin'; }
     function isFirestorePermissionDenied(err) {
       return err && (err.code === 'permission-denied' || String(err.message || '').toLowerCase().includes('permission'));
@@ -2521,26 +2430,39 @@
       const sideThemeLabel = document.getElementById('side-theme-label');
       if (sideThemeLabel) sideThemeLabel.textContent = isDark ? 'Dark Mode' : 'Light Mode';
 
+      const viewMode = getViewMode();
       const isDesktop = isDesktopMode();
       const shell = document.getElementById('app');
       const dLabel = document.getElementById('desktop-status-label');
       if (isDesktop) {
         shell.classList.add('desktop-mode');
         shell.classList.remove('max-w-md');
-        if (dLabel) dLabel.textContent = 'Mode Desktop (Full + Sidebar)';
       } else {
         shell.classList.remove('desktop-mode');
         shell.classList.add('max-w-md');
         window.closeNotaSidePopup?.();
-        if (dLabel) dLabel.textContent = 'Mode Mobile (sempit)';
+      }
+
+      if (dLabel) {
+        if (viewMode === 'auto') {
+          dLabel.textContent = `Otomatis (${isDesktop ? 'Desktop' : 'Mobile'} aktif)`;
+        } else if (viewMode === 'desktop') {
+          dLabel.textContent = 'Dipaksa mode Desktop';
+        } else {
+          dLabel.textContent = 'Dipaksa mode Mobile';
+        }
       }
 
       const sideDesktopLabel = document.getElementById('side-desktop-label');
-      if (sideDesktopLabel) sideDesktopLabel.textContent = isDesktop ? 'Desktop View' : 'Mobile View';
+      if (sideDesktopLabel) {
+        sideDesktopLabel.textContent = viewMode === 'auto'
+          ? `Layout: Auto (${isDesktop ? 'Desk' : 'Mob'})`
+          : `Layout: ${viewMode === 'desktop' ? 'Desktop' : 'Mobile'}`;
+      }
+
+      updateViewModeButtons(viewMode);
       updateModeSwitchState('btn-theme-toggle', isDark, 'Aktifkan dark mode', 'Nonaktifkan dark mode');
       updateModeSwitchState('side-theme-toggle', isDark, 'Aktifkan dark mode', 'Nonaktifkan dark mode');
-      updateModeSwitchState('btn-desktop-toggle', isDesktop, 'Aktifkan desktop view', 'Nonaktifkan desktop view');
-      updateModeSwitchState('side-desktop-toggle', isDesktop, 'Aktifkan desktop view', 'Nonaktifkan desktop view');
 
       const eventLayoutGrid = document.getElementById('event-layout-grid');
       if (eventLayoutGrid) {
@@ -2550,6 +2472,7 @@
       renderDashboard();
       renderSummaryTab();
       if (currentEventId && activeTab === 'transaksi') renderDetail();
+      requestAnimationFrame(syncFixedHeroOffsets);
     }
 
     window.toggleTheme = function() {
@@ -2558,11 +2481,27 @@
       applyPreferences();
     };
 
-    window.toggleDesktopView = function() {
-      const cur = isDesktopMode();
-      localStorage.setItem('ef_desktop', cur ? '0' : '1');
+    window.setViewMode = function(mode) {
+      if (mode !== 'auto' && mode !== 'mobile' && mode !== 'desktop') return;
+      localStorage.setItem('ef_view_mode', mode);
       applyPreferences();
     };
+
+    window.toggleDesktopView = function() {
+      const next = isDesktopMode() ? 'mobile' : 'desktop';
+      window.setViewMode(next);
+    };
+
+    const handleViewportModeChange = () => {
+      if (getViewMode() === 'auto') {
+        applyPreferences();
+      }
+    };
+    if (desktopMediaQuery.addEventListener) {
+      desktopMediaQuery.addEventListener('change', handleViewportModeChange);
+    } else if (desktopMediaQuery.addListener) {
+      desktopMediaQuery.addListener(handleViewportModeChange);
+    }
 
     applyPreferences();
 
@@ -2701,50 +2640,9 @@
       scroller.addEventListener('touchcancel', resetPull, { passive: true });
     }
 
-    function getSearchPlaceholderForTab(tab) {
-      return tab === 'event' ? 'cari event...' : 'cari transaksi...';
-    }
-    function syncSearchUI() {
-      const mobInput = document.getElementById('mobile-nav-search-input');
-      const mobClear = document.getElementById('mobile-nav-search-clear');
-      const evInput = document.getElementById('desktop-search-event');
-      const evClear = document.getElementById('desktop-search-event-clear');
-      const txInput = document.getElementById('desktop-search-tx');
-      const txClear = document.getElementById('desktop-search-tx-clear');
-
-      if (mobInput) {
-        mobInput.placeholder = getSearchPlaceholderForTab(activeTab);
-        if (mobInput.value !== globalSearchQuery) mobInput.value = globalSearchQuery;
-      }
-      if (evInput && evInput.value !== globalSearchQuery) evInput.value = globalSearchQuery;
-      if (txInput && txInput.value !== globalSearchQuery) txInput.value = globalSearchQuery;
-
-      const hasVal = globalSearchQuery.trim().length > 0;
-      mobClear?.classList.toggle('visible', hasVal);
-      evClear?.classList.toggle('visible', hasVal);
-      txClear?.classList.toggle('visible', hasVal);
-    }
-    window.onGlobalSearchInput = function(val) {
-      globalSearchQuery = String(val || '');
-      syncSearchUI();
-      if (activeTab === 'event') renderDashboard();
-      else if (activeTab === 'transaksi') renderDetail();
-    };
-    window.clearGlobalSearch = function() {
-      globalSearchQuery = '';
-      syncSearchUI();
-      if (activeTab === 'event') renderDashboard();
-      else if (activeTab === 'transaksi') renderDetail();
-    };
-
     function setMobileNavHidden(hidden) {
       const nav = document.getElementById('mobile-bottom-nav');
-      if (!nav) return;
-      const isCollapsed = Boolean(hidden);
-      nav.classList.toggle('nav-collapsed', isCollapsed);
-      const canShowSearch = isCollapsed && (activeTab === 'event' || activeTab === 'transaksi');
-      nav.classList.toggle('search-visible', canShowSearch);
-      syncSearchUI();
+      nav?.classList.toggle('nav-collapsed', Boolean(hidden));
     }
 
     let lastWindowScrollTop = 0;
@@ -2834,7 +2732,6 @@
     syncMobileNavModalState();
 
     window.switchTab = function(tab) {
-      syncSearchUI();
       const mobNav = document.getElementById('mobile-bottom-nav');
       if (!isDesktopMode() && mobNav && mobNav.classList.contains('nav-collapsed') && tab === activeTab) {
         setMobileNavHidden(false);
@@ -3408,15 +3305,11 @@
 
       if (!isDesktopMode()) {
         list.className = 'space-y-2';
-        const qEv = globalSearchQuery.trim().toLowerCase();
-        const mobFilteredEvents = qEv
-          ? events.filter(ev => `${ev.name || ''} ${ev.location || ''} ${ev.notes || ''} ${ev.startDate || ''}`.toLowerCase().includes(qEv))
-          : events;
-        if (mobFilteredEvents.length === 0) {
-          list.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">${qEv ? 'Event tidak ditemukan.' : (isAdmin() ? 'Belum ada event. Tekan <b>+ Buat Event</b>.' : 'Belum ada event.')}</div>`;
+        if (events.length === 0) {
+          list.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">${isAdmin() ? 'Belum ada event. Tekan <b>+ Buat Event</b>.' : 'Belum ada event.'}</div>`;
           return;
         }
-        list.innerHTML = mobFilteredEvents.map(ev => buildEventCardHtml(ev)).join('');
+        list.innerHTML = events.map(ev => buildEventCardHtml(ev)).join('');
         return;
       }
 
@@ -3424,9 +3317,7 @@
       const yearFilter = document.getElementById('ev-filter-year').value;
       const monthFilter = document.getElementById('ev-filter-month').value;
 
-      const qEvDesk = globalSearchQuery.trim().toLowerCase();
       const filtered = events.filter(ev => {
-        if (qEvDesk && !`${ev.name || ''} ${ev.location || ''} ${ev.notes || ''} ${ev.startDate || ''}`.toLowerCase().includes(qEvDesk)) return false;
         const startStr = getEventStartDateStr(ev);
         if (!startStr) return yearFilter === 'all' && monthFilter === 'all';
         const d = new Date(startStr + 'T00:00:00');
@@ -3827,13 +3718,7 @@
       renderSettlementBanner(netBalance);
 
       const list = document.getElementById('tx-list');
-      const qTx = globalSearchQuery.trim().toLowerCase();
-      const filtered = baseList.filter(t => {
-        if (currentFilter !== 'all' && t.type !== currentFilter) return false;
-        if (!qTx) return true;
-        const hay = `${t.title || ''} ${t.category || ''} ${t.note || ''} ${t.userName || ''} ${t.amount || ''} ${t.date || ''}`.toLowerCase();
-        return hay.includes(qTx);
-      });
+      const filtered = baseList.filter(t => currentFilter === 'all' ? true : t.type === currentFilter);
 
       if (filtered.length === 0) {
         list.innerHTML = `<div class="surface-card rounded-3xl text-center text-zinc-500 text-xs py-10 col-span-full">Belum ada transaksi di sini.</div>`;
