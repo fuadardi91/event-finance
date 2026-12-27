@@ -108,18 +108,15 @@
       z-index: 9999;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 12px;
       pointer-events: none;
       opacity: 1;
       transform: translate3d(0, 0, 0);
-      transition: transform .34s cubic-bezier(.22,.8,.25,1), opacity .25s ease, justify-content .3s ease;
+      transition: transform .34s cubic-bezier(.22,.8,.25,1), opacity .25s ease;
       will-change: transform;
     }
     #mobile-bottom-nav.hidden { display: none !important; }
-    #mobile-bottom-nav.nav-collapsed {
-      justify-content: space-between;
-    }
     #mobile-bottom-nav .floating-nav {
       height: 56px;
       min-height: 56px;
@@ -270,6 +267,35 @@
     }
     #sheet-tx.sheet-closing > .tx-sheet-panel {
       animation: sheetSlideDown 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    /* Smooth slide-up bottom sheet animation for Note Editor */
+    #note-editor-modal.sheet-opening {
+      animation: sheetFadeIn 0.24s ease forwards;
+    }
+    #note-editor-modal.sheet-opening > .note-popup-sheet {
+      animation: sheetSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #note-editor-modal.sheet-closing {
+      animation: sheetFadeOut 0.22s ease forwards;
+      pointer-events: none;
+    }
+    #note-editor-modal.sheet-closing > .note-popup-sheet {
+      animation: sheetSlideDown 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    /* Invalid field shake & red border */
+    @keyframes fieldShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .field-invalid {
+      border: 1.5px solid #EF4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16) !important;
+      animation: fieldShake 0.36s ease-in-out;
     }
 
     /* Dark mode glass nav */
@@ -1770,7 +1796,7 @@
           </div>
         </div>
 
-        <div class="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-3 mb-3 flex items-center gap-3">
+        <div id="tx-amount-wrap" class="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-3 mb-3 flex items-center gap-3">
           <label for="tx-amount-input" class="text-sm text-zinc-500 font-semibold shrink-0">Rp</label>
           <input id="tx-amount-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="15" enterkeyhint="done" placeholder="0" oninput="window.onTxAmountInput(event)" class="w-full min-w-0 bg-transparent text-right text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none" aria-label="Nominal transaksi dalam rupiah" />
         </div>
@@ -3873,6 +3899,7 @@
     window.selectSheetEvent = function(evId) {
       sheetTargetEventId = evId;
       updateSheetEventLabel();
+      clearFieldInvalid(document.getElementById('sheet-event-btn'));
       document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
     };
 
@@ -3963,7 +3990,7 @@
         txOverlay.classList.remove('sheet-closing');
       }, 230);
     };
-    window.selectChip = (cat) => { document.getElementById('tx-category').value = cat; };
+    window.selectChip = (cat) => { const el = document.getElementById('tx-category'); if (el) { el.value = cat; clearFieldInvalid(el); } };
     function formatAmountInput(digits) {
       return String(digits || '').replace(/\D/g, '').slice(0, 12).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
@@ -3993,14 +4020,63 @@
       }
     };
 
+    function triggerFieldInvalid(el) {
+      if (!el) return;
+      el.classList.remove('field-invalid');
+      void el.offsetWidth;
+      el.classList.add('field-invalid');
+    }
+
+    function clearFieldInvalid(el) {
+      if (!el) return;
+      el.classList.remove('field-invalid');
+    }
+
+    document.getElementById('tx-category')?.addEventListener('input', (e) => {
+      if (e.target.value.trim()) clearFieldInvalid(e.target);
+    });
+    document.getElementById('tx-amount-input')?.addEventListener('input', () => {
+      if (parseInt(rawAmount || '0', 10) > 0) clearFieldInvalid(document.getElementById('tx-amount-wrap'));
+    });
+
     window.saveTx = async function() {
       const amount = parseInt(rawAmount || '0', 10);
-      const category = document.getElementById('tx-category').value.trim();
-      if (amount <= 0) return showToast('Masukkan nominal dulu');
-      if (!category) return showToast('Pilih atau ketik kategori');
-
+      const catInput = document.getElementById('tx-category');
+      const amtWrap = document.getElementById('tx-amount-wrap');
+      const evBtn = document.getElementById('sheet-event-btn');
+      const category = (catInput?.value || '').trim();
       const targetEventId = sheetTargetEventId || currentEventId;
-      if (!targetEventId) return showToast('Pilih event terlebih dahulu');
+
+      let hasError = false;
+      const missingMsgs = [];
+
+      if (!targetEventId) {
+        triggerFieldInvalid(evBtn);
+        missingMsgs.push('event');
+        hasError = true;
+      } else {
+        clearFieldInvalid(evBtn);
+      }
+
+      if (!category) {
+        triggerFieldInvalid(catInput);
+        missingMsgs.push('kategori');
+        hasError = true;
+      } else {
+        clearFieldInvalid(catInput);
+      }
+
+      if (amount <= 0) {
+        triggerFieldInvalid(amtWrap);
+        missingMsgs.push('nominal');
+        hasError = true;
+      } else {
+        clearFieldInvalid(amtWrap);
+      }
+
+      if (hasError) {
+        return showToast(`Lengkapi kolom: ${missingMsgs.join(', ')}`);
+      }
       const ev = events.find(e => e.id === targetEventId);
       if (!ev) return showToast('Event tidak ditemukan');
 
@@ -4278,7 +4354,9 @@
       initialNoteBody = (bodyInput.value || '').trim();
       updateNoteSaveButtonVisibility();
 
-      overlay.classList.remove('hidden');
+      overlay.classList.remove('hidden', 'sheet-closing');
+      void overlay.offsetWidth;
+      overlay.classList.add('sheet-opening');
     };
 
     window.closeNotePopup = function() {
@@ -4288,10 +4366,22 @@
 
       titleInput?.blur();
       bodyInput?.blur();
-      overlay?.classList.add('hidden');
-      editingNoteId = null;
-      initialNoteTitle = '';
-      initialNoteBody = '';
+      if (!overlay || overlay.classList.contains('hidden')) {
+        editingNoteId = null;
+        initialNoteTitle = '';
+        initialNoteBody = '';
+        return;
+      }
+      overlay.classList.remove('sheet-opening');
+      overlay.classList.add('sheet-closing');
+      clearTimeout(window._noteCloseTimer);
+      window._noteCloseTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('sheet-closing');
+        editingNoteId = null;
+        initialNoteTitle = '';
+        initialNoteBody = '';
+      }, 230);
     };
 
     window.saveNotePopup = async function() {
@@ -4423,7 +4513,7 @@
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1 cursor-pointer" onclick="window.toggleNoteBody('${n.id}')">
               <div class="flex items-center gap-1.5 min-w-0">
-                ${isPinned ? `<span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400 shrink-0">Pin</span>` : ''}
+                ${isPinned ? `<span class="w-2 h-2 rounded-full bg-orange-500 shrink-0" title="Ter-pin" aria-label="Ter-pin"></span>` : ''}
                 <p class="text-sm font-bold leading-snug text-zinc-900 dark:text-zinc-100 break-words truncate">${escapeHtml(n.title || '(Tanpa Judul)')}</p>
               </div>
               <p class="text-[10px] text-zinc-400 mt-0.5">${formatNoteTime(n.updatedAt || n.createdAt)}</p>
