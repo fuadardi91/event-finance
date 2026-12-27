@@ -2142,6 +2142,7 @@
     const collapsedNotes = new Set();
 
     let activeTab = 'event';
+    let globalSearchQuery = '';
     let events = [];
     let eventBalances = {};
     let eventCashflows = {};
@@ -2700,7 +2701,6 @@
       scroller.addEventListener('touchcancel', resetPull, { passive: true });
     }
 
-    let globalSearchQuery = '';
     function getSearchPlaceholderForTab(tab) {
       return tab === 'event' ? 'cari event...' : 'cari transaksi...';
     }
