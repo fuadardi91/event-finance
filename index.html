@@ -1163,15 +1163,15 @@
       }
     }
 
-    /* === OVERLAY PROGRESS UPLOAD NOTA === */
-    #upload-progress-overlay {
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-    #upload-progress-ring {
+    /* === INLINE PROGRESS UPLOAD DI TOMBOL SIMPAN === */
+    #btn-save-tx .btn-upload-ring {
       transition: stroke-dashoffset 0.22s ease;
       transform: rotate(-90deg);
       transform-origin: 50% 50%;
+    }
+    #btn-save-tx.is-uploading {
+      opacity: 0.96;
+      cursor: wait;
     }
 
     /* === STAGGERED MOTION / REVEAL ON TAB SWITCH === */
@@ -1880,7 +1880,7 @@
         </div>
 
         <div class="tx-sheet-footer-row flex items-center gap-3 pt-1">
-          <button onclick="saveTx()" id="btn-save-tx" class="flex-1 h-[56px] orange-btn text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg">Simpan Transaksi</button>
+          <button onclick="saveTx()" id="btn-save-tx" class="flex-1 h-[56px] orange-btn text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg flex items-center justify-center gap-2.5">Simpan Transaksi</button>
         </div>
       </div>
     </div>
@@ -1941,20 +1941,6 @@
           </div>
         </div>
         <div id="nota-mob-body" class="w-full aspect-[3/4] max-h-[65vh] rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-center shrink-0"></div>
-      </div>
-    </div>
-
-    <!-- ==================== OVERLAY PROGRESS UPLOAD NOTA ==================== -->
-    <div id="upload-progress-overlay" class="hidden fixed inset-0 z-[95] bg-black/60 flex items-center justify-center p-6">
-      <div class="surface-card rounded-[28px] px-7 py-6 flex flex-col items-center gap-3 w-full max-w-[240px] shadow-2xl">
-        <div class="relative w-24 h-24 flex items-center justify-center">
-          <svg class="w-24 h-24" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="42" stroke="rgba(161,161,170,0.22)" stroke-width="8" fill="none" />
-            <circle id="upload-progress-ring" cx="50" cy="50" r="42" stroke="#EA580C" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" />
-          </svg>
-          <span id="upload-progress-percent" class="absolute text-lg font-extrabold text-zinc-900 dark:text-zinc-100">0%</span>
-        </div>
-        <p id="upload-progress-text" class="text-xs font-bold text-zinc-700 dark:text-zinc-200 text-center">Mengupload nota...</p>
       </div>
     </div>
 
@@ -2138,7 +2124,11 @@
       if (normalized.length < 9) return showToast('Masukkan nomor WA Finance yang valid');
 
       btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
+      if (hasNewNota) {
+        setUploadProgress(96, 'Upload');
+      } else {
+        btn.textContent = 'Menyimpan...';
+      }
       try {
         await setDoc(doc(db, 'settings', 'finance'), {
           whatsapp: normalized,
@@ -3940,43 +3930,50 @@
       });
     }
 
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 42; // 263.89
+    const BTN_RING_CIRCUMFERENCE = 2 * Math.PI * 9; // 56.55
 
     function setUploadProgress(percent, label) {
-      const overlay = document.getElementById('upload-progress-overlay');
-      const ring = document.getElementById('upload-progress-ring');
-      const pctEl = document.getElementById('upload-progress-percent');
-      const txtEl = document.getElementById('upload-progress-text');
-      if (!overlay || !ring || !pctEl) return;
+      const btn = document.getElementById('btn-save-tx');
+      if (!btn) return;
       const p = Math.max(0, Math.min(100, Math.round(percent)));
-      overlay.classList.remove('hidden');
-      ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - p / 100));
-      pctEl.textContent = `${p}%`;
-      if (label && txtEl) txtEl.textContent = label;
+      const offset = (BTN_RING_CIRCUMFERENCE * (1 - p / 100)).toFixed(2);
+      btn.classList.add('is-uploading');
+
+      let ring = btn.querySelector('.btn-upload-ring');
+      let textEl = btn.querySelector('.btn-upload-label');
+      if (!ring || !textEl) {
+        btn.innerHTML = `
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,0.28)" stroke-width="2.6" fill="none" />
+            <circle class="btn-upload-ring" cx="12" cy="12" r="9" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" fill="none" stroke-dasharray="${BTN_RING_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="${offset}" />
+          </svg>
+          <span class="btn-upload-label">${label || 'Upload'} ${p}%</span>
+        `;
+      } else {
+        ring.style.strokeDashoffset = offset;
+        textEl.textContent = `${label || 'Upload'} ${p}%`;
+      }
     }
 
     function hideUploadProgress() {
-      const overlay = document.getElementById('upload-progress-overlay');
-      const ring = document.getElementById('upload-progress-ring');
-      const pctEl = document.getElementById('upload-progress-percent');
-      if (overlay) overlay.classList.add('hidden');
-      if (ring) ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
-      if (pctEl) pctEl.textContent = '0%';
+      const btn = document.getElementById('btn-save-tx');
+      if (!btn) return;
+      btn.classList.remove('is-uploading');
     }
 
     async function uploadNotaToDrive(file, ownerName, eventName, eventDate, category) {
-      setUploadProgress(10, 'Memproses foto nota...');
+      setUploadProgress(10, 'Upload');
       const base64 = await compressImageToBase64(file);
       const safeCat = (category || 'nota').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
       const year = eventDate ? eventDate.slice(0, 4) : String(new Date().getFullYear());
 
       let fakePct = 20;
-      setUploadProgress(fakePct, 'Mengupload nota...');
+      setUploadProgress(fakePct, 'Upload');
       const timer = setInterval(() => {
         if (fakePct < 88) {
           fakePct += Math.floor(Math.random() * 6) + 3;
           if (fakePct > 88) fakePct = 88;
-          setUploadProgress(fakePct, 'Mengupload nota...');
+          setUploadProgress(fakePct, 'Upload');
         }
       }, 260);
 
@@ -3991,7 +3988,7 @@
         });
         const json = JSON.parse(await res.text());
         if (!json.ok) throw new Error(json.error || 'Upload nota gagal');
-        setUploadProgress(95, 'Menyimpan transaksi...');
+        setUploadProgress(95, 'Upload');
         return json.url;
       } finally {
         clearInterval(timer);
@@ -4010,11 +4007,11 @@
       if (type === 'in') {
         title.textContent = isEdit ? 'Edit Pemasukan' : '+ Catat Pemasukan';
         title.className = 'text-sm font-bold text-emerald-500';
-        saveBtn.className = 'flex-1 h-[56px] bg-emerald-500 text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg';
+        saveBtn.className = 'flex-1 h-[56px] bg-emerald-500 text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg flex items-center justify-center gap-2.5';
       } else {
         title.textContent = isEdit ? 'Edit Pengeluaran' : '- Catat Pengeluaran';
         title.className = 'text-sm font-bold text-orange-500';
-        saveBtn.className = 'flex-1 h-[56px] orange-btn text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg';
+        saveBtn.className = 'flex-1 h-[56px] orange-btn text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg flex items-center justify-center gap-2.5';
       }
       saveBtn.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi';
     }
@@ -4260,7 +4257,7 @@
 
       const hasNewNota = Boolean(selectedNotaFile);
       if (hasNewNota) {
-        btn.textContent = 'Mengupload nota...';
+        setUploadProgress(5, 'Upload');
         try {
           const txOwner = editingTxId
             ? (currentTransactions.find(t => t.id === editingTxId)?.ownerName || currentUser.displayName)
@@ -4290,7 +4287,7 @@
           });
         }
         if (hasNewNota) {
-          setUploadProgress(100, 'Selesai!');
+          setUploadProgress(100, 'Upload');
           await new Promise(r => setTimeout(r, 280));
         }
         closeTxSheet();
