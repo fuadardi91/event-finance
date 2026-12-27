@@ -1058,54 +1058,84 @@
     }
 
     
-    /* === SHEET CANCEL X BUTTON (ROTATED + -> RED X) === */
-    .sheet-cancel-x-btn {
-      appearance: none;
-      width: 52px;
-      height: 52px;
-      min-width: 52px;
-      min-height: 52px;
-      flex: 0 0 52px;
-      border-radius: 9999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #FFFFFF;
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.92) 0%, rgba(220, 38, 38, 0.96) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, box-shadow 0.25s ease;
-      cursor: pointer;
+    /* === V10: STICKY HERO ON ALL TABS EXCEPT SETTING === */
+    #app:not(.desktop-mode) #summary-fixed-header,
+    #app:not(.desktop-mode) #note-fixed-header {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 20 !important;
     }
-    .sheet-cancel-x-btn:active {
-      transform: scale(0.92);
+
+    /* === V10: TRUE FAB MORPH (+ / Note -> RED X) ABOVE BOTTOM SHEET === */
+    body.nav-sheet-open #mobile-bottom-nav {
+      opacity: 1 !important;
+      pointer-events: none !important;
+      transform: translate3d(0, 0, 0) !important;
+      z-index: 100 !important;
     }
-    .sheet-cancel-x-btn svg {
-      width: 24px;
-      height: 24px;
-      transform: rotate(0deg);
-      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    body.nav-sheet-open #mobile-bottom-nav .floating-nav {
+      opacity: 0 !important;
+      transform: translate3d(-18px, 16px, 0) scale(0.88) !important;
+      pointer-events: none !important;
     }
-    #sheet-tx.sheet-opening .sheet-cancel-x-btn svg,
-    #note-editor-modal.sheet-opening .sheet-cancel-x-btn svg {
-      transform: rotate(45deg);
+    #mobile-bottom-nav .floating-nav {
+      transition: opacity 0.24s ease, transform 0.3s cubic-bezier(.22,.8,.25,1), width .36s cubic-bezier(.22,.8,.25,1), padding .36s cubic-bezier(.22,.8,.25,1), gap .36s cubic-bezier(.22,.8,.25,1), background-color .25s ease;
     }
-    #sheet-tx.sheet-closing .sheet-cancel-x-btn svg,
-    #note-editor-modal.sheet-closing .sheet-cancel-x-btn svg {
-      transform: rotate(0deg);
-    }
-    /* Rotate main FAB + icon to X and turn red briefly when pressed/modal open */
-    #mobile-fab-btn.fab-cancel-state {
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.92) 0%, rgba(220, 38, 38, 0.96) 100%) !important;
-      box-shadow: 0 10px 28px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    #mobile-fab-btn {
+      position: relative;
+      z-index: 105;
     }
     #mobile-fab-btn svg {
-      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
     }
-    #mobile-fab-btn.fab-cancel-state svg {
-      transform: rotate(45deg);
+    #mobile-fab-btn.fab-cancel-state {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.94) 0%, rgba(220, 38, 38, 0.98) 100%) !important;
+      border-color: rgba(255, 255, 255, 0.5) !important;
+      box-shadow: 0 10px 28px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    }
+    #mobile-fab-btn.fab-cancel-state #mobile-fab-icon-plus {
+      display: block !important;
+      opacity: 1 !important;
+      transform: rotate(45deg) scale(1.08) !important;
+    }
+    #mobile-fab-btn.fab-cancel-state #mobile-fab-icon-note {
+      opacity: 0 !important;
+      transform: rotate(-45deg) scale(0.5) !important;
+      pointer-events: none;
+    }
+    #mobile-fab-btn:not(.fab-cancel-state).fab-note-mode #mobile-fab-icon-plus {
+      opacity: 0 !important;
+      transform: rotate(0deg) scale(0.5) !important;
+    }
+    #mobile-fab-btn:not(.fab-cancel-state).fab-note-mode #mobile-fab-icon-note {
+      opacity: 1 !important;
+      transform: rotate(0deg) scale(1) !important;
+    }
+    #mobile-fab-btn:not(.fab-cancel-state):not(.fab-note-mode) #mobile-fab-icon-plus {
+      opacity: 1 !important;
+      transform: rotate(0deg) scale(1) !important;
+    }
+    #mobile-fab-btn:not(.fab-cancel-state):not(.fab-note-mode) #mobile-fab-icon-note {
+      opacity: 0 !important;
+      transform: rotate(0deg) scale(0.5) !important;
+    }
+
+    /* Space at bottom-right of sheets so Save button sits right beside fixed FAB X */
+    @media (max-width: 767px) {
+      .app-shell:not(.desktop-mode) #sheet-tx > .tx-sheet-panel .tx-sheet-footer-row,
+      .app-shell:not(.desktop-mode) #note-editor-modal .note-popup-footer-row {
+        padding-right: 68px;
+        min-height: 56px;
+        display: flex;
+        align-items: center;
+      }
+      .app-shell:not(.desktop-mode) #sheet-tx > .tx-sheet-panel,
+      .app-shell:not(.desktop-mode) #note-editor-modal .note-popup-sheet {
+        padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)) !important;
+      }
     }
 
     /* === STAGGERED MOTION / REVEAL ON TAB SWITCH === */
@@ -1813,13 +1843,8 @@
           <input id="tx-amount-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="15" enterkeyhint="done" placeholder="0" oninput="window.onTxAmountInput(event)" class="w-full min-w-0 bg-transparent text-right text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none" aria-label="Nominal transaksi dalam rupiah" />
         </div>
 
-        <div class="flex items-center gap-3 pt-1">
-          <button onclick="saveTx()" id="btn-save-tx" class="flex-1 orange-btn text-white font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition">Simpan Transaksi</button>
-          <button type="button" onclick="window.closeTxSheet()" class="sheet-cancel-x-btn" aria-label="Batal" title="Batal">
-            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-            </svg>
-          </button>
+        <div class="tx-sheet-footer-row flex items-center gap-3 pt-1">
+          <button onclick="saveTx()" id="btn-save-tx" class="flex-1 h-[56px] orange-btn text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg">Simpan Transaksi</button>
         </div>
       </div>
     </div>
@@ -1835,14 +1860,8 @@
           class="w-full shrink-0 bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base font-bold focus:outline-none focus:border-orange-500" />
         <textarea id="note-popup-body" placeholder="Tulis catatan di sini..."
           class="w-full flex-1 min-h-0 overflow-y-auto bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-base leading-relaxed focus:outline-none focus:border-orange-500 resize-none"></textarea>
-        <div class="flex items-center gap-3 shrink-0 pt-1">
-          <button type="button" id="note-popup-save-btn" onclick="window.saveNotePopup()" class="hidden flex-1 py-3.5 rounded-2xl orange-btn text-white text-sm font-bold active:scale-95 transition">Simpan</button>
-          <div id="note-popup-save-spacer" class="flex-1"></div>
-          <button type="button" onclick="window.closeNotePopup()" class="sheet-cancel-x-btn" aria-label="Batal" title="Batal">
-            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-            </svg>
-          </button>
+        <div class="note-popup-footer-row flex items-center gap-3 shrink-0 pt-1">
+          <button type="button" id="note-popup-save-btn" onclick="window.saveNotePopup()" class="hidden flex-1 h-[56px] rounded-full orange-btn text-white text-sm font-bold active:scale-95 transition shadow-lg">Simpan</button>
         </div>
       </div>
     </div>
@@ -2520,10 +2539,20 @@
     initializeMobileNavigationBehaviors();
 
     function syncMobileNavModalState() {
-      const openPopup = document.querySelector(
-        '.sheet-backdrop:not(.hidden), .note-popup-overlay:not(.hidden), #share-menu:not(.hidden)'
+      const txOpen = !document.getElementById('sheet-tx')?.classList.contains('hidden');
+      const noteOpen = !document.getElementById('note-editor-modal')?.classList.contains('hidden');
+      const sheetOpen = txOpen || noteOpen;
+      const otherPopup = document.querySelector(
+        '#modal-event:not(.hidden), #nota-mobile-sheet:not(.hidden), #share-menu:not(.hidden)'
       );
-      document.body.classList.toggle('nav-modal-open', Boolean(openPopup));
+      document.body.classList.toggle('nav-sheet-open', sheetOpen && !otherPopup);
+      document.body.classList.toggle('nav-modal-open', Boolean(otherPopup));
+      const fab = document.getElementById('mobile-fab-btn');
+      if (fab) {
+        fab.classList.toggle('fab-cancel-state', sheetOpen);
+        fab.setAttribute('aria-label', sheetOpen ? 'Batal' : (activeTab === 'note' ? 'Tambah Catatan' : 'Tambah Transaksi'));
+        fab.title = sheetOpen ? 'Batal' : (activeTab === 'note' ? 'Tambah Catatan' : 'Tambah Transaksi');
+      }
     }
 
     const mobileNavModalObserver = new MutationObserver(syncMobileNavModalState);
@@ -3866,11 +3895,11 @@
       if (type === 'in') {
         title.textContent = isEdit ? 'Edit Pemasukan' : '+ Catat Pemasukan';
         title.className = 'text-sm font-bold text-emerald-500';
-        saveBtn.className = 'flex-1 bg-emerald-500 text-white font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition';
+        saveBtn.className = 'flex-1 h-[56px] bg-emerald-500 text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg';
       } else {
         title.textContent = isEdit ? 'Edit Pengeluaran' : '- Catat Pengeluaran';
         title.className = 'text-sm font-bold text-orange-500';
-        saveBtn.className = 'flex-1 orange-btn text-white font-bold py-3.5 rounded-2xl text-sm active:scale-95 transition';
+        saveBtn.className = 'flex-1 h-[56px] orange-btn text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg';
       }
       saveBtn.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi';
     }
@@ -3936,8 +3965,16 @@
     };
 
     window.onMobileFabClick = function() {
-      const fab = document.getElementById('mobile-fab-btn');
-      fab?.classList.add('fab-cancel-state');
+      const txOpen = !document.getElementById('sheet-tx')?.classList.contains('hidden');
+      const noteOpen = !document.getElementById('note-editor-modal')?.classList.contains('hidden');
+      if (txOpen) {
+        window.closeTxSheet();
+        return;
+      }
+      if (noteOpen) {
+        window.closeNotePopup();
+        return;
+      }
       if (activeTab === 'note') {
         window.openNotePopup(null);
       } else {
@@ -4315,8 +4352,7 @@
       const hasContent = Boolean(titleVal || bodyVal);
       const showSave = Boolean(hasChanges && hasContent);
       saveBtn.classList.toggle('hidden', !showSave);
-      document.getElementById('note-popup-save-spacer')?.classList.toggle('hidden', showSave);
-    }
+          }
 
     ['note-popup-title', 'note-popup-body'].forEach(id => {
       const el = document.getElementById(id);
