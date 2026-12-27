@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Keuangan Event</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#5C0F08" />
+  <meta name="theme-color" id="meta-theme-color" content="#F5F5F7" />
+  <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0D0D0F" media="(prefers-color-scheme: dark)" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -36,6 +38,7 @@
       margin: 0;
       padding: 0;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
@@ -1058,20 +1061,25 @@
     }
 
     
-    /* === V12: TRUE FIXED HERO ON ALL TABS EXCEPT SETTING === */
+    /* === V13: STABLE STICKY HERO (NO iOS FIXED SHIFT) ON ALL TABS EXCEPT SETTING === */
     #app:not(.desktop-mode) #event-mobile-header,
     #app:not(.desktop-mode) #tx-fixed-header,
     #app:not(.desktop-mode) #summary-fixed-header,
     #app:not(.desktop-mode) #note-fixed-header {
-      position: fixed !important;
+      position: sticky !important;
       top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-      max-width: 28rem !important; /* max-w-md */
+      left: auto !important;
+      right: auto !important;
       width: 100% !important;
+      max-width: none !important;
       z-index: 20 !important;
+      background-color: #F5F5F7;
+    }
+    html.dark #app:not(.desktop-mode) #event-mobile-header,
+    html.dark #app:not(.desktop-mode) #tx-fixed-header,
+    html.dark #app:not(.desktop-mode) #summary-fixed-header,
+    html.dark #app:not(.desktop-mode) #note-fixed-header {
+      background-color: #0D0D0F;
     }
     #app:not(.desktop-mode) #setting-fixed-header {
       position: relative !important;
@@ -1153,6 +1161,17 @@
       .app-shell:not(.desktop-mode) #note-editor-modal .note-popup-sheet {
         padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)) !important;
       }
+    }
+
+    /* === OVERLAY PROGRESS UPLOAD NOTA === */
+    #upload-progress-overlay {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    #upload-progress-ring {
+      transition: stroke-dashoffset 0.22s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
     }
 
     /* === STAGGERED MOTION / REVEAL ON TAB SWITCH === */
@@ -1925,6 +1944,20 @@
       </div>
     </div>
 
+    <!-- ==================== OVERLAY PROGRESS UPLOAD NOTA ==================== -->
+    <div id="upload-progress-overlay" class="hidden fixed inset-0 z-[95] bg-black/60 flex items-center justify-center p-6">
+      <div class="surface-card rounded-[28px] px-7 py-6 flex flex-col items-center gap-3 w-full max-w-[240px] shadow-2xl">
+        <div class="relative w-24 h-24 flex items-center justify-center">
+          <svg class="w-24 h-24" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" stroke="rgba(161,161,170,0.22)" stroke-width="8" fill="none" />
+            <circle id="upload-progress-ring" cx="50" cy="50" r="42" stroke="#EA580C" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" />
+          </svg>
+          <span id="upload-progress-percent" class="absolute text-lg font-extrabold text-zinc-900 dark:text-zinc-100">0%</span>
+        </div>
+        <p id="upload-progress-text" class="text-xs font-bold text-zinc-700 dark:text-zinc-200 text-center">Mengupload nota...</p>
+      </div>
+    </div>
+
     <div id="toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-[80] bg-zinc-900 text-white border border-orange-500/40 text-xs font-medium px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
   </div>
 
@@ -2333,6 +2366,8 @@
       const savedTheme = localStorage.getItem('ef_theme') || 'light';
       const isDark = savedTheme === 'dark';
       document.documentElement.classList.toggle('dark', isDark);
+      const themeMeta = document.getElementById('meta-theme-color');
+      if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0D0D0F' : '#F5F5F7');
 
       const tLabel = document.getElementById('theme-status-label');
       if (tLabel) tLabel.textContent = isDark ? 'Dark Mode aktif' : 'Light Mode aktif';
@@ -2559,18 +2594,9 @@
         ['summary-fixed-header', 'summary-scroll-area'],
         ['note-fixed-header', 'note-scroll-area']
       ];
-      pairs.forEach(([headerId, scrollId]) => {
-        const header = document.getElementById(headerId);
+      pairs.forEach(([, scrollId]) => {
         const scroller = document.getElementById(scrollId);
-        if (!header || !scroller) return;
-        if (isDesktop) {
-          scroller.style.paddingTop = '';
-          return;
-        }
-        const h = header.offsetHeight;
-        if (h > 0) {
-          scroller.style.paddingTop = (h + 8) + 'px';
-        }
+        if (scroller) scroller.style.paddingTop = '';
       });
     }
     window.syncFixedHeroOffsets = syncFixedHeroOffsets;
@@ -3914,21 +3940,62 @@
       });
     }
 
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 42; // 263.89
+
+    function setUploadProgress(percent, label) {
+      const overlay = document.getElementById('upload-progress-overlay');
+      const ring = document.getElementById('upload-progress-ring');
+      const pctEl = document.getElementById('upload-progress-percent');
+      const txtEl = document.getElementById('upload-progress-text');
+      if (!overlay || !ring || !pctEl) return;
+      const p = Math.max(0, Math.min(100, Math.round(percent)));
+      overlay.classList.remove('hidden');
+      ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - p / 100));
+      pctEl.textContent = `${p}%`;
+      if (label && txtEl) txtEl.textContent = label;
+    }
+
+    function hideUploadProgress() {
+      const overlay = document.getElementById('upload-progress-overlay');
+      const ring = document.getElementById('upload-progress-ring');
+      const pctEl = document.getElementById('upload-progress-percent');
+      if (overlay) overlay.classList.add('hidden');
+      if (ring) ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+      if (pctEl) pctEl.textContent = '0%';
+    }
+
     async function uploadNotaToDrive(file, ownerName, eventName, eventDate, category) {
+      setUploadProgress(10, 'Memproses foto nota...');
       const base64 = await compressImageToBase64(file);
       const safeCat = (category || 'nota').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
       const year = eventDate ? eventDate.slice(0, 4) : String(new Date().getFullYear());
-      const res = await fetch(DRIVE_UPLOAD_URL, {
-        method: 'POST', redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          year, ownerName: ownerName || 'Umum', eventName,
-          fileName: `${safeCat}_${Date.now()}.jpg`, mimeType: 'image/jpeg', base64
-        })
-      });
-      const json = JSON.parse(await res.text());
-      if (!json.ok) throw new Error(json.error || 'Upload nota gagal');
-      return json.url;
+
+      let fakePct = 20;
+      setUploadProgress(fakePct, 'Mengupload nota...');
+      const timer = setInterval(() => {
+        if (fakePct < 88) {
+          fakePct += Math.floor(Math.random() * 6) + 3;
+          if (fakePct > 88) fakePct = 88;
+          setUploadProgress(fakePct, 'Mengupload nota...');
+        }
+      }, 260);
+
+      try {
+        const res = await fetch(DRIVE_UPLOAD_URL, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            year, ownerName: ownerName || 'Umum', eventName,
+            fileName: `${safeCat}_${Date.now()}.jpg`, mimeType: 'image/jpeg', base64
+          })
+        });
+        const json = JSON.parse(await res.text());
+        if (!json.ok) throw new Error(json.error || 'Upload nota gagal');
+        setUploadProgress(95, 'Menyimpan transaksi...');
+        return json.url;
+      } finally {
+        clearInterval(timer);
+      }
     }
 
     function renderSheetChips(type) {
@@ -4191,7 +4258,8 @@
       btn.disabled = true;
       let receiptUrl = existingNotaUrl || '';
 
-      if (selectedNotaFile) {
+      const hasNewNota = Boolean(selectedNotaFile);
+      if (hasNewNota) {
         btn.textContent = 'Mengupload nota...';
         try {
           const txOwner = editingTxId
@@ -4199,6 +4267,7 @@
             : (currentUser.displayName || currentUser.email);
           receiptUrl = await uploadNotaToDrive(selectedNotaFile, txOwner, ev.name, getEventStartDateStr(ev), category);
         } catch (err) {
+          hideUploadProgress();
           showToast(err.message || 'Gagal upload nota');
           btn.disabled = false;
           applySheetTheme(currentTxType, Boolean(editingTxId));
@@ -4220,6 +4289,10 @@
             createdAt: Date.now()
           });
         }
+        if (hasNewNota) {
+          setUploadProgress(100, 'Selesai!');
+          await new Promise(r => setTimeout(r, 280));
+        }
         closeTxSheet();
         showToast('Transaksi tersimpan');
       } catch (e) {
@@ -4229,6 +4302,7 @@
           showToast('Gagal menyimpan transaksi');
         }
       } finally {
+        if (hasNewNota) hideUploadProgress();
         btn.disabled = false;
         applySheetTheme(currentTxType, Boolean(editingTxId));
       }
