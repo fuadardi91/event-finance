@@ -1042,7 +1042,8 @@
       animation: sheetSlideDown 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
     }
 
-    /* === V15: TRUE FIXED HERO ON ALL 5 TABS (iOS & CHROME, NO SCROLL LOCK) === */
+    
+    /* === V14: TRUE FIXED HERO (iOS & CHROME) ON ALL 5 TABS === */
     #app:not(.desktop-mode) #event-mobile-header,
     #app:not(.desktop-mode) #tx-fixed-header,
     #app:not(.desktop-mode) #summary-fixed-header,
@@ -1054,9 +1055,8 @@
       transform: translateX(-50%) !important;
       width: 100% !important;
       max-width: 28rem !important;
-      z-index: 25 !important;
+      z-index: 20 !important;
       background-color: #F5F5F7;
-      box-sizing: border-box;
     }
     html.dark #app:not(.desktop-mode) #event-mobile-header,
     html.dark #app:not(.desktop-mode) #tx-fixed-header,
@@ -1064,15 +1064,6 @@
     html.dark #app:not(.desktop-mode) #note-fixed-header,
     html.dark #app:not(.desktop-mode) #setting-fixed-header {
       background-color: #0D0D0F;
-    }
-    /* Ensure mobile scroll areas flow normally inside window scroll */
-    #app:not(.desktop-mode) #event-scroll-area,
-    #app:not(.desktop-mode) #tx-scroll-area,
-    #app:not(.desktop-mode) #summary-scroll-area,
-    #app:not(.desktop-mode) #note-scroll-area,
-    #app:not(.desktop-mode) #setting-scroll-area {
-      position: relative;
-      z-index: 1;
     }
 
     /* === V10: TRUE FAB MORPH (+ / Note -> RED X) ABOVE BOTTOM SHEET === */
@@ -1291,7 +1282,7 @@
 
         <!-- ===== TAB 1: EVENT ===== -->
         <section id="tab-event" class="flex-1 flex flex-col">
-          <div id="event-mobile-header" class="mobile-only-block px-4 safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20">
+          <div id="event-mobile-header" class="mobile-only-block sticky top-0 px-4 safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20">
             <div id="event-mobile-hero" class="hero-gradient rounded-[28px] p-5 text-white mb-3">
               <div id="event-mobile-identity-row" class="flex items-center justify-between gap-3 mb-4">
                 <div class="flex items-center gap-3 min-w-0">
@@ -1473,7 +1464,7 @@
           </div>
 
           <div id="tx-active-content" class="flex-1 flex flex-col relative">
-            <div id="tx-fixed-header" class="px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20">
+            <div id="tx-fixed-header" class="sticky top-0 px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20">
               <div class="tx-top-grid grid grid-cols-1 gap-4">
                 <div id="tx-hero-box" class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between relative">
                   <div class="flex items-start justify-between gap-3">
@@ -2108,7 +2099,11 @@
       if (normalized.length < 9) return showToast('Masukkan nomor WA Finance yang valid');
 
       btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
+      if (hasNewNota) {
+        setUploadProgress(96, 'Upload');
+      } else {
+        btn.textContent = 'Menyimpan...';
+      }
       try {
         await setDoc(doc(db, 'settings', 'finance'), {
           whatsapp: normalized,
@@ -2373,7 +2368,6 @@
       renderDashboard();
       renderSummaryTab();
       if (currentEventId && activeTab === 'transaksi') renderDetail();
-      requestAnimationFrame(syncFixedHeroOffsets);
     }
 
     window.toggleTheme = function() {
@@ -2467,7 +2461,7 @@
       };
 
       scroller.addEventListener('touchstart', (event) => {
-        const atTop = (window.scrollY || document.documentElement.scrollTop || 0) <= 1;
+        const atTop = (isDesktopMode() ? (window.scrollY || document.documentElement.scrollTop || 0) : scroller.scrollTop) <= 1;
         if (refreshing || event.touches.length !== 1 || !atTop) return;
         const touch = event.touches[0];
         startY = touch.clientY;
@@ -2478,7 +2472,7 @@
 
       scroller.addEventListener('touchmove', (event) => {
         if (!tracking || refreshing || event.touches.length !== 1) return;
-        const atTop = (window.scrollY || document.documentElement.scrollTop || 0) <= 1;
+        const atTop = (isDesktopMode() ? (window.scrollY || document.documentElement.scrollTop || 0) : scroller.scrollTop) <= 1;
         const touch = event.touches[0];
         const deltaY = touch.clientY - startY;
         const deltaX = touch.clientX - startX;
@@ -2538,6 +2532,22 @@
       else if (delta < -5) setMobileNavHidden(false);
       lastWindowScrollTop = top;
     }
+    eventScrollEl?.addEventListener('scroll', () => {
+      if (!isDesktopMode()) handleNavHideOnScroll(eventScrollEl.scrollTop);
+    }, { passive: true });
+    txListScrollEl?.addEventListener('scroll', () => {
+      if (!isDesktopMode()) handleNavHideOnScroll(txListScrollEl.scrollTop);
+    }, { passive: true });
+    document.getElementById('summary-scroll-area')?.addEventListener('scroll', (e) => {
+      if (!isDesktopMode()) handleNavHideOnScroll(e.currentTarget.scrollTop);
+    }, { passive: true });
+    noteScrollEl?.addEventListener('scroll', () => {
+      if (!isDesktopMode()) handleNavHideOnScroll(noteScrollEl.scrollTop);
+    }, { passive: true });
+    document.getElementById('tab-setting')?.addEventListener('scroll', (e) => {
+      if (!isDesktopMode()) handleNavHideOnScroll(e.currentTarget.scrollTop);
+    }, { passive: true });
+
 
     function syncFixedHeroOffsets() {
       const appEl = document.getElementById('app');
@@ -2625,6 +2635,12 @@
       });
       document.getElementById('share-menu')?.classList.add('hidden');
       window.scrollTo({ top: 0, behavior: 'instant' });
+      ['event-scroll-area', 'tx-list-scroll-area', 'summary-scroll-area', 'note-scroll-area'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.scrollTop = 0;
+      });
+      const setScroll = document.querySelector('#tab-setting > div');
+      if (setScroll) setScroll.scrollTop = 0;
       lastWindowScrollTop = 0;
       eventTab?.classList.remove('event-compact');
       txActiveContent?.classList.remove('tx-compact');
@@ -3689,254 +3705,359 @@
       const n = Number(balance || 0);
       if (n < 0) {
         return {
-          isReimburse: true,
-          kind: 'reimburse',
-          amount: Math.abs(n),
-          shortLabel: 'Masuk Reimburse',
-          title: `Masuk Reimburse (${formatRp(Math.abs(n))})`,
-          badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+          type: 'reimburse', shortLabel: 'Perlu Reimburse', longLabel: 'Masuk Reimburse (Admin -> Crew)',
+          isReimburse: true, amount: Math.abs(n),
+          badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
         };
       }
       if (n > 0) {
         return {
-          isReimburse: false,
-          kind: 'return_operational',
-          amount: n,
-          shortLabel: 'Bukan Reimburse (Sisa Operasional)',
-          title: `Bukan Reimburse • Kembalikan Sisa Operasional (${formatRp(n)})`,
-          badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+          type: 'return', shortLabel: 'Kembalikan Operasional', longLabel: 'Bukan Reimburse (Pengembalian Sisa Operasional)',
+          isReimburse: false, amount: n,
+          badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30'
         };
       }
       return {
-        isReimburse: false,
-        kind: 'settled_zero',
-        amount: 0,
-        shortLabel: 'Impas (Rp 0)',
-        title: 'Saldo Impas (Rp 0)',
-        badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+        type: 'balanced', shortLabel: 'Impas', longLabel: 'Bukan Reimburse (Saldo Impas)',
+        isReimburse: false, amount: 0,
+        badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
       };
     }
 
     function computePerUserSettlement(txList) {
       const map = {};
-      (txList || []).forEach(t => {
+      txList.forEach(t => {
         const key = t.ownerId || t.ownerName || 'unknown';
         if (!map[key]) {
-          map[key] = {
-            ownerId: t.ownerId || '',
-            ownerName: t.ownerName || 'User',
-            in: 0,
-            out: 0
-          };
+          map[key] = { ownerId: t.ownerId || '', ownerName: t.ownerName || 'User', inSum: 0, outSum: 0, balance: 0 };
         }
-        if (t.type === 'in') map[key].in += Number(t.amount || 0);
-        else map[key].out += Number(t.amount || 0);
+        const amt = Number(t.amount || 0);
+        if (t.type === 'in') map[key].inSum += amt;
+        else map[key].outSum += amt;
+        map[key].balance = map[key].inSum - map[key].outSum;
       });
       return Object.values(map).map(u => {
-        const balance = u.in - u.out;
-        const meta = getSettlementMeta(balance);
-        return {
-          ...u,
-          balance,
-          isReimburse: meta.isReimburse,
-          amount: meta.amount,
-          label: meta.shortLabel
-        };
+        const meta = getSettlementMeta(u.balance);
+        return { ...u, settlementType: meta.type, settlementAmount: meta.amount, isReimburse: meta.isReimburse };
       });
     }
 
-    function renderSettlementBanner(netBalance) {
+    function renderSettlementBanner(currentBalance) {
+      const ev = events.find(e => e.id === currentEventId);
       const banner = document.getElementById('settlement-banner');
-      if (!banner) return;
+      if (!ev || !banner) return;
+
       if (!isAdmin()) {
         banner.classList.add('hidden');
         return;
       }
-      const ev = events.find(e => e.id === currentEventId);
-      if (!ev) {
-        banner.classList.add('hidden');
-        return;
-      }
-      const status = ev.status || 'Aktif';
-      const show = status === 'Selesai' || status === 'Lunas' || Number(netBalance || 0) !== 0;
-      if (!show) {
-        banner.classList.add('hidden');
-        return;
-      }
 
-      const meta = getSettlementMeta(netBalance);
-      const badgeEl = document.getElementById('settlement-badge');
-      const titleEl = document.getElementById('settlement-title');
-      const subEl = document.getElementById('settlement-subtitle');
-      const perUserEl = document.getElementById('settlement-per-user');
-      const btn = document.getElementById('btn-toggle-settled');
+      const status = ev.status || 'Aktif';
+      const isClosed = status === 'Selesai' || status === 'Lunas';
+      const snap = ev.settlementSnapshot;
+
+      if (!isClosed && !snap) {
+        banner.classList.add('hidden');
+        return;
+      }
 
       banner.classList.remove('hidden');
-      badgeEl.className = `text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${status === 'Lunas' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : meta.badgeClass}`;
-      badgeEl.textContent = status === 'Lunas' ? 'LUNAS / SELESAI' : (meta.isReimburse ? 'REIMBURSE' : (meta.amount > 0 ? 'SISA OPERASIONAL' : 'IMPAS'));
-      titleEl.textContent = status === 'Lunas'
-        ? (meta.isReimburse ? `Reimburse sudah diselesaikan (${formatRp(meta.amount)})` : (meta.amount > 0 ? `Sisa operasional sudah dikembalikan (${formatRp(meta.amount)})` : 'Tidak ada selisih saldo (Rp 0)'))
-        : meta.title;
-      subEl.textContent = status === 'Selesai'
-        ? 'Status event Selesai: hasil ini masuk antrean pencairan / pengembalian.'
-        : (status === 'Lunas'
-          ? 'Tandai belum selesai jika masih perlu revisi.'
-          : (meta.isReimburse ? 'Pengeluaran lebih besar dari pemasukan (defisit).' : (meta.amount > 0 ? 'Pemasukan lebih besar dari pengeluaran (surplus).' : 'Pemasukan dan pengeluaran seimbang.')));
+      const badge = document.getElementById('settlement-badge');
+      const title = document.getElementById('settlement-title');
+      const subtitle = document.getElementById('settlement-subtitle');
+      const perUserEl = document.getElementById('settlement-per-user');
+      const btnDone = document.getElementById('btn-toggle-settled');
 
-      if (isAdmin() && adminTxOwnerFilter === 'all') {
-        const perUsers = computePerUserSettlement(currentTransactions);
-        if (perUsers.length > 0) {
-          perUserEl.classList.remove('hidden');
-          perUserEl.innerHTML = perUsers.map(u => {
-            const c = u.balance < 0 ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : (u.balance > 0 ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400');
-            const tag = u.balance < 0 ? `Reimburse ${formatRp(u.amount)}` : (u.balance > 0 ? `Kembalikan ${formatRp(u.amount)}` : 'Impas');
-            return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg ${c}">${getFirstName(u.ownerName)}: ${tag}</span>`;
-          }).join('');
-        } else {
-          perUserEl.classList.add('hidden');
-        }
+      const meta = isClosed && snap ? getSettlementMeta(snap.balance) : getSettlementMeta(currentBalance);
+      badge.textContent = status;
+      badge.className = `text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${getStatusBadgeClass(status)}`;
+
+      const amtText = formatRp(meta.amount);
+      if (meta.type === 'reimburse') {
+        title.textContent = `Masuk Reimburse — ${amtText}`;
+        title.className = 'text-xs font-extrabold text-rose-600 dark:text-rose-400';
+        subtitle.textContent = status === 'Lunas'
+          ? `Reimburse ${amtText} sudah ditandai selesai/lunas.`
+          : `Saldo minus: Admin perlu me-reimburse ${amtText} ke crew.`;
+      } else if (meta.type === 'return') {
+        title.textContent = `Bukan Reimburse (Kembalikan Operasional) — ${amtText}`;
+        title.className = 'text-xs font-extrabold text-sky-600 dark:text-sky-400';
+        subtitle.textContent = status === 'Lunas'
+          ? `Pengembalian sisa operasional ${amtText} sudah diterima/lunas.`
+          : `Ada sisa operasional ${amtText}: Crew perlu mengembalikan ke kas/admin.`;
+      } else {
+        title.textContent = 'Bukan Reimburse — Saldo Impas (Rp 0)';
+        title.className = 'text-xs font-extrabold text-emerald-600 dark:text-emerald-400';
+        subtitle.textContent = 'Tidak ada reimburse maupun pengembalian operasional.';
+      }
+
+      if (snap && Array.isArray(snap.perUser) && snap.perUser.length > 0) {
+        perUserEl.classList.remove('hidden');
+        perUserEl.innerHTML = snap.perUser.map(u => {
+          const uMeta = getSettlementMeta(u.balance);
+          const tag = uMeta.type === 'reimburse' ? 'Reimburse' : (uMeta.type === 'return' ? 'Kembali' : 'Impas');
+          return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-lg ${uMeta.badgeClass}">${getFirstName(u.ownerName)}: ${tag} ${formatRp(uMeta.amount)}</span>`;
+        }).join('');
       } else {
         perUserEl.classList.add('hidden');
+        perUserEl.innerHTML = '';
       }
 
-      if (isAdmin()) {
-        btn.classList.remove('hidden');
-        if (status === 'Lunas') {
-          btn.textContent = 'Kembalikan ke Selesai';
-          btn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 active:scale-95 transition';
-        } else {
-          btn.textContent = meta.isReimburse ? 'Tandai Reimburse Cair' : 'Tandai Lunas / Selesai';
-          btn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500 text-white active:scale-95 transition';
-        }
+      if (status === 'Selesai') {
+        btnDone.classList.remove('hidden');
+        btnDone.textContent = meta.type === 'reimburse' ? 'Tandai Reimburse Cair' : 'Tandai Dikembalikan';
       } else {
-        btn.classList.add('hidden');
+        btnDone.classList.add('hidden');
       }
-    }
-
-    function buildSettlementSnapshot(txList) {
-      let tin = 0, tout = 0;
-      (txList || []).forEach(t => {
-        if (t.type === 'in') tin += Number(t.amount || 0);
-        else tout += Number(t.amount || 0);
-      });
-      const balance = tin - tout;
-      const meta = getSettlementMeta(balance);
-      return {
-        totalIn: tin,
-        totalOut: tout,
-        balance,
-        amount: meta.amount,
-        kind: meta.kind,
-        isReimburse: meta.isReimburse,
-        perUser: computePerUserSettlement(txList),
-        updatedAt: Date.now()
-      };
     }
 
     window.toggleSettlementDone = async function() {
       if (!isAdmin() || !currentEventId) return;
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
-      const next = (ev.status === 'Lunas') ? 'Selesai' : 'Lunas';
-      const payload = { status: next };
-      if (next === 'Selesai' || next === 'Lunas') {
-        payload.settlementSnapshot = buildSettlementSnapshot(currentTransactions);
-        if (next === 'Lunas') payload.settledAt = Date.now();
-      }
-      try {
-        await updateDoc(doc(db, 'events', currentEventId), payload);
-        showToast(next === 'Lunas' ? 'Ditandai Lunas / Selesai' : 'Dikembalikan ke Selesai');
-      } catch (e) {
-        showToast('Gagal memperbarui status settlement');
-      }
+      await updateDoc(doc(db, 'events', ev.id), {
+        status: 'Lunas',
+        'settlementSnapshot.settledDoneAt': Date.now(),
+        'settlementSnapshot.settledDoneBy': currentUser.displayName || currentUser.email
+      });
+      showToast('Status settlement ditandai Lunas');
     };
 
     window.cycleEventStatus = async function() {
-      if (!isAdmin()) return showToast('Hanya Admin yang dapat mengubah status');
+      if (!isAdmin()) return;
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
-      const next = STATUS_LIST[(STATUS_LIST.indexOf(ev.status || 'Aktif') + 1) % STATUS_LIST.length];
-      const payload = { status: next };
-      if (next === 'Selesai' || next === 'Lunas') {
-        payload.settlementSnapshot = buildSettlementSnapshot(currentTransactions);
-        if (next === 'Lunas') payload.settledAt = Date.now();
+      const nextStatus = STATUS_LIST[(STATUS_LIST.indexOf(ev.status || 'Aktif') + 1) % STATUS_LIST.length];
+      const payload = { status: nextStatus };
+
+      if (nextStatus === 'Selesai' || nextStatus === 'Lunas') {
+        const txCol = collection(db, 'events', ev.id, 'transactions');
+        const snap = await getDocs(query(txCol));
+        const allTx = snap.docs.map(d => d.data());
+        let tin = 0, tout = 0;
+        allTx.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
+        const balance = tin - tout;
+        const meta = getSettlementMeta(balance);
+        payload.settlementSnapshot = {
+          balance, type: meta.type, isReimburse: meta.isReimburse, amount: meta.amount,
+          perUser: computePerUserSettlement(allTx),
+          settledAt: Date.now(), settledBy: currentUser.displayName || currentUser.email
+        };
       }
-      try {
-        await updateDoc(doc(db, 'events', currentEventId), payload);
-        showToast(`Status diubah ke ${next}`);
-      } catch (e) { showToast('Gagal mengubah status'); }
+
+      await updateDoc(doc(db, 'events', ev.id), payload);
+      showToast(`Status diubah ke ${nextStatus}`);
     };
 
     window.deleteCurrentEvent = async function() {
       if (!isAdmin()) return;
-      const ev = events.find(e => e.id === currentEventId);
-      if (!ev || !confirm(`Hapus event "${ev.name}" beserta semua transaksinya?`)) return;
-      try {
-        const txSnap = await getDocs(collection(db, 'events', currentEventId, 'transactions'));
-        for (const d of txSnap.docs) await deleteDoc(d.ref);
-        await deleteDoc(doc(db, 'events', currentEventId));
-        currentEventId = null;
-        syncShareNotifyButton();
-        switchTab('event');
-        showToast('Event dihapus');
-      } catch (e) { showToast('Gagal menghapus event'); }
+      if (!confirm('Hapus event ini?')) return;
+      await deleteDoc(doc(db, 'events', currentEventId));
+      currentEventId = null;
+      syncShareNotifyButton();
+      switchTab('transaksi');
+      showToast('Event dihapus');
     };
 
-    function resetNotaUI() {
-      selectedNotaFile = null;
-      existingNotaUrl = '';
-      document.getElementById('nota-file-input').value = '';
-      document.getElementById('nota-btn-label').textContent = 'Upload Nota';
-      document.getElementById('nota-status-text').textContent = 'Belum ada nota';
-      document.getElementById('nota-view-link').classList.add('hidden');
-      document.getElementById('nota-clear-btn').classList.add('hidden');
-    }
+    window.toggleShareMenu = () => {
+      syncShareNotifyButton();
+      document.getElementById('share-menu').classList.toggle('hidden');
+    };
 
     window.triggerNotaUpload = () => document.getElementById('nota-file-input').click();
+    window.clearNotaSelection = () => {
+      selectedNotaFile = null; existingNotaUrl = '';
+      document.getElementById('nota-file-input').value = '';
+      updateNotaUI();
+    };
+    function updateNotaUI() {
+      const statusEl = document.getElementById('nota-status-text');
+      const linkEl = document.getElementById('nota-view-link');
+      const clearBtn = document.getElementById('nota-clear-btn');
+      const labelEl = document.getElementById('nota-btn-label');
+      if (selectedNotaFile) {
+        labelEl.textContent = 'Ganti Nota'; statusEl.textContent = selectedNotaFile.name;
+        statusEl.className = 'text-[11px] text-orange-500 font-medium truncate';
+        linkEl.classList.add('hidden'); clearBtn.classList.remove('hidden');
+      } else if (existingNotaUrl) {
+        labelEl.textContent = 'Ganti Nota'; statusEl.textContent = 'Nota tersimpan';
+        statusEl.className = 'text-[11px] text-emerald-500 font-medium truncate';
+        linkEl.href = existingNotaUrl; linkEl.classList.remove('hidden'); clearBtn.classList.remove('hidden');
+      } else {
+        labelEl.textContent = 'Upload Nota'; statusEl.textContent = 'Belum ada nota';
+        statusEl.className = 'text-[11px] text-zinc-500 truncate';
+        linkEl.classList.add('hidden'); clearBtn.classList.add('hidden');
+      }
+    }
     document.getElementById('nota-file-input').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      selectedNotaFile = file;
-      document.getElementById('nota-btn-label').textContent = 'Ganti Nota';
-      document.getElementById('nota-status-text').textContent = file.name;
-      document.getElementById('nota-view-link').classList.add('hidden');
-      document.getElementById('nota-clear-btn').classList.remove('hidden');
+      if (e.target.files[0]) { selectedNotaFile = e.target.files[0]; updateNotaUI(); }
     });
-    window.clearNotaSelection = () => resetNotaUI();
 
-    function compressImageToBase64(file) {
+    function compressImageToBase64(file, maxWidth = 1024, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const MAX = 1280;
-            let w = img.width, h = img.height;
-            if (w > MAX) { h = Math.round((h * MAX) / w); w = MAX; }
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
             const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve({ base64: canvas.toDataURL('image/jpeg', 0.72).split(',')[1], mimeType: 'image/jpeg' });
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality).split(',')[1]);
           };
-          img.onerror = reject;
-          img.src = ev.target.result;
+          img.onerror = () => reject(new Error('Gagal memproses gambar'));
+          img.src = e.target.result;
         };
-        reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
-    async function uploadNotaToDrive(file, eventName, category, txType) {
-      const { base64, mimeType } = await compressImageToBase64(file);
-      const safeName = `${eventName}_${txType}_${category}_${Date.now()}.jpg`.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const res = await fetch(DRIVE_UPLOAD_URL, {
-        method: 'POST',
-        body: JSON.stringify({ fileName: safeName, mimeType, base64, eventName })
-      });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.error || 'Upload gagal');
-      return data.url;
+    const BTN_RING_CIRCUMFERENCE = 2 * Math.PI * 9; // 56.55
+
+    function setUploadProgress(percent, label) {
+      const btn = document.getElementById('btn-save-tx');
+      if (!btn) return;
+      const p = Math.max(0, Math.min(100, Math.round(percent)));
+      const offset = (BTN_RING_CIRCUMFERENCE * (1 - p / 100)).toFixed(2);
+      btn.classList.add('is-uploading');
+
+      let ring = btn.querySelector('.btn-upload-ring');
+      let textEl = btn.querySelector('.btn-upload-label');
+      if (!ring || !textEl) {
+        btn.innerHTML = `
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,0.28)" stroke-width="2.6" fill="none" />
+            <circle class="btn-upload-ring" cx="12" cy="12" r="9" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" fill="none" stroke-dasharray="${BTN_RING_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="${offset}" />
+          </svg>
+          <span class="btn-upload-label">${label || 'Upload'} ${p}%</span>
+        `;
+      } else {
+        ring.style.strokeDashoffset = offset;
+        textEl.textContent = `${label || 'Upload'} ${p}%`;
+      }
     }
+
+    function hideUploadProgress() {
+      const btn = document.getElementById('btn-save-tx');
+      if (!btn) return;
+      btn.classList.remove('is-uploading');
+    }
+
+    async function uploadNotaToDrive(file, ownerName, eventName, eventDate, category) {
+      setUploadProgress(10, 'Upload');
+      const base64 = await compressImageToBase64(file);
+      const safeCat = (category || 'nota').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
+      const year = eventDate ? eventDate.slice(0, 4) : String(new Date().getFullYear());
+
+      let fakePct = 20;
+      setUploadProgress(fakePct, 'Upload');
+      const timer = setInterval(() => {
+        if (fakePct < 88) {
+          fakePct += Math.floor(Math.random() * 6) + 3;
+          if (fakePct > 88) fakePct = 88;
+          setUploadProgress(fakePct, 'Upload');
+        }
+      }, 260);
+
+      try {
+        const res = await fetch(DRIVE_UPLOAD_URL, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            year, ownerName: ownerName || 'Umum', eventName,
+            fileName: `${safeCat}_${Date.now()}.jpg`, mimeType: 'image/jpeg', base64
+          })
+        });
+        const json = JSON.parse(await res.text());
+        if (!json.ok) throw new Error(json.error || 'Upload nota gagal');
+        setUploadProgress(95, 'Upload');
+        return json.url;
+      } finally {
+        clearInterval(timer);
+      }
+    }
+
+    function renderSheetChips(type) {
+      const cats = type === 'in' ? IN_CATS : OUT_CATS;
+      document.getElementById('category-chips').innerHTML = cats.map(c => `
+        <button type="button" onclick="window.selectChip('${c}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 active:bg-orange-500 active:text-white transition">${c}</button>
+      `).join('');
+    }
+    function applySheetTheme(type, isEdit) {
+      const title = document.getElementById('sheet-title');
+      const saveBtn = document.getElementById('btn-save-tx');
+      if (type === 'in') {
+        title.textContent = isEdit ? 'Edit Pemasukan' : '+ Catat Pemasukan';
+        title.className = 'text-sm font-bold text-emerald-500';
+        saveBtn.className = 'flex-1 h-[56px] bg-emerald-500 text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg flex items-center justify-center gap-2.5';
+      } else {
+        title.textContent = isEdit ? 'Edit Pengeluaran' : '- Catat Pengeluaran';
+        title.className = 'text-sm font-bold text-orange-500';
+        saveBtn.className = 'flex-1 h-[56px] orange-btn text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg flex items-center justify-center gap-2.5';
+      }
+      saveBtn.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi';
+    }
+
+    let sheetTargetEventId = null;
+
+    function updateSheetEventLabel() {
+      const nameEl = document.getElementById('sheet-event-name');
+      if (!nameEl) return;
+      const ev = events.find(e => e.id === sheetTargetEventId);
+      nameEl.textContent = ev ? ev.name : 'Pilih Event';
+    }
+
+    function renderSheetEventDropdown() {
+      const dd = document.getElementById('sheet-event-dropdown');
+      if (!dd) return;
+      if (!events.length) {
+        dd.innerHTML = `<div class="px-3.5 py-2.5 text-zinc-500">Belum ada event</div>`;
+        return;
+      }
+      dd.innerHTML = events.map(ev => {
+        const active = ev.id === sheetTargetEventId;
+        const closed = !isAdmin() && isEventClosedForUser(ev.id, currentUser?.uid);
+        return `
+          <button type="button" onclick="window.selectSheetEvent('${ev.id}')" class="w-full text-left px-3.5 py-2 flex items-center justify-between gap-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition ${active ? 'text-orange-600 dark:text-orange-400 font-bold' : 'text-zinc-800 dark:text-zinc-200 font-medium'}">
+            <span class="truncate">${escapeHtml(ev.name)}</span>
+            ${closed ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 shrink-0">Closed</span>' : (active ? '<span class="text-[10px] shrink-0">✓</span>' : '')}
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.toggleSheetEventDropdown = function(e) {
+      e?.stopPropagation();
+      const dd = document.getElementById('sheet-event-dropdown');
+      if (!dd) return;
+      renderSheetEventDropdown();
+      dd.classList.toggle('hidden');
+    };
+
+    window.selectSheetEvent = function(evId) {
+      sheetTargetEventId = evId;
+      updateSheetEventLabel();
+      clearFieldInvalid(document.getElementById('sheet-event-btn'));
+      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
+    };
+
+    window.switchTxSheetType = function(type) {
+      currentTxType = type;
+      const tabOut = document.getElementById('sheet-tab-out');
+      const tabIn = document.getElementById('sheet-tab-in');
+      if (tabOut && tabIn) {
+        if (type === 'in') {
+          tabIn.className = 'tx-seg-btn is-active-in py-2 rounded-xl text-xs font-bold';
+          tabOut.className = 'tx-seg-btn py-2 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-400';
+        } else {
+          tabOut.className = 'tx-seg-btn is-active-out py-2 rounded-xl text-xs font-bold';
+          tabIn.className = 'tx-seg-btn py-2 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-400';
+        }
+      }
+      applySheetTheme(type, Boolean(editingTxId));
+      renderSheetChips(type);
+    };
 
     window.onMobileFabClick = function() {
       const txOpen = !document.getElementById('sheet-tx')?.classList.contains('hidden');
@@ -3951,414 +4072,411 @@
       }
       if (activeTab === 'note') {
         window.openNotePopup(null);
-        return;
+      } else {
+        window.openTxSheet('out');
       }
-      if (!currentEventId) {
-        const activeEv = events.find(e => (e.status || 'Aktif') === 'Aktif') || events[0];
-        if (!activeEv) return showToast('Buat atau pilih event terlebih dahulu');
-        currentEventId = activeEv.id;
-        subscribeTransactions(currentEventId);
-      }
-      window.openTxSheet('out');
     };
 
-    function renderTxSheetEventLabel() {
-      const el = document.getElementById('sheet-event-name');
-      if (!el) return;
-      const ev = events.find(e => e.id === currentEventId);
-      el.textContent = ev ? ev.name : 'Pilih Event';
+    function showTxSheetAnimated() {
+      const overlay = document.getElementById('sheet-tx');
+      if (!overlay) return;
+      overlay.classList.remove('hidden', 'sheet-closing');
+      void overlay.offsetWidth;
+      overlay.classList.add('sheet-opening');
     }
 
-    window.toggleSheetEventDropdown = function(e) {
-      if (e) e.stopPropagation();
-      const dd = document.getElementById('sheet-event-dropdown');
-      if (!dd) return;
-      if (!dd.classList.contains('hidden')) {
-        dd.classList.add('hidden');
-        return;
+    window.openTxSheet = function(type = 'out') {
+      sheetTargetEventId = currentEventId || null;
+      if (sheetTargetEventId && !isAdmin() && isEventClosedForUser(sheetTargetEventId, currentUser?.uid)) {
+        return showToast('Laporan akun Anda sudah ditutup (Closed)');
       }
-      const list = events.filter(ev => (ev.status || 'Aktif') === 'Aktif' || ev.id === currentEventId);
-      if (!list.length) {
-        dd.innerHTML = `<div class="px-3 py-2 text-zinc-400">Belum ada event</div>`;
-      } else {
-        dd.innerHTML = list.map(ev => {
-          const active = ev.id === currentEventId;
-          return `<button type="button" onclick="window.selectSheetEvent('${ev.id}')" class="w-full text-left px-3 py-2 flex items-center justify-between gap-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 ${active ? 'text-orange-600 dark:text-orange-400 font-bold' : 'text-zinc-700 dark:text-zinc-200'}">
-            <span class="truncate">${ev.name}</span>
-            ${active ? '<span>✓</span>' : ''}
-          </button>`;
-        }).join('');
-      }
-      dd.classList.remove('hidden');
+      editingTxId = null;
+      rawAmount = '';
+      selectedNotaFile = null; existingNotaUrl = '';
+      document.getElementById('nota-file-input').value = '';
+      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
+      updateNotaUI();
+      updateSheetEventLabel();
+      const amountInput = document.getElementById('tx-amount-input');
+      if (amountInput) amountInput.value = '';
+      document.getElementById('tx-category').value = '';
+      window.switchTxSheetType(type || 'out');
+      showTxSheetAnimated();
     };
 
-    window.selectSheetEvent = function(evId) {
-      const dd = document.getElementById('sheet-event-dropdown');
-      if (dd) dd.classList.add('hidden');
-      if (!evId) return;
-      currentEventId = evId;
-      renderTxSheetEventLabel();
-      subscribeTransactions(evId);
-      syncShareNotifyButton();
+    window.editTx = function(txId) {
+      if (!isAdmin() && isCurrentEventClosed()) {
+        return showToast('Laporan sudah dikunci (Closed). Crew tidak bisa mengedit transaksi.');
+      }
+      const tx = currentTransactions.find(t => t.id === txId);
+      if (!tx) return;
+      editingTxId = txId; currentTxType = tx.type; rawAmount = String(tx.amount);
+      selectedNotaFile = null; existingNotaUrl = tx.receiptUrl || '';
+      document.getElementById('nota-file-input').value = '';
+      updateNotaUI();
+      const amountInput = document.getElementById('tx-amount-input');
+      if (amountInput) amountInput.value = formatAmountInput(String(tx.amount));
+      document.getElementById('tx-category').value = tx.category;
+      sheetTargetEventId = currentEventId;
+      updateSheetEventLabel();
+      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
+      window.switchTxSheetType(tx.type);
+      showTxSheetAnimated();
     };
 
-    function renderTxSheetTypeTabs() {
-      const tabOut = document.getElementById('sheet-tab-out');
-      const tabIn = document.getElementById('sheet-tab-in');
-      const btn = document.getElementById('btn-save-tx');
-      if (tabOut && tabIn) {
-        if (currentTxType === 'in') {
-          tabOut.className = 'tx-seg-btn py-2 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-400';
-          tabIn.className = 'tx-seg-btn is-active-in py-2 rounded-xl text-xs font-bold';
-        } else {
-          tabOut.className = 'tx-seg-btn is-active-out py-2 rounded-xl text-xs font-bold';
-          tabIn.className = 'tx-seg-btn py-2 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-400';
+    window.closeTxSheet = () => {
+      editingTxId = null; selectedNotaFile = null;
+      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
+      const txOverlay = document.getElementById('sheet-tx');
+      if (!txOverlay || txOverlay.classList.contains('hidden')) return;
+      const active = document.activeElement;
+      if (active && txOverlay.contains(active) && typeof active.blur === 'function') active.blur();
+      txOverlay.classList.remove('sheet-opening');
+      txOverlay.classList.add('sheet-closing');
+      clearTimeout(window._sheetCloseTimer);
+      window._sheetCloseTimer = setTimeout(() => {
+        txOverlay.classList.add('hidden');
+        txOverlay.classList.remove('sheet-closing');
+        document.getElementById('mobile-fab-btn')?.classList.remove('fab-cancel-state');
+      }, 230);
+    };
+    window.selectChip = (cat) => { const el = document.getElementById('tx-category'); if (el) { el.value = cat; clearFieldInvalid(el); } };
+    function formatAmountInput(digits) {
+      return String(digits || '').replace(/\D/g, '').slice(0, 12).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    window.onTxAmountInput = function(eventOrInput) {
+      const input = eventOrInput && eventOrInput.currentTarget && eventOrInput.currentTarget.id === 'tx-amount-input'
+        ? eventOrInput.currentTarget
+        : (eventOrInput && eventOrInput.id === 'tx-amount-input' ? eventOrInput : document.getElementById('tx-amount-input'));
+      if (!input) { rawAmount = ''; return; }
+      const before = String(input.value || '');
+      const caret = typeof input.selectionStart === 'number' ? input.selectionStart : before.length;
+      const digitsBeforeCaret = before.slice(0, caret).replace(/\D/g, '').length;
+      const digits = before.replace(/\D/g, '').slice(0, 12);
+      const formatted = formatAmountInput(digits);
+      rawAmount = digits;
+      if (input.value !== formatted) {
+        input.value = formatted;
+        let nextCaret = 0;
+        let counted = 0;
+        while (nextCaret < formatted.length && counted < digitsBeforeCaret) {
+          if (/\d/.test(formatted[nextCaret])) counted++;
+          nextCaret++;
+        }
+        if (document.activeElement === input && typeof input.setSelectionRange === 'function') {
+          try { input.setSelectionRange(nextCaret, nextCaret); } catch (_) {}
         }
       }
-      if (btn && !btn.disabled) {
-        btn.className = currentTxType === 'in'
-          ? 'flex-1 h-[56px] bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg flex items-center justify-center gap-2.5'
-          : 'flex-1 h-[56px] orange-btn text-white font-bold rounded-full text-sm active:scale-95 transition shadow-lg flex items-center justify-center gap-2.5';
-        btn.textContent = editingTxId ? 'Simpan Perubahan' : 'Simpan Transaksi';
-      }
-      renderCategoryChips();
-    }
-
-    window.switchTxSheetType = function(type) {
-      if (type !== 'in' && type !== 'out') return;
-      currentTxType = type;
-      renderTxSheetTypeTabs();
     };
 
-    function setTxSaveButtonProgress(pct, labelText) {
-      const btn = document.getElementById('btn-save-tx');
-      if (!btn) return;
-      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-      const r = 8;
-      const c = 2 * Math.PI * r;
-      const offset = c * (1 - clamped / 100);
-      btn.classList.add('is-uploading');
-      btn.innerHTML = `
-        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="${r}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2.5"></circle>
-          <circle class="btn-upload-ring" cx="12" cy="12" r="${r}" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"
-            stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
-        </svg>
-        <span>${labelText || `Mengunggah ${clamped}%`}</span>
-      `;
-    }
-
-    function resetTxSaveButton() {
-      const btn = document.getElementById('btn-save-tx');
-      if (!btn) return;
-      btn.disabled = false;
-      btn.classList.remove('is-uploading');
-      btn.innerHTML = editingTxId ? 'Simpan Perubahan' : 'Simpan Transaksi';
-    }
-
-    function triggerInvalidField(el, msg) {
-      if (msg) showToast(msg);
+    function triggerFieldInvalid(el) {
       if (!el) return;
       el.classList.remove('field-invalid');
       void el.offsetWidth;
       el.classList.add('field-invalid');
-      if (typeof el.focus === 'function') el.focus();
-      setTimeout(() => el.classList.remove('field-invalid'), 2000);
     }
 
-    function setSheetTxVisibility(open) {
-      const sheet = document.getElementById('sheet-tx');
-      if (!sheet) return;
-      clearTimeout(window._sheetTxCloseTimer);
-      if (open) {
-        sheet.classList.remove('hidden', 'sheet-closing');
-        void sheet.offsetWidth;
-        sheet.classList.add('sheet-opening');
-        syncMobileNavModalState();
-      } else {
-        sheet.classList.remove('sheet-opening');
-        sheet.classList.add('sheet-closing');
-        window._sheetTxCloseTimer = setTimeout(() => {
-          sheet.classList.add('hidden');
-          sheet.classList.remove('sheet-closing');
-          syncMobileNavModalState();
-        }, 230);
-      }
+    function clearFieldInvalid(el) {
+      if (!el) return;
+      el.classList.remove('field-invalid');
     }
-
-    window.openTxSheet = function(type) {
-      if (!currentEventId) return showToast('Pilih event terlebih dahulu');
-      if (isCurrentEventClosed()) return showToast('Laporan sudah Closed (terkunci).');
-      editingTxId = null;
-      currentTxType = type;
-      rawAmount = '';
-      document.getElementById('tx-category').value = '';
-      document.getElementById('tx-category').classList.remove('field-invalid');
-      document.getElementById('tx-amount-wrap')?.classList.remove('field-invalid');
-      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
-      resetNotaUI();
-      renderTxSheetEventLabel();
-      updateAmountDisplay();
-      renderTxSheetTypeTabs();
-      setSheetTxVisibility(true);
-    };
-
-    window.editTx = function(id) {
-      if (isCurrentEventClosed()) return showToast('Laporan sudah Closed (terkunci).');
-      const tx = currentTransactions.find(t => t.id === id);
-      if (!tx) return;
-      editingTxId = tx.id;
-      currentTxType = tx.type;
-      rawAmount = String(tx.amount);
-      document.getElementById('tx-category').value = tx.category;
-      document.getElementById('tx-category').classList.remove('field-invalid');
-      document.getElementById('tx-amount-wrap')?.classList.remove('field-invalid');
-      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
-      resetNotaUI();
-      if (tx.receiptUrl) {
-        existingNotaUrl = tx.receiptUrl;
-        document.getElementById('nota-btn-label').textContent = 'Ganti Nota';
-        document.getElementById('nota-status-text').textContent = 'Nota tersimpan';
-        const viewLink = document.getElementById('nota-view-link');
-        viewLink.href = tx.receiptUrl;
-        viewLink.classList.remove('hidden');
-        document.getElementById('nota-clear-btn').classList.remove('hidden');
-      }
-      renderTxSheetEventLabel();
-      updateAmountDisplay();
-      renderTxSheetTypeTabs();
-      setSheetTxVisibility(true);
-    };
-
-    window.closeTxSheet = () => {
-      document.getElementById('tx-amount-input')?.blur();
-      document.getElementById('tx-category')?.blur();
-      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
-      setSheetTxVisibility(false);
-    };
-
-    function renderCategoryChips() {
-      const cats = currentTxType === 'in' ? IN_CATS : OUT_CATS;
-      const chipActive = currentTxType === 'in'
-        ? 'hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400'
-        : 'hover:border-orange-500 hover:text-orange-600 dark:hover:text-orange-400';
-      document.getElementById('category-chips').innerHTML = cats.map(c =>
-        `<button type="button" onclick="selectChip('${c}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 ${chipActive} active:scale-95 transition">${c}</button>`
-      ).join('');
-    }
-    window.selectChip = (cat) => {
-      const input = document.getElementById('tx-category');
-      input.value = cat;
-      input.classList.remove('field-invalid');
-    };
-
-    function normalizeRawAmount(val) {
-      return String(val || '').replace(/\D/g, '').replace(/^0+/, '').slice(0, 12);
-    }
-
-    function updateAmountDisplay() {
-      const input = document.getElementById('tx-amount-input');
-      if (!input) return;
-      input.value = rawAmount ? Number(rawAmount).toLocaleString('id-ID') : '';
-    }
-
-    window.onTxAmountInput = function(event) {
-      const input = event?.target || document.getElementById('tx-amount-input');
-      if (!input) return;
-      rawAmount = normalizeRawAmount(input.value);
-      input.value = rawAmount ? Number(rawAmount).toLocaleString('id-ID') : '';
-      if (rawAmount) document.getElementById('tx-amount-wrap')?.classList.remove('field-invalid');
-    };
 
     document.getElementById('tx-category')?.addEventListener('input', (e) => {
-      if (e.target.value.trim()) e.target.classList.remove('field-invalid');
+      if (e.target.value.trim()) clearFieldInvalid(e.target);
+    });
+    document.getElementById('tx-amount-input')?.addEventListener('input', () => {
+      if (parseInt(rawAmount || '0', 10) > 0) clearFieldInvalid(document.getElementById('tx-amount-wrap'));
     });
 
     window.saveTx = async function() {
-      if (isCurrentEventClosed()) return showToast('Laporan sudah Closed (terkunci).');
-      const categoryEl = document.getElementById('tx-category');
-      const amountWrap = document.getElementById('tx-amount-wrap');
-      const category = categoryEl.value.trim();
-      const amount = Number(normalizeRawAmount(document.getElementById('tx-amount-input')?.value || rawAmount));
-      if (!category) return triggerInvalidField(categoryEl, 'Pilih atau isi nama item dulu');
-      if (!amount || amount <= 0) return triggerInvalidField(amountWrap || document.getElementById('tx-amount-input'), 'Masukkan nominal lebih dari 0');
+      const amount = parseInt(rawAmount || '0', 10);
+      const catInput = document.getElementById('tx-category');
+      const amtWrap = document.getElementById('tx-amount-wrap');
+      const evBtn = document.getElementById('sheet-event-btn');
+      const category = (catInput?.value || '').trim();
+      const targetEventId = sheetTargetEventId || currentEventId;
 
-      const ev = events.find(e => e.id === currentEventId);
+      let hasError = false;
+      const missingMsgs = [];
+
+      if (!targetEventId) {
+        triggerFieldInvalid(evBtn);
+        missingMsgs.push('event');
+        hasError = true;
+      } else {
+        clearFieldInvalid(evBtn);
+      }
+
+      if (!category) {
+        triggerFieldInvalid(catInput);
+        missingMsgs.push('kategori');
+        hasError = true;
+      } else {
+        clearFieldInvalid(catInput);
+      }
+
+      if (amount <= 0) {
+        triggerFieldInvalid(amtWrap);
+        missingMsgs.push('nominal');
+        hasError = true;
+      } else {
+        clearFieldInvalid(amtWrap);
+      }
+
+      if (hasError) {
+        return showToast(`Lengkapi kolom: ${missingMsgs.join(', ')}`);
+      }
+      const ev = events.find(e => e.id === targetEventId);
+      if (!ev) return showToast('Event tidak ditemukan');
+
+      if (!isAdmin() && isEventClosedForUser(targetEventId, currentUser?.uid)) {
+        return showToast('Laporan sudah dikunci (Closed). Crew tidak bisa mengubah transaksi.');
+      }
+
       const btn = document.getElementById('btn-save-tx');
       btn.disabled = true;
+      let receiptUrl = existingNotaUrl || '';
 
-      let progressTimer = null;
-      let progressVal = 0;
-
-      try {
-        let receiptUrl = existingNotaUrl || '';
-        if (selectedNotaFile) {
-          progressVal = 12;
-          setTxSaveButtonProgress(progressVal, `Mengunggah nota ${progressVal}%`);
-          progressTimer = setInterval(() => {
-            if (progressVal < 88) {
-              progressVal += progressVal < 50 ? 9 : 4;
-              if (progressVal > 88) progressVal = 88;
-              setTxSaveButtonProgress(progressVal, `Mengunggah nota ${progressVal}%`);
-            }
-          }, 260);
-          receiptUrl = await uploadNotaToDrive(selectedNotaFile, ev ? ev.name : 'Event', category, currentTxType);
-          clearInterval(progressTimer);
-          progressTimer = null;
-          setTxSaveButtonProgress(94, 'Menyimpan...');
-        } else {
-          btn.textContent = 'Menyimpan...';
+      const hasNewNota = Boolean(selectedNotaFile);
+      if (hasNewNota) {
+        setUploadProgress(5, 'Upload');
+        try {
+          const txOwner = editingTxId
+            ? (currentTransactions.find(t => t.id === editingTxId)?.ownerName || currentUser.displayName)
+            : (currentUser.displayName || currentUser.email);
+          receiptUrl = await uploadNotaToDrive(selectedNotaFile, txOwner, ev.name, getEventStartDateStr(ev), category);
+        } catch (err) {
+          hideUploadProgress();
+          showToast(err.message || 'Gagal upload nota');
+          btn.disabled = false;
+          applySheetTheme(currentTxType, Boolean(editingTxId));
+          return;
         }
-        const txCol = collection(db, 'events', currentEventId, 'transactions');
+      }
+
+      btn.textContent = 'Menyimpan...';
+      try {
+        const txCol = collection(db, 'events', targetEventId, 'transactions');
         if (editingTxId) {
-          await updateDoc(doc(txCol, editingTxId), { type: currentTxType, category, amount, receiptUrl });
-          showToast('Transaksi diperbarui');
+          await updateDoc(doc(txCol, editingTxId), { category, amount, receiptUrl });
         } else {
-          const today = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
           await addDoc(txCol, {
-            type: currentTxType, category, amount, date: today, receiptUrl,
-            ownerId: currentUser.uid,
+            type: currentTxType, category, amount,
+            date: new Date().toISOString().split('T')[0],
+            receiptUrl, ownerId: currentUser.uid,
             ownerName: currentUser.displayName || currentUser.email,
             createdAt: Date.now()
           });
-          showToast('Transaksi tersimpan');
         }
-        if (selectedNotaFile) {
-          setTxSaveButtonProgress(100, 'Tersimpan 100%');
-          await new Promise(r => setTimeout(r, 260));
+        if (hasNewNota) {
+          setUploadProgress(100, 'Upload');
+          await new Promise(r => setTimeout(r, 280));
         }
         closeTxSheet();
+        showToast('Transaksi tersimpan');
       } catch (e) {
-        if (progressTimer) clearInterval(progressTimer);
-        showToast('Gagal menyimpan: ' + (e.message || 'error'));
+        if (isFirestorePermissionDenied(e)) {
+          showToast('Laporan sudah dikunci, perubahan ditolak server.');
+        } else {
+          showToast('Gagal menyimpan transaksi');
+        }
       } finally {
-        if (progressTimer) clearInterval(progressTimer);
-        resetTxSaveButton();
+        if (hasNewNota) hideUploadProgress();
+        btn.disabled = false;
+        applySheetTheme(currentTxType, Boolean(editingTxId));
       }
     };
 
-    window.deleteTx = async function(id) {
-      if (isCurrentEventClosed()) return showToast('Laporan sudah Closed (terkunci).');
+    window.deleteTx = async function(txId) {
+      if (!isAdmin() && isCurrentEventClosed()) {
+        return showToast('Laporan sudah dikunci (Closed). Crew tidak bisa menghapus transaksi.');
+      }
       if (!confirm('Hapus transaksi ini?')) return;
       try {
-        await deleteDoc(doc(db, 'events', currentEventId, 'transactions', id));
+        await deleteDoc(doc(db, 'events', currentEventId, 'transactions', txId));
         showToast('Transaksi dihapus');
-      } catch (e) { showToast('Gagal menghapus'); }
+      } catch (e) {
+        if (isFirestorePermissionDenied(e)) {
+          showToast('Laporan sudah dikunci, hapus ditolak server.');
+        } else {
+          showToast('Gagal menghapus');
+        }
+      }
     };
 
-    window.toggleShareMenu = () => document.getElementById('share-menu').classList.toggle('hidden');
-    document.addEventListener('click', (e) => {
-      const m = document.getElementById('share-menu');
-      if (!m || m.classList.contains('hidden')) return;
-      if (!e.target.closest('#share-menu') && !e.target.closest('button[onclick="toggleShareMenu()"]')) m.classList.add('hidden');
-    });
-
-    function buildGroupedExportData() {
-      const list = getVisibleTransactions();
-      const byOwner = {};
-      list.forEach(t => {
-        const key = (t.ownerName || 'User').trim();
-        if (!byOwner[key]) byOwner[key] = [];
-        byOwner[key].push(t);
-      });
-      const owners = Object.keys(byOwner).sort();
-      return { list, byOwner, owners };
-    }
-
-    window.copyWhatsAppReport = async function() {
+    window.copyWhatsAppReport = function() {
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
-      const { byOwner, owners } = buildGroupedExportData();
-      let grandIn = 0, grandOut = 0;
-      const lines = [`*LAPORAN KEUANGAN: ${ev.name.toUpperCase()}*`, `Status: ${ev.status}`, `------------------------`];
-      owners.forEach(owner => {
-        const txs = byOwner[owner];
-        let uIn = 0, uOut = 0;
-        lines.push(`\n👤 *${owner.toUpperCase()}*`);
-        txs.forEach(t => {
-          if (t.type === 'in') uIn += Number(t.amount || 0); else uOut += Number(t.amount || 0);
-          lines.push(`${t.type === 'in' ? '➕' : '➖'} ${t.category}: ${formatRp(t.amount)}${t.receiptUrl ? ` (Nota: ${t.receiptUrl})` : ''}`);
-        });
-        grandIn += uIn; grandOut += uOut;
-        lines.push(`Subtotal Masuk: ${formatRp(uIn)}`);
-        lines.push(`Subtotal Keluar: ${formatRp(uOut)}`);
-        lines.push(`Sisa Saldo ${getFirstName(owner)}: *${formatRp(uIn - uOut)}*`);
+      const list = getVisibleTransactions();
+      let tin = 0, tout = 0;
+      list.forEach(t => { if (t.type === 'in') tin += Number(t.amount || 0); else tout += Number(t.amount || 0); });
+      const scope = isAdmin() ? (adminTxOwnerFilter === 'all' ? 'Semua User' : adminTxOwnerFilter) : (currentUser.displayName || currentUser.email);
+      const bal = tin - tout;
+      const meta = getSettlementMeta(bal);
+      const statusEv = ev.status || 'Aktif';
+      const dateStr = ev.startDate && ev.endDate && ev.endDate !== ev.startDate
+        ? `${ev.startDate} s/d ${ev.endDate}`
+        : getEventStartDateStr(ev);
+      const ketSettlement = meta.type === 'reimburse'
+        ? `MASUK REIMBURSE (${formatRp(meta.amount)})`
+        : (meta.type === 'return' ? `BUKAN REIMBURSE / KEMBALIKAN OPERASIONAL (${formatRp(meta.amount)})` : 'BUKAN REIMBURSE / IMPAS');
+      let text = `*LAPORAN KEUANGAN: ${ev.name}*\nStatus: ${statusEv}\nTanggal: ${dateStr}\nData: ${scope}\n\nPemasukan: ${formatRp(tin)}\nPengeluaran: ${formatRp(tout)}\n*Sisa Saldo: ${formatRp(bal)}*\n*Keterangan: ${ketSettlement}*\n\n`;
+
+      const groups = new Map();
+      list.forEach(t => {
+        const key = getFirstName(t.ownerName || 'Crew');
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(t);
       });
-      lines.push(`\n------------------------`);
-      lines.push(`TOTAL MASUK: ${formatRp(grandIn)}`);
-      lines.push(`TOTAL KELUAR: ${formatRp(grandOut)}`);
-      lines.push(`*GRAND SISA SALDO: ${formatRp(grandIn - grandOut)}*`);
-      try { await navigator.clipboard.writeText(lines.join('\n')); showToast('Laporan WA disalin'); }
-      catch (e) { showToast('Gagal menyalin laporan'); }
-      document.getElementById('share-menu').classList.add('hidden');
+
+      const sections = [];
+      groups.forEach((items, name) => {
+        let uIn = 0, uOut = 0;
+        const lines = items.map(t => {
+          const amt = Number(t.amount || 0);
+          if (t.type === 'in') uIn += amt; else uOut += amt;
+          return `${t.type === 'in' ? '+' : '-'} ${t.category}: ${formatRp(amt)}`;
+        });
+        const uBal = uIn - uOut;
+        const uMeta = getSettlementMeta(uBal);
+        const uKet = uMeta.type === 'reimburse'
+          ? `Reimburse ${formatRp(uMeta.amount)}`
+          : (uMeta.type === 'return' ? `Kembalikan ${formatRp(uMeta.amount)}` : 'Impas');
+        sections.push(`*Laporan ${name}:*\n${lines.join('\n')}\n_(Masuk: ${formatRp(uIn)} | Keluar: ${formatRp(uOut)} | Saldo: ${formatRp(uBal)} • ${uKet})_`);
+      });
+
+      text += sections.join('\n\n');
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Laporan WA disalin!');
+        document.getElementById('share-menu').classList.add('hidden');
+      });
     };
 
     window.exportCSV = function() {
       const ev = events.find(e => e.id === currentEventId);
       if (!ev) return;
-      const { byOwner, owners } = buildGroupedExportData();
-      let grandIn = 0, grandOut = 0;
-      let csv = `"Laporan Keuangan Event","${ev.name.replace(/"/g, '""')}"\n"Tanggal","${getEventStartDateStr(ev)}"\n\n`;
-      owners.forEach(owner => {
-        const txs = byOwner[owner];
-        let uIn = 0, uOut = 0;
-        csv += `"USER","${owner.replace(/"/g, '""')}"\n`;
-        csv += 'Tanggal,Tipe,Kategori,Nominal,Link Nota\n';
-        txs.forEach(t => {
-          if (t.type === 'in') uIn += Number(t.amount || 0); else uOut += Number(t.amount || 0);
-          csv += `"${t.date}","${t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'}","${(t.category || '').replace(/"/g, '""')}",${t.amount},"${(t.receiptUrl || '').replace(/"/g, '""')}"\n`;
-        });
-        grandIn += uIn; grandOut += uOut;
-        csv += `"","Subtotal Masuk","",${uIn},""\n`;
-        csv += `"","Subtotal Keluar","",${uOut},""\n`;
-        csv += `"","Sisa Saldo ${getFirstName(owner)}","",${uIn - uOut},""\n\n`;
+      const list = getVisibleTransactions();
+      const csvBal = list.reduce((a, t) => a + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+      const csvMeta = getSettlementMeta(csvBal);
+      const csvKet = csvMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)';
+      const startStr = getEventStartDateStr(ev);
+      const dateStr = ev.endDate && ev.endDate !== startStr ? `${startStr} s/d ${ev.endDate}` : (startStr || '-');
+      let csv = `Event,"${ev.name}"\nStatus,"${ev.status || 'Aktif'}"\nTanggal,"${dateStr}"\nKeterangan Settlement,"${csvKet}"\nNominal Settlement,${csvMeta.amount}\n\nTanggal,PIC,Kategori,Pengeluaran,Pemasukan,Nominal,Nota\n`;
+
+      const groups = new Map();
+      list.forEach(t => {
+        const key = getFirstName(t.ownerName || 'Crew');
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(t);
       });
-      csv += `"","GRAND TOTAL MASUK","",${grandIn},""\n`;
-      csv += `"","GRAND TOTAL KELUAR","",${grandOut},""\n`;
-      csv += `"","GRAND SISA SALDO","",${grandIn - grandOut},""\n`;
+
+      groups.forEach((items, name) => {
+        csv += `,,"Laporan ${name}",,,,\n`;
+        items.forEach(t => {
+          const amt = Number(t.amount || 0);
+          const outVal = t.type === 'out' ? amt : 0;
+          const inVal = t.type === 'in' ? amt : 0;
+          const netVal = inVal - outVal;
+          csv += `${t.date},"${t.ownerName || '-'}","${t.category}",${outVal},${inVal},${netVal},"${t.receiptUrl || ''}"\n`;
+        });
+      });
+
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Laporan_${ev.name.replace(/\s+/g, '_')}.csv`;
+      a.download = `${ev.name.replace(/\s+/g, '_')}.csv`;
       a.click();
       document.getElementById('share-menu').classList.add('hidden');
-      showToast('CSV diunduh');
+      showToast('CSV berhasil diunduh');
     };
 
     window.exportXLSX = function() {
       const ev = events.find(e => e.id === currentEventId);
-      if (!ev || typeof XLSX === 'undefined') return showToast('Gagal membuat XLSX');
-      const { byOwner, owners } = buildGroupedExportData();
-      let grandIn = 0, grandOut = 0;
-      const rows = [['Laporan Keuangan Event', ev.name], ['Tanggal', getEventStartDateStr(ev)], ['Status', ev.status], []];
-      owners.forEach(owner => {
-        const txs = byOwner[owner];
-        let uIn = 0, uOut = 0;
-        rows.push([`USER: ${owner}`]);
-        rows.push(['Tanggal', 'Tipe', 'Kategori', 'Nominal', 'Link Nota']);
-        txs.forEach(t => {
-          if (t.type === 'in') uIn += Number(t.amount || 0); else uOut += Number(t.amount || 0);
-          rows.push([t.date, t.type === 'in' ? 'Pemasukan' : 'Pengeluaran', t.category, Number(t.amount), t.receiptUrl || '']);
-        });
-        grandIn += uIn; grandOut += uOut;
-        rows.push(['', 'Subtotal Masuk', '', uIn, '']);
-        rows.push(['', 'Subtotal Keluar', '', uOut, '']);
-        rows.push(['', `Sisa Saldo ${getFirstName(owner)}`, '', uIn - uOut, '']);
-        rows.push([]);
+      if (!ev || typeof XLSX === 'undefined') return showToast('Library XLSX belum siap');
+      const list = getVisibleTransactions();
+      const xBal = list.reduce((a, t) => a + (t.type === 'in' ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+      const xMeta = getSettlementMeta(xBal);
+      const startStr = getEventStartDateStr(ev);
+      const dateStr = ev.endDate && ev.endDate !== startStr ? `${startStr} s/d ${ev.endDate}` : (startStr || '-');
+      const summaryRows = [
+        { Field: 'Event', Value: ev.name }, { Field: 'Status', Value: ev.status || 'Aktif' },
+        { Field: 'Tanggal', Value: dateStr }, { Field: 'Sisa Saldo', Value: xBal },
+        { Field: 'Keterangan Settlement', Value: xMeta.isReimburse ? 'Masuk Reimburse' : 'Bukan Reimburse (Operasional)' },
+        { Field: 'Nominal Settlement', Value: xMeta.amount }
+      ];
+
+      const groups = new Map();
+      list.forEach(t => {
+        const key = getFirstName(t.ownerName || 'Crew');
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(t);
       });
-      rows.push(['', 'GRAND TOTAL MASUK', '', grandIn, '']);
-      rows.push(['', 'GRAND TOTAL KELUAR', '', grandOut, '']);
-      rows.push(['', 'GRAND SISA SALDO', '', grandIn - grandOut, '']);
-      const ws = XLSX.utils.aoa_to_sheet(rows);
-      ws['!cols'] = [{ wch: 15 }, { wch: 16 }, { wch: 24 }, { wch: 15 }, { wch: 42 }];
+
+      const aoa = [['Tanggal', 'PIC', 'Kategori', 'Pengeluaran', 'Pemasukan', 'Nominal', 'Nota']];
+      groups.forEach((items, name) => {
+        aoa.push(['', '', `Laporan ${name}`, '', '', '', '']);
+        items.forEach(t => {
+          const amt = Number(t.amount || 0);
+          const outVal = t.type === 'out' ? amt : 0;
+          const inVal = t.type === 'in' ? amt : 0;
+          const netVal = inVal - outVal;
+          aoa.push([
+            t.date,
+            t.ownerName || '-',
+            t.category,
+            outVal,
+            inVal,
+            netVal,
+            t.receiptUrl || ''
+          ]);
+        });
+      });
+
+      const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Laporan');
-      XLSX.writeFile(wb, `Laporan_${ev.name.replace(/\s+/g, '_')}.xlsx`);
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan');
+      XLSX.utils.book_append_sheet(wb, ws, 'Transaksi');
+      XLSX.writeFile(wb, `${ev.name.replace(/\s+/g, '_')}.xlsx`);
       document.getElementById('share-menu').classList.add('hidden');
-      showToast('XLSX diunduh');
+      showToast('XLSX berhasil diunduh');
     };
 
-    /* ==================== TAB NOTE (PRIVAT PER AKUN, POP-UP & TOGGLE) ==================== */
+    // ==================== MY NOTES ====================
+    function updateNoteSaveButtonVisibility() {
+      const titleVal = (document.getElementById('note-popup-title')?.value || '').trim();
+      const bodyVal = (document.getElementById('note-popup-body')?.value || '').trim();
+      const saveBtn = document.getElementById('note-popup-save-btn');
+      if (!saveBtn) return;
+
+      const hasChanges = titleVal !== initialNoteTitle || bodyVal !== initialNoteBody;
+      const hasContent = Boolean(titleVal || bodyVal);
+      const showSave = Boolean(hasChanges && hasContent);
+      saveBtn.classList.toggle('hidden', !showSave);
+          }
+
+    ['note-popup-title', 'note-popup-body'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', updateNoteSaveButtonVisibility);
+    });
+
+    function subscribeNotes(uid) {
+      if (notesUnsubscribe) { notesUnsubscribe(); notesUnsubscribe = null; }
+      editingNoteId = null;
+      if (!uid) { userNotes = []; renderNotes(); return; }
+      const q = query(collection(db, 'users', uid, 'notes'), orderBy('updatedAt', 'desc'));
+      notesUnsubscribe = onSnapshot(q, (snapshot) => {
+        userNotes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderNotes();
+      }, (err) => {
+        console.error('subscribeNotes error:', err);
+        userNotes = [];
+        renderNotes();
+      });
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -4367,194 +4485,226 @@
         .replace(/"/g, '&quot;');
     }
 
-    function formatNoteTime(ts) {
-      if (!ts) return '-';
-      try {
-        return new Date(ts).toLocaleDateString('id-ID', {
-          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-        });
-      } catch (e) {
-        return '-';
+    window.toggleNoteBody = function(id) {
+      if (collapsedNotes.has(id)) {
+        collapsedNotes.delete(id);
+      } else {
+        collapsedNotes.add(id);
       }
-    }
-
-    function subscribeNotes(uid) {
-      if (notesUnsubscribe) { notesUnsubscribe(); notesUnsubscribe = null; }
-      const colRef = collection(db, 'users', uid, 'notes');
-      notesUnsubscribe = onSnapshot(colRef, (snap) => {
-        userNotes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        userNotes.sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
-        renderNotes();
-      }, (err) => {
-        console.error('subscribeNotes error:', err);
-        const listEl = document.getElementById('note-list');
-        if (listEl) {
-          const msg = isFirestorePermissionDenied(err)
-            ? 'Akses catatan ditolak Firestore Rules. Pastikan rule /users/{uid}/notes mengizinkan read/write untuk pemilik akun.'
-            : 'Gagal memuat catatan.';
-          listEl.innerHTML = `<div class="surface-card rounded-3xl p-5 text-center text-rose-500 text-xs col-span-full">${msg}</div>`;
-        }
-      });
-    }
-
-    function renderNotes() {
-      const listEl = document.getElementById('note-list');
-      const countEl = document.getElementById('note-count-label');
-      if (countEl) countEl.textContent = `${userNotes.length} catatan tersimpan di akun Anda`;
-      if (!listEl) return;
-
-      if (!userNotes.length) {
-        listEl.innerHTML = `<div class="surface-card rounded-3xl p-7 text-center text-zinc-500 text-xs col-span-full">Belum ada catatan pribadi. Klik tombol <b>+</b> hijau di kanan bawah untuk menambahkan.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = userNotes.map(n => {
-        const isCollapsed = collapsedNotes.has(n.id);
-        return `
-          <div onclick="window.openNotePopup('${n.id}')" class="surface-card rounded-2xl p-4 space-y-2.5 cursor-pointer hover:border-orange-500/40 transition">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0 flex-1">
-                <h3 class="text-sm font-extrabold truncate">${escapeHtml(n.title || 'Tanpa Judul')}</h3>
-                <p class="text-[10px] text-zinc-400 mt-0.5">${formatNoteTime(n.updatedAt || n.createdAt)}</p>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="event.stopPropagation(); window.toggleNoteCollapse('${n.id}')" title="${isCollapsed ? 'Tampilkan Isi' : 'Sembunyikan Isi'}"
-                  class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-300 flex items-center justify-center active:scale-95 transition">
-                  <svg class="w-4 h-4 transition-transform ${isCollapsed ? '' : 'rotate-180'}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
-                  </svg>
-                </button>
-                <button type="button" onclick="event.stopPropagation(); window.deleteNote('${n.id}')" title="Hapus"
-                  class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-500 flex items-center justify-center active:scale-95 transition">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
-                </button>
-              </div>
-            </div>
-            ${isCollapsed ? '' : `
-              <p class="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap break-words max-h-48 overflow-hidden">${escapeHtml(n.content || '')}</p>
-            `}
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.toggleNoteCollapse = function(id) {
-      if (collapsedNotes.has(id)) collapsedNotes.delete(id);
-      else collapsedNotes.add(id);
-      renderNotes();
+      window.renderNotes();
     };
 
-    function updateNotePopupSaveVisibility() {
-      const titleEl = document.getElementById('note-popup-title');
-      const bodyEl = document.getElementById('note-popup-body');
-      const saveBtn = document.getElementById('note-popup-save-btn');
-      if (!titleEl || !bodyEl || !saveBtn) return;
+    window.openNotePopup = function(noteId = null) {
+      if (!currentUser) return showToast('Silakan login dulu');
+      editingNoteId = noteId;
+      const existing = noteId ? userNotes.find(n => n.id === noteId) : null;
 
-      const dirty = (titleEl.value !== initialNoteTitle) || (bodyEl.value !== initialNoteBody);
-      saveBtn.classList.toggle('hidden', !dirty);
-    }
-
-    document.getElementById('note-popup-title')?.addEventListener('input', updateNotePopupSaveVisibility);
-    document.getElementById('note-popup-body')?.addEventListener('input', updateNotePopupSaveVisibility);
-
-    window.openNotePopup = function(id) {
-      const modal = document.getElementById('note-editor-modal');
+      const overlay = document.getElementById('note-editor-modal');
       const heading = document.getElementById('note-popup-heading');
-      const titleEl = document.getElementById('note-popup-title');
-      const bodyEl = document.getElementById('note-popup-body');
-      if (!modal || !titleEl || !bodyEl) return;
+      const titleInput = document.getElementById('note-popup-title');
+      const bodyInput = document.getElementById('note-popup-body');
 
-      if (id) {
-        const note = userNotes.find(n => n.id === id);
-        if (!note) return;
-        editingNoteId = note.id;
-        heading.textContent = 'Edit Catatan';
-        initialNoteTitle = note.title || '';
-        initialNoteBody = note.content || '';
-      } else {
-        editingNoteId = null;
-        heading.textContent = 'Catatan Baru';
-        initialNoteTitle = '';
-        initialNoteBody = '';
-      }
+      heading.textContent = existing ? 'Edit Catatan' : 'Catatan Baru';
+      titleInput.value = existing?.title || '';
+      bodyInput.value = existing?.body || '';
 
-      titleEl.value = initialNoteTitle;
-      bodyEl.value = initialNoteBody;
-      updateNotePopupSaveVisibility();
-      clearTimeout(window._noteModalCloseTimer);
-      modal.classList.remove('hidden', 'sheet-closing');
-      void modal.offsetWidth;
-      modal.classList.add('sheet-opening');
-      syncMobileNavModalState();
-      setTimeout(() => titleEl.focus(), 140);
+      initialNoteTitle = (titleInput.value || '').trim();
+      initialNoteBody = (bodyInput.value || '').trim();
+      updateNoteSaveButtonVisibility();
+
+      overlay.classList.remove('hidden', 'sheet-closing');
+      void overlay.offsetWidth;
+      overlay.classList.add('sheet-opening');
     };
 
     window.closeNotePopup = function() {
-      const modal = document.getElementById('note-editor-modal');
-      if (!modal || modal.classList.contains('hidden')) return;
-      document.getElementById('note-popup-title')?.blur();
-      document.getElementById('note-popup-body')?.blur();
-      modal.classList.remove('sheet-opening');
-      modal.classList.add('sheet-closing');
-      clearTimeout(window._noteModalCloseTimer);
-      window._noteModalCloseTimer = setTimeout(() => {
-        modal.classList.add('hidden');
-        modal.classList.remove('sheet-closing');
+      const overlay = document.getElementById('note-editor-modal');
+      const titleInput = document.getElementById('note-popup-title');
+      const bodyInput = document.getElementById('note-popup-body');
+
+      titleInput?.blur();
+      bodyInput?.blur();
+      if (!overlay || overlay.classList.contains('hidden')) {
         editingNoteId = null;
-        syncMobileNavModalState();
+        initialNoteTitle = '';
+        initialNoteBody = '';
+        return;
+      }
+      overlay.classList.remove('sheet-opening');
+      overlay.classList.add('sheet-closing');
+      clearTimeout(window._noteCloseTimer);
+      window._noteCloseTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('sheet-closing');
+        document.getElementById('mobile-fab-btn')?.classList.remove('fab-cancel-state');
+        editingNoteId = null;
+        initialNoteTitle = '';
+        initialNoteBody = '';
       }, 230);
     };
 
     window.saveNotePopup = async function() {
       if (!currentUser) return;
-      const titleEl = document.getElementById('note-popup-title');
-      const bodyEl = document.getElementById('note-popup-body');
+      const titleInput = document.getElementById('note-popup-title');
+      const bodyInput = document.getElementById('note-popup-body');
       const saveBtn = document.getElementById('note-popup-save-btn');
-      const title = (titleEl?.value || '').trim();
-      const content = (bodyEl?.value || '').trim();
-      if (!title && !content) return showToast('Isi judul atau catatan dulu');
+
+      const title = (titleInput.value || '').trim();
+      const body = (bodyInput.value || '').trim();
+      if (!title && !body) return showToast('Isi judul atau catatan dulu');
 
       saveBtn.disabled = true;
       saveBtn.textContent = 'Menyimpan...';
+
       try {
-        const colRef = collection(db, 'users', currentUser.uid, 'notes');
-        const payload = {
-          title: title || 'Tanpa Judul',
-          content,
-          updatedAt: Date.now()
-        };
+        const notesCol = collection(db, 'users', currentUser.uid, 'notes');
         if (editingNoteId) {
-          await updateDoc(doc(colRef, editingNoteId), payload);
+          await updateDoc(doc(notesCol, editingNoteId), {
+            title,
+            body,
+            updatedAt: Date.now(),
+            updatedAtServer: serverTimestamp()
+          });
           showToast('Catatan diperbarui');
         } else {
-          await addDoc(colRef, { ...payload, createdAt: Date.now() });
-          showToast('Catatan disimpan');
+          await addDoc(notesCol, {
+            title,
+            body,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            updatedAtServer: serverTimestamp()
+          });
+          showToast('Catatan tersimpan');
         }
-        closeNotePopup();
-      } catch (e) {
-        showToast(isFirestorePermissionDenied(e) ? 'Akses ditolak rules Firestore' : 'Gagal menyimpan catatan');
+        window.closeNotePopup();
+      } catch (err) {
+        showToast(isFirestorePermissionDenied(err) ? 'Akses catatan ditolak Firestore rules' : 'Gagal menyimpan catatan');
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = 'Simpan';
       }
     };
 
-    window.deleteNote = async function(id) {
+    window.deleteUserNote = async function(id) {
       if (!currentUser) return;
       if (!confirm('Hapus catatan ini?')) return;
       try {
         await deleteDoc(doc(db, 'users', currentUser.uid, 'notes', id));
         collapsedNotes.delete(id);
-        if (editingNoteId === id) closeNotePopup();
         showToast('Catatan dihapus');
-      } catch (e) {
-        showToast(isFirestorePermissionDenied(e) ? 'Akses ditolak rules Firestore' : 'Gagal menghapus catatan');
+      } catch (err) {
+        showToast(isFirestorePermissionDenied(err) ? 'Akses catatan ditolak Firestore rules' : 'Gagal menghapus catatan');
       }
     };
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+    function formatNoteTime(ts) {
+      if (!ts) return '';
+      try {
+        const d = new Date(ts);
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) + ' ' +
+               d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return '';
+      }
     }
+
+    function getPinnedNotesKey() {
+      return `ef_pinned_notes_${currentUser?.uid || 'guest'}`;
+    }
+
+    function getPinnedNoteIds() {
+      try {
+        const raw = localStorage.getItem(getPinnedNotesKey());
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function savePinnedNoteIds(ids) {
+      try {
+        localStorage.setItem(getPinnedNotesKey(), JSON.stringify(Array.from(new Set(ids))));
+      } catch {}
+    }
+
+    window.togglePinNote = function(id) {
+      const ids = getPinnedNoteIds();
+      const idx = ids.indexOf(id);
+      if (idx >= 0) {
+        ids.splice(idx, 1);
+      } else {
+        ids.unshift(id);
+      }
+      savePinnedNoteIds(ids);
+      renderNotes();
+    };
+
+    function renderNotes() {
+      const listEl = document.getElementById('note-list');
+      const countEl = document.getElementById('note-count-label');
+      if (countEl) {
+        countEl.textContent = `${userNotes.length} catatan tersimpan di akun Anda`;
+      }
+      if (!listEl) return;
+
+      if (!userNotes.length) {
+        listEl.innerHTML = `<div class="surface-card rounded-3xl p-8 text-center text-zinc-500 text-xs col-span-full">Belum ada catatan pribadi. Tekan tombol <b>+</b> di kanan bawah untuk menambahkan.</div>`;
+        return;
+      }
+
+      const pinnedIds = getPinnedNoteIds();
+      const pinnedSet = new Set(pinnedIds);
+      const sortedNotes = [...userNotes].sort((a, b) => {
+        const aPin = pinnedSet.has(a.id) ? 1 : 0;
+        const bPin = pinnedSet.has(b.id) ? 1 : 0;
+        if (aPin !== bPin) return bPin - aPin;
+        return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+      });
+
+      listEl.innerHTML = sortedNotes.map(n => {
+        const isCollapsed = collapsedNotes.has(n.id);
+        const isPinned = pinnedSet.has(n.id);
+        const bodyClass = isCollapsed ? 'line-clamp-3' : 'whitespace-pre-wrap';
+
+        return `
+        <div class="surface-card rounded-2xl p-3.5 space-y-2 h-full flex flex-col ${isPinned ? 'border-orange-500/40 ring-1 ring-orange-500/20' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1 cursor-pointer" onclick="window.toggleNoteBody('${n.id}')">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${isPinned ? `<span class="w-2 h-2 rounded-full bg-orange-500 shrink-0" title="Ter-pin" aria-label="Ter-pin"></span>` : ''}
+                <p class="text-sm font-bold leading-snug text-zinc-900 dark:text-zinc-100 break-words truncate">${escapeHtml(n.title || '(Tanpa Judul)')}</p>
+              </div>
+              <p class="text-[10px] text-zinc-400 mt-0.5">${formatNoteTime(n.updatedAt || n.createdAt)}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="window.togglePinNote('${n.id}')" title="${isPinned ? 'Lepas Pin' : 'Pin Catatan'}" aria-label="${isPinned ? 'Lepas Pin' : 'Pin Catatan'}"
+                class="w-7 h-7 rounded-lg ${isPinned ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-orange-500'} flex items-center justify-center transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 17v5"/>
+                  <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+                </svg>
+              </button>
+              <button type="button" onclick="window.toggleNoteBody('${n.id}')" title="${isCollapsed ? 'Perluas' : 'Ringkas'}" aria-label="Toggle ringkas catatan"
+                class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center justify-center transition">
+                <svg class="w-3.5 h-3.5 transition-transform duration-200 ${isCollapsed ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                </svg>
+              </button>
+              <button type="button" onclick="window.openNotePopup('${n.id}')" title="Edit" aria-label="Edit catatan"
+                class="px-2 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-orange-500 text-[10px] font-bold flex items-center justify-center transition">
+                Edit
+              </button>
+              <button type="button" onclick="window.deleteUserNote('${n.id}')" title="Hapus" aria-label="Hapus catatan"
+                class="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-rose-500 flex items-center justify-center transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            </div>
+          </div>
+          ${n.body ? `<p onclick="window.toggleNoteBody('${n.id}')" class="text-xs text-zinc-600 dark:text-zinc-300 ${bodyClass} leading-relaxed break-words cursor-pointer flex-1">${escapeHtml(n.body)}</p>` : ''}
+        </div>
+      `;
+      }).join('');
+    }
+    window.renderNotes = renderNotes;
   </script>
 </body>
 </html>
