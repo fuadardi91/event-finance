@@ -618,6 +618,9 @@
     .desktop-mode .tx-top-grid {
       grid-template-columns: 1.45fr 0.75fr 1.2fr;
     }
+    .desktop-mode .tx-top-grid.crew-only {
+      grid-template-columns: 1.6fr 0.8fr;
+    }
     .desktop-mode .tx-cards-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0.625rem;
@@ -1173,6 +1176,30 @@
         transform: none !important;
       }
     }
+
+    /* === GRABBER SWIPE-TO-CLOSE === */
+    .sheet-grabber {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: grab;
+      padding: 6px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .sheet-grabber:active {
+      cursor: grabbing;
+    }
+    .sheet-grabber > span,
+    .sheet-grabber > div {
+      display: block;
+      width: 40px;
+      height: 5px;
+      border-radius: 999px;
+    }
   </style>
 </head>
 <body class="min-h-screen w-full flex justify-center">
@@ -1465,7 +1492,7 @@
 
           <div id="tx-active-content" class="flex-1 flex flex-col relative">
             <div id="tx-fixed-header" class="sticky top-0 px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20">
-              <div class="tx-top-grid grid grid-cols-1 gap-4">
+              <div id="tx-top-grid" class="tx-top-grid grid grid-cols-1 gap-4">
                 <div id="tx-hero-box" class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between relative">
                   <div class="flex items-start justify-between gap-3">
                     <div class="flex items-start gap-2.5 min-w-0">
@@ -1529,7 +1556,7 @@
                   </button>
                 </div>
 
-                <div class="desktop-only-block surface-card rounded-[28px] p-4 flex-col justify-between">
+                <div id="tx-desktop-chart-box" class="desktop-only-block surface-card rounded-[28px] p-4 flex-col justify-between">
                   <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">Perbandingan per User</p>
                   <div class="grid grid-cols-2 gap-3 items-center flex-1">
                     <div class="flex flex-col items-center">
@@ -1816,7 +1843,7 @@
     <!-- ==================== MODAL: INPUT / EDIT TRANSAKSI ==================== -->
     <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4" onclick="if (event.target === this) window.closeTxSheet()">
       <div class="tx-sheet-panel w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92vh] overflow-y-auto no-scrollbar" role="document" onclick="event.stopPropagation(); if(!event.target.closest('#sheet-event-btn')) document.getElementById('sheet-event-dropdown')?.classList.add('hidden');">
-        <div class="native-sheet-handle" aria-hidden="true"><span></span></div>
+        <div class="native-sheet-handle sheet-grabber" aria-hidden="true"><span></span></div>
         <div class="flex items-center justify-between mb-2 relative">
           <div class="min-w-0">
             <button type="button" id="sheet-event-btn" onclick="window.toggleSheetEventDropdown(event)" class="inline-flex items-center gap-1 text-xs font-bold text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800/90 hover:bg-zinc-200/80 dark:hover:bg-zinc-700 px-2.5 py-1 rounded-full transition max-w-[240px]">
@@ -1863,7 +1890,7 @@
     <!-- ==================== POP-UP EDITOR NOTE ==================== -->
     <div id="note-editor-modal" class="note-popup-overlay hidden" role="dialog" aria-modal="true" onclick="window.closeNotePopup()">
       <div class="note-popup-sheet" onclick="event.stopPropagation()">
-        <div class="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto shrink-0"></div>
+        <div class="sheet-grabber" aria-hidden="true"><div class="w-10 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700"></div></div>
         <div class="flex items-center justify-between gap-2 shrink-0">
           <span id="note-popup-heading" class="text-sm font-extrabold">Catatan Baru</span>
         </div>
@@ -1901,7 +1928,7 @@
     <!-- ==================== BOTTOM SHEET PREVIEW NOTA (MOBILE MODE) ==================== -->
     <div id="nota-mobile-sheet" class="hidden fixed inset-0 z-[75] sheet-backdrop flex items-end justify-center p-0" role="dialog" aria-modal="true" onclick="if (event.target === this) window.closeNotaMobileSheet()">
       <div class="nota-sheet-panel w-full max-w-md surface-card rounded-t-[28px] p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[90vh] flex flex-col gap-3 shadow-2xl" onclick="event.stopPropagation()">
-        <div class="native-sheet-handle" aria-hidden="true"><span></span></div>
+        <div class="native-sheet-handle sheet-grabber" aria-hidden="true"><span></span></div>
         <div class="flex items-start justify-between gap-3 shrink-0">
           <div class="min-w-0 flex-1">
             <h3 id="nota-mob-title" class="text-base font-extrabold leading-tight truncate text-zinc-900 dark:text-zinc-100">Nama Transaksi</h3>
@@ -2796,6 +2823,8 @@
       const inlineBox = document.getElementById('inline-create-event-box');
       const driveNotaBox = document.getElementById('drive-nota-box');
       const topGrid = document.getElementById('event-top-grid');
+      const txTopGrid = document.getElementById('tx-top-grid');
+      const txChartBox = document.getElementById('tx-desktop-chart-box');
       const btnDelEv = document.getElementById('btn-delete-event-icon');
       const adminFinanceSection = document.getElementById('admin-finance-section');
       const adminUsersSection = document.getElementById('admin-users-section');
@@ -2808,6 +2837,8 @@
         inlineBox.classList.remove('hidden');
         driveNotaBox.classList.remove('hidden');
         topGrid.classList.remove('crew-only');
+        txTopGrid?.classList.remove('crew-only');
+        txChartBox?.classList.remove('hidden');
         btnDelEv.classList.remove('hidden');
         adminFinanceSection?.classList.remove('hidden');
         adminUsersSection.classList.remove('hidden');
@@ -2820,6 +2851,8 @@
         inlineBox.classList.add('hidden');
         driveNotaBox.classList.add('hidden');
         topGrid.classList.add('crew-only');
+        txTopGrid?.classList.add('crew-only');
+        txChartBox?.classList.add('hidden');
         btnDelEv.classList.add('hidden');
         adminFinanceSection?.classList.add('hidden');
         adminUsersSection.classList.add('hidden');
@@ -3409,7 +3442,7 @@
     }
 
     function renderCharts() {
-      if (!isDesktopMode()) return;
+      if (!isDesktopMode() || !isAdmin()) return;
       const outMap = {};
       const inMap = {};
       const allUsers = new Set();
@@ -4705,6 +4738,113 @@
       }).join('');
     }
     window.renderNotes = renderNotes;
+
+    // === GRABBER SWIPE-TO-CLOSE FOR BOTTOM SHEETS ===
+    function attachGrabberClose(sheetSelector, backdropSelector, onClose) {
+      const sheet = document.querySelector(sheetSelector);
+      const backdrop = document.querySelector(backdropSelector);
+      if (!sheet) return;
+
+      const grabber = sheet.querySelector('.sheet-grabber');
+      if (!grabber) return;
+
+      let startY = 0;
+      let deltaY = 0;
+      let dragging = false;
+      const THRESHOLD = 80;
+
+      function startDrag(clientY) {
+        startY = clientY;
+        deltaY = 0;
+        dragging = true;
+        if (backdrop) {
+          backdrop.classList.remove('sheet-opening');
+          backdrop.style.animation = 'none';
+          backdrop.style.transition = 'none';
+        }
+        sheet.style.animation = 'none';
+        sheet.style.transition = 'none';
+      }
+
+      function moveDrag(clientY) {
+        if (!dragging) return;
+        deltaY = Math.max(0, clientY - startY);
+        sheet.style.transform = `translate3d(0, ${deltaY}px, 0)`;
+        if (backdrop) {
+          backdrop.style.opacity = Math.max(0.2, 1 - deltaY / 300);
+        }
+      }
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+
+        sheet.style.transition = 'transform 0.25s cubic-bezier(0.32, 0.72, 0, 1)';
+        if (backdrop) backdrop.style.transition = 'opacity 0.25s ease-out';
+
+        if (deltaY >= THRESHOLD) {
+          sheet.style.transform = 'translate3d(0, 100%, 0)';
+          if (backdrop) backdrop.style.opacity = '0';
+
+          setTimeout(() => {
+            if (typeof onClose === 'function') onClose();
+            sheet.style.transform = '';
+            sheet.style.transition = '';
+            sheet.style.animation = '';
+            if (backdrop) {
+              backdrop.style.opacity = '';
+              backdrop.style.transition = '';
+              backdrop.style.animation = '';
+            }
+          }, 220);
+        } else {
+          sheet.style.transform = 'translate3d(0, 0, 0)';
+          if (backdrop) backdrop.style.opacity = '1';
+          setTimeout(() => {
+            sheet.style.transition = '';
+            sheet.style.transform = '';
+            sheet.style.animation = '';
+            if (backdrop) {
+              backdrop.style.transition = '';
+              backdrop.style.opacity = '';
+              backdrop.style.animation = '';
+            }
+          }, 250);
+        }
+      }
+
+      // Touch (Mobile / PWA)
+      grabber.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startDrag(e.touches[0].clientY);
+      }, { passive: true });
+
+      grabber.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        moveDrag(e.touches[0].clientY);
+      }, { passive: false });
+
+      grabber.addEventListener('touchend', endDrag);
+      grabber.addEventListener('touchcancel', endDrag);
+
+      // Mouse (Desktop / Chrome)
+      grabber.addEventListener('mousedown', (e) => {
+        startDrag(e.clientY);
+        const onMouseMove = (ev) => moveDrag(ev.clientY);
+        const onMouseUp = () => {
+          document.removeEventListener('mousemove', onMouseMove);
+          document.removeEventListener('mouseup', onMouseUp);
+          endDrag();
+        };
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+      });
+    }
+
+    attachGrabberClose('#sheet-tx > .tx-sheet-panel', '#sheet-tx', () => window.closeTxSheet());
+    attachGrabberClose('#note-editor-modal .note-popup-sheet', '#note-editor-modal', () => window.closeNotePopup());
+    attachGrabberClose('#nota-mobile-sheet > .nota-sheet-panel', '#nota-mobile-sheet', () => window.closeNotaMobileSheet());
   </script>
 </body>
 </html>
