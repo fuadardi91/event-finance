@@ -1574,6 +1574,7 @@
                       <div id="share-menu" class="hidden absolute right-0 top-11 z-30 w-48 surface-card text-zinc-900 dark:text-zinc-100 rounded-2xl shadow-2xl overflow-hidden text-xs">
                         <button onclick="copyWhatsAppReport()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 19.5 1-3M8 9.5c.5 2.8 3.7 5.8 6.5 6.5l1.5-1.5-2.5-1.5-1.2 1c-1.2-.6-2.3-1.7-2.9-2.9l1-1.2L8.9 7 7.5 8.5z"/></svg> Share ke WA</button>
                         <button id="btn-notify-finance-wa" onclick="window.notifyFinanceWhatsApp()" class="hidden w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold text-emerald-600 dark:text-emerald-400 border-t border-zinc-200/70 dark:border-zinc-800"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 20l1.9-4.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 9.5c.5 2 2 3.5 4 4"/></svg> Kabari Admin</button>
+                        <button id="btn-share-spreadsheet" onclick="shareToSpreadsheet()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold text-emerald-600 dark:text-emerald-400 border-t border-zinc-200/70 dark:border-zinc-800"><svg id="icon-share-spreadsheet" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg><svg id="spinner-share-spreadsheet" class="w-4 h-4 shrink-0 animate-spin hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-opacity="0.25"/><path d="M12 3a9 9 0 0 1 9 9" stroke-linecap="round"/></svg><span id="label-share-spreadsheet">Share ke Spreadsheet</span></button>
                         <button onclick="exportXLSX()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/><path d="m11 11 2 6m0-6-2 6"/></svg> Export XLSX</button>
                         <button onclick="exportCSV()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5m0 15h17"/><rect x="7" y="12" width="3" height="5" rx=".5"/><rect x="13" y="8" width="3" height="9" rx=".5"/><rect x="19" y="4" width="2" height="13" rx=".5"/></svg> Export CSV</button>
                       </div>
@@ -5022,6 +5023,107 @@
       const bodyEl = document.getElementById('nota-mob-body');
       if (bodyEl) bodyEl.innerHTML = '';
     });
+  
+    // === SHARE KE SPREADSHEET (Google Drive & Sheets Sync - v9) ===
+    const DEFAULT_DRIVE_ROOT_FOLDER_ID = "1eqERr4IzAwuS8gqrezwNrzHhDB3sO0Yu";
+    const DRIVE_SHEETS_STORAGE_KEY = "ef_drive_sheets_settings_v9";
+
+    function extractDriveFolderId(url) {
+      if (!url) return "";
+      const match = String(url).match(/[-\w]{25,}/);
+      return match ? match[0] : "";
+    }
+
+    function getDriveSheetsSettings() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(DRIVE_SHEETS_STORAGE_KEY) || "{}"); } catch (e) {}
+      const gasUrl = (saved.gasUrl && saved.gasUrl.trim()) || (typeof DRIVE_UPLOAD_URL !== "undefined" ? DRIVE_UPLOAD_URL : "");
+      const rootFolderId = extractDriveFolderId(saved.driveUrl) || saved.rootFolderId || DEFAULT_DRIVE_ROOT_FOLDER_ID;
+      return { gasUrl, rootFolderId, driveUrl: saved.driveUrl || ("https://drive.google.com/drive/folders/" + rootFolderId) };
+    }
+
+    window.shareToSpreadsheet = async function() {
+      const ev = typeof events !== "undefined" ? events.find(e => e.id === currentEventId) : null;
+      if (!ev) {
+        if (typeof showToast === "function") showToast("Pilih event terlebih dahulu");
+        return;
+      }
+
+      const settings = getDriveSheetsSettings();
+      if (!settings.gasUrl) {
+        if (typeof showToast === "function") showToast("URL Web App Google Apps Script belum diatur");
+        return;
+      }
+
+      const rawList = typeof getVisibleTransactions === "function" ? getVisibleTransactions() : [];
+      if (!rawList.length) {
+        if (typeof showToast === "function") showToast("Belum ada transaksi untuk dibagikan");
+        return;
+      }
+
+      const icon = document.getElementById("icon-share-spreadsheet");
+      const spinner = document.getElementById("spinner-share-spreadsheet");
+      const label = document.getElementById("label-share-spreadsheet");
+      const btn = document.getElementById("btn-share-spreadsheet");
+
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add("hidden");
+      if (spinner) spinner.classList.remove("hidden");
+      if (label) label.textContent = "Menyinkronkan...";
+
+      try {
+        const userName = (typeof currentUser !== "undefined" && currentUser && (currentUser.displayName || (currentUser.email ? currentUser.email.split("@")[0] : ""))) || "User";
+        const eventName = ev.name || ev.title || "Event";
+
+        const mappedTransactions = rawList.map(t => ({
+          id: t.id || "",
+          date: t.date || t.tanggal || "",
+          category: t.category || t.kategori || "",
+          note: t.note || t.desc || t.description || t.keterangan || "",
+          amount: Number(t.amount || t.nominal || 0),
+          type: t.type || "expense",
+          receiptUrl: t.receiptUrl || t.receipt || t.notaUrl || t.photoUrl || ""
+        }));
+
+        const res = await fetch(settings.gasUrl, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "share_spreadsheet",
+            rootFolderId: settings.rootFolderId,
+            userName: userName,
+            eventName: eventName,
+            transactions: mappedTransactions
+          })
+        });
+
+        const result = await res.json();
+        const menu = document.getElementById("share-menu");
+        if (menu) menu.classList.add("hidden");
+
+        if (result && result.ok) {
+          if (typeof showToast === "function") {
+            showToast(`Berhasil sync ke "${result.fileName || userName}" → tab "${result.sheetName || eventName}"!`);
+          }
+          if (result.spreadsheetUrl) {
+            window.open(result.spreadsheetUrl, "_blank", "noopener,noreferrer");
+          }
+        } else {
+          if (typeof showToast === "function") {
+            showToast("Gagal sync: " + ((result && result.error) || "Unknown error"));
+          }
+        }
+      } catch (err) {
+        if (typeof showToast === "function") {
+          showToast("Error jaringan saat menghubungi Apps Script");
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.classList.remove("hidden");
+        if (spinner) spinner.classList.add("hidden");
+        if (label) label.textContent = "Share ke Spreadsheet";
+      }
+    };
+
   </script>
 </body>
 </html>
