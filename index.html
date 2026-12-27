@@ -95,127 +95,203 @@
       box-shadow: 0 8px 24px -6px rgba(234, 88, 12, 0.5);
     }
 
-    /* Compact white floating mobile navigation: fixed bottom-4 */
+    /* Glassmorphism icon-only floating mobile navigation + separate FAB */
     #mobile-bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 1rem;
+      bottom: max(1rem, env(safe-area-inset-bottom, 0px));
       width: 100%;
       box-sizing: border-box;
-      padding-left: max(28px, env(safe-area-inset-left) + 18px);
-      padding-right: max(28px, env(safe-area-inset-right) + 18px);
+      padding-left: max(20px, env(safe-area-inset-left) + 14px);
+      padding-right: max(20px, env(safe-area-inset-right) + 14px);
       z-index: 9999;
       display: flex;
+      align-items: center;
       justify-content: center;
+      gap: 12px;
       pointer-events: none;
       opacity: 1;
       transform: translate3d(0, 0, 0);
-      transition: transform .34s cubic-bezier(.22,.8,.25,1), opacity .25s ease;
+      transition: transform .34s cubic-bezier(.22,.8,.25,1), opacity .25s ease, justify-content .3s ease;
       will-change: transform;
     }
     #mobile-bottom-nav.hidden { display: none !important; }
-    #mobile-bottom-nav.nav-hidden-on-scroll {
-      opacity: 0;
-      pointer-events: none;
-      transform: translate3d(0, calc(100% + env(safe-area-inset-bottom, 0px) + 24px), 0);
+    #mobile-bottom-nav.nav-collapsed {
+      justify-content: space-between;
     }
     #mobile-bottom-nav .floating-nav {
-      width: min(304px, 100%);
-      height: 54px;
-      min-height: 54px;
-      padding: 4px;
+      height: 56px;
+      min-height: 56px;
+      padding: 5px;
       box-sizing: border-box;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 2px;
+      gap: 4px;
       border-radius: 9999px;
       overflow: hidden;
       pointer-events: auto;
-      background: rgba(255, 255, 255, .97);
-      border: 1px solid rgba(24, 24, 27, .08);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, .13), inset 0 1px 0 rgba(255,255,255,.95);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255,255,255,0.95);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      transition: width .36s cubic-bezier(.22,.8,.25,1),
+                  padding .36s cubic-bezier(.22,.8,.25,1),
+                  gap .36s cubic-bezier(.22,.8,.25,1),
+                  background-color .25s ease;
+      width: min(264px, calc(100vw - 108px));
+    }
+    #mobile-bottom-nav.nav-collapsed .floating-nav {
+      width: 56px !important;
+      padding: 5px !important;
+      gap: 0 !important;
+      justify-content: center !important;
     }
     .mob-tab-btn {
       appearance: none;
       border: 0;
-      min-width: 0;
-      width: 39px;
+      width: 44px;
       height: 44px;
-      flex: 0 0 39px;
+      flex: 0 0 44px;
       display: flex;
-      flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: 0;
-      padding: 0 6px;
+      padding: 0;
       border-radius: 9999px;
       background: transparent;
-      color: #71717A;
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1;
+      color: #52525B;
       overflow: hidden;
-      white-space: nowrap;
-      transition: flex .36s cubic-bezier(.22,.8,.25,1),
-                  flex-basis .36s cubic-bezier(.22,.8,.25,1),
-                  min-width .36s cubic-bezier(.22,.8,.25,1),
+      transition: opacity .22s ease,
+                  width .34s cubic-bezier(.22,.8,.25,1),
+                  flex-basis .34s cubic-bezier(.22,.8,.25,1),
+                  transform .28s cubic-bezier(.22,.8,.25,1),
                   background-color .24s ease, color .24s ease,
-                  box-shadow .24s ease, padding .24s ease;
+                  box-shadow .24s ease;
       -webkit-tap-highlight-color: transparent;
     }
     .mob-tab-btn svg {
       display: block;
-      width: 24px;
-      height: 24px;
-      flex: 0 0 24px;
-      stroke-width: 2.25;
-      transition: transform .28s cubic-bezier(.22,.8,.25,1), opacity .2s ease;
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      stroke-width: 2.15;
+      transition: transform .26s cubic-bezier(.22,.8,.25,1);
     }
     .mob-tab-btn span {
-      display: block;
-      flex: 0 1 auto;
-      max-width: 0;
-      margin-left: 0;
-      opacity: 0;
-      overflow: hidden;
-      white-space: nowrap;
-      transform: translateX(-6px);
-      font-size: 10px;
-      letter-spacing: .005em;
-      transition: max-width .34s cubic-bezier(.22,.8,.25,1),
-                  margin-left .28s ease, opacity .2s ease,
-                  transform .28s cubic-bezier(.22,.8,.25,1);
+      display: none !important;
     }
     .mob-tab-btn.mob-tab-active {
-      width: auto;
-      min-width: 86px;
-      max-width: 112px;
-      flex: 1 1 90px;
-      justify-content: center;
-      gap: 0;
-      padding: 0 9px;
       color: #FFFFFF !important;
-      background: #18181B;
-      box-shadow: 0 3px 9px rgba(0,0,0,.16);
+      background: rgba(24, 24, 27, 0.92);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
     }
-    .mob-tab-btn.mob-tab-active span {
-      max-width: 78px;
-      margin-left: 6px;
-      opacity: 1;
-      transform: translateX(0);
+    .mob-tab-btn.mob-tab-active svg { transform: scale(1.06); }
+    #mobile-bottom-nav.nav-collapsed .mob-tab-btn:not(.mob-tab-active) {
+      width: 0 !important;
+      flex-basis: 0 !important;
+      opacity: 0 !important;
+      padding: 0 !important;
+      pointer-events: none !important;
     }
-    .mob-tab-btn.mob-tab-active svg { transform: scale(1.03); }
-    @media (max-width: 350px) {
-      #mobile-bottom-nav { padding-left: 22px; padding-right: 22px; }
-      #mobile-bottom-nav .floating-nav { width: min(292px, 100%); }
-      .mob-tab-btn { width: 36px; flex-basis: 36px; padding-left: 5px; padding-right: 5px; }
-      .mob-tab-btn svg { width: 22px; height: 22px; flex-basis: 22px; }
-      .mob-tab-btn.mob-tab-active { min-width: 80px; padding-left: 7px; padding-right: 7px; }
-      .mob-tab-btn span { font-size: 9px; }
+    #mobile-bottom-nav.nav-collapsed .mob-tab-btn.mob-tab-active {
+      width: 44px !important;
+      flex-basis: 44px !important;
+      background: transparent !important;
+      color: #18181B !important;
+      box-shadow: none !important;
+    }
+    html.dark #mobile-bottom-nav.nav-collapsed .mob-tab-btn.mob-tab-active {
+      color: #F4F4F5 !important;
+    }
+
+    /* Separate circular Glassmorphism FAB (+ / New Note) */
+    #mobile-fab-btn {
+      appearance: none;
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      min-height: 56px;
+      flex: 0 0 56px;
+      border-radius: 9999px;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.88) 0%, rgba(234, 88, 12, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 10px 28px rgba(234, 88, 12, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      transition: transform .22s cubic-bezier(.22,.8,.25,1), background .28s ease, box-shadow .28s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #mobile-fab-btn:active { transform: scale(0.92); }
+    #mobile-fab-btn.fab-note-mode {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.88) 0%, rgba(5, 150, 105, 0.94) 100%);
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    /* Smooth slide-up bottom sheet animation */
+    @keyframes sheetFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes sheetSlideUp {
+      from { transform: translate3d(0, 100%, 0); }
+      to { transform: translate3d(0, 0, 0); }
+    }
+    @keyframes sheetFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    @keyframes sheetSlideDown {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(0, 100%, 0); }
+    }
+    #sheet-tx.sheet-opening {
+      animation: sheetFadeIn 0.24s ease forwards;
+    }
+    #sheet-tx.sheet-opening > .tx-sheet-panel {
+      animation: sheetSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #sheet-tx.sheet-closing {
+      animation: sheetFadeOut 0.22s ease forwards;
+      pointer-events: none;
+    }
+    #sheet-tx.sheet-closing > .tx-sheet-panel {
+      animation: sheetSlideDown 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    /* Dark mode glass nav */
+    html.dark #mobile-bottom-nav .floating-nav {
+      background: rgba(24, 24, 27, 0.72);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    html.dark #mobile-bottom-nav .mob-tab-btn { color: #A1A1AA; }
+    html.dark #mobile-bottom-nav .mob-tab-btn.mob-tab-active {
+      color: #18181B !important;
+      background: rgba(244, 244, 245, 0.94);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+    }
+
+    /* Segmented toggle active states inside bottom sheet */
+    .tx-seg-btn {
+      transition: background-color .22s ease, color .22s ease, box-shadow .22s ease;
+    }
+    .tx-seg-btn.is-active-out {
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px -2px rgba(234, 88, 12, 0.45);
+    }
+    .tx-seg-btn.is-active-in {
+      background: #10B981;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.45);
     }
 
     /* Pull-to-refresh affordance */
@@ -607,18 +683,7 @@
       display: flex;
     }
 
-    /* Dark mode support for floating mobile navigation */
-    html.dark #mobile-bottom-nav .floating-nav {
-      background: rgba(24, 24, 27, .96);
-      border-color: rgba(255, 255, 255, .12);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255,255,255,.08);
-    }
-    html.dark #mobile-bottom-nav .mob-tab-btn { color: #A1A1AA; }
-    html.dark #mobile-bottom-nav .mob-tab-btn.mob-tab-active {
-      color: #18181B !important;
-      background: #F4F4F5;
-      box-shadow: 0 3px 10px rgba(0,0,0,.32);
-    }
+
 
     /* Denser mobile event and transaction lists */
     @media (max-width: 767px) {
@@ -1309,7 +1374,7 @@
               </div>
             </div>
 
-            <div id="tx-mobile-action-bar" class="mobile-only-flex shrink-0 gap-3 px-4 pt-2.5 bg-[#F5F5F7]/95 dark:bg-[#0D0D0F]/95 backdrop-blur-md border-t border-zinc-200/70 dark:border-zinc-800/80 z-30">
+            <div id="tx-mobile-action-bar" class="hidden shrink-0 gap-3 px-4 pt-2.5 bg-[#F5F5F7]/95 dark:bg-[#0D0D0F]/95 backdrop-blur-md border-t border-zinc-200/70 dark:border-zinc-800/80 z-30">
               <button onclick="openTxSheet('out')" class="flex-1 orange-btn rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-white active:scale-95 transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg> Pengeluaran</button>
               <button onclick="openTxSheet('in')" class="flex-1 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10M8 17h9V8"/></svg> Pemasukan</button>
             </div>
@@ -1372,7 +1437,7 @@
           </div>
 
           <button type="button" onclick="window.openNotePopup(null)" title="Tambah Catatan" aria-label="Tambah Catatan"
-            class="fixed right-5 bottom-24 z-30 w-14 h-14 rounded-full orange-btn text-white flex items-center justify-center active:scale-95 transition shadow-xl">
+            class="desktop-only-block fixed right-5 bottom-8 z-30 w-14 h-14 rounded-full bg-emerald-500 text-white items-center justify-center active:scale-95 transition shadow-xl">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
             </svg>
@@ -1488,6 +1553,14 @@
           <span>Setting</span>
         </button>
       </nav>
+      <button type="button" id="mobile-fab-btn" onclick="window.onMobileFabClick()" aria-label="Tambah Transaksi" title="Tambah Transaksi">
+        <svg id="mobile-fab-icon-plus" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+        <svg id="mobile-fab-icon-note" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+        </svg>
+      </button>
     </div>
 
     <!-- ==================== MODAL: BUAT EVENT BARU ==================== -->
@@ -1514,11 +1587,23 @@
 
     <!-- ==================== MODAL: INPUT / EDIT TRANSAKSI ==================== -->
     <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4" onclick="if (event.target === this) window.closeTxSheet()">
-      <div class="tx-sheet-panel w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92vh] overflow-y-auto no-scrollbar" role="document" onclick="event.stopPropagation()">
+      <div class="tx-sheet-panel w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92vh] overflow-y-auto no-scrollbar" role="document" onclick="event.stopPropagation(); if(!event.target.closest('#sheet-event-btn')) document.getElementById('sheet-event-dropdown')?.classList.add('hidden');">
         <div class="native-sheet-handle" aria-hidden="true"><span></span></div>
-        <div class="flex items-center justify-between mb-3">
-          <span id="sheet-title" class="text-sm font-bold text-orange-500">Tambah Pengeluaran</span>
-          <button onclick="closeTxSheet()" class="text-zinc-400 text-sm px-2 py-1">Batal</button>
+        <div class="flex items-center justify-between mb-2 relative">
+          <div class="min-w-0">
+            <button type="button" id="sheet-event-btn" onclick="window.toggleSheetEventDropdown(event)" class="inline-flex items-center gap-1 text-xs font-bold text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800/90 hover:bg-zinc-200/80 dark:hover:bg-zinc-700 px-2.5 py-1 rounded-full transition max-w-[240px]">
+              <span id="sheet-event-name" class="truncate">Pilih Event</span>
+              <svg class="w-3.5 h-3.5 shrink-0 opacity-70" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <div id="sheet-event-dropdown" class="hidden absolute left-0 top-9 z-40 w-64 max-h-52 overflow-y-auto surface-card rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-700 py-1.5 text-xs"></div>
+          </div>
+          <span id="sheet-title" class="hidden"></span>
+          <button onclick="closeTxSheet()" class="text-zinc-400 text-xs font-semibold px-2 py-1">Batal</button>
+        </div>
+
+        <div id="sheet-type-tabs" class="grid grid-cols-2 gap-1 bg-zinc-100 dark:bg-zinc-800/90 p-1 rounded-2xl mb-3">
+          <button type="button" id="sheet-tab-out" onclick="window.switchTxSheetType('out')" class="tx-seg-btn is-active-out py-2 rounded-xl text-xs font-bold">Pengeluaran</button>
+          <button type="button" id="sheet-tab-in" onclick="window.switchTxSheetType('in')" class="tx-seg-btn py-2 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-400">Pemasukan</button>
         </div>
 
         <input id="tx-category" type="text" placeholder="Pilih atau ketik nama item / kategori..." class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500 mb-2" />
@@ -2116,28 +2201,31 @@
 
     function setMobileNavHidden(hidden) {
       const nav = document.getElementById('mobile-bottom-nav');
-      const txContent = document.getElementById('tx-active-content');
-      const canHide = activeTab === 'transaksi' || activeTab === 'note';
-      const shouldHide = Boolean(hidden && canHide);
-      nav?.classList.toggle('nav-hidden-on-scroll', shouldHide);
-      txContent?.classList.toggle('tx-actions-docked', shouldHide && activeTab === 'transaksi');
+      nav?.classList.toggle('nav-collapsed', Boolean(hidden));
     }
 
     let lastWindowScrollTop = 0;
     function handleNavHideOnScroll(top) {
       const delta = top - lastWindowScrollTop;
-      if (activeTab === 'transaksi' || activeTab === 'note') {
-        if (top <= 14) setMobileNavHidden(false);
-        else if (delta > 6) setMobileNavHidden(true);
-        else if (delta < -5) setMobileNavHidden(false);
-      }
+      if (top <= 14) setMobileNavHidden(false);
+      else if (delta > 6) setMobileNavHidden(true);
+      else if (delta < -5) setMobileNavHidden(false);
       lastWindowScrollTop = top;
     }
+    eventScrollEl?.addEventListener('scroll', () => {
+      if (!isDesktopMode()) handleNavHideOnScroll(eventScrollEl.scrollTop);
+    }, { passive: true });
     txListScrollEl?.addEventListener('scroll', () => {
       if (!isDesktopMode()) handleNavHideOnScroll(txListScrollEl.scrollTop);
     }, { passive: true });
+    document.getElementById('summary-scroll-area')?.addEventListener('scroll', (e) => {
+      if (!isDesktopMode()) handleNavHideOnScroll(e.currentTarget.scrollTop);
+    }, { passive: true });
     noteScrollEl?.addEventListener('scroll', () => {
       if (!isDesktopMode()) handleNavHideOnScroll(noteScrollEl.scrollTop);
+    }, { passive: true });
+    document.querySelector('#tab-setting > div')?.addEventListener('scroll', (e) => {
+      if (!isDesktopMode()) handleNavHideOnScroll(e.currentTarget.scrollTop);
     }, { passive: true });
     window.addEventListener('scroll', () => {
       if (!isDesktopMode()) return;
@@ -2197,6 +2285,18 @@
       lastWindowScrollTop = 0;
       eventTab?.classList.remove('event-compact');
       txActiveContent?.classList.remove('tx-compact');
+
+      const fabBtn = document.getElementById('mobile-fab-btn');
+      const fabPlus = document.getElementById('mobile-fab-icon-plus');
+      const fabNote = document.getElementById('mobile-fab-icon-note');
+      if (fabBtn && fabPlus && fabNote) {
+        const isNote = tab === 'note';
+        fabBtn.classList.toggle('fab-note-mode', isNote);
+        fabPlus.classList.toggle('hidden', isNote);
+        fabNote.classList.toggle('hidden', !isNote);
+        fabBtn.setAttribute('aria-label', isNote ? 'Tambah Catatan' : 'Tambah Transaksi');
+        fabBtn.title = isNote ? 'Tambah Catatan' : 'Tambah Transaksi';
+      }
 
       if (tab === 'summary') {
         renderSummaryTab();
@@ -3490,18 +3590,98 @@
       saveBtn.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi';
     }
 
-    window.openTxSheet = function(type) {
-      if (!currentEventId) return showToast('Pilih event terlebih dahulu');
-      if (isCurrentEventClosed()) return showToast('Laporan akun Anda sudah ditutup (Closed)');
-      editingTxId = null; currentTxType = type; rawAmount = '';
+    let sheetTargetEventId = null;
+
+    function updateSheetEventLabel() {
+      const nameEl = document.getElementById('sheet-event-name');
+      if (!nameEl) return;
+      const ev = events.find(e => e.id === sheetTargetEventId);
+      nameEl.textContent = ev ? ev.name : 'Pilih Event';
+    }
+
+    function renderSheetEventDropdown() {
+      const dd = document.getElementById('sheet-event-dropdown');
+      if (!dd) return;
+      if (!events.length) {
+        dd.innerHTML = `<div class="px-3.5 py-2.5 text-zinc-500">Belum ada event</div>`;
+        return;
+      }
+      dd.innerHTML = events.map(ev => {
+        const active = ev.id === sheetTargetEventId;
+        const closed = !isAdmin() && isEventClosedForUser(ev.id, currentUser?.uid);
+        return `
+          <button type="button" onclick="window.selectSheetEvent('${ev.id}')" class="w-full text-left px-3.5 py-2 flex items-center justify-between gap-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition ${active ? 'text-orange-600 dark:text-orange-400 font-bold' : 'text-zinc-800 dark:text-zinc-200 font-medium'}">
+            <span class="truncate">${escapeHtml(ev.name)}</span>
+            ${closed ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 shrink-0">Closed</span>' : (active ? '<span class="text-[10px] shrink-0">✓</span>' : '')}
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.toggleSheetEventDropdown = function(e) {
+      e?.stopPropagation();
+      const dd = document.getElementById('sheet-event-dropdown');
+      if (!dd) return;
+      renderSheetEventDropdown();
+      dd.classList.toggle('hidden');
+    };
+
+    window.selectSheetEvent = function(evId) {
+      sheetTargetEventId = evId;
+      updateSheetEventLabel();
+      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
+    };
+
+    window.switchTxSheetType = function(type) {
+      currentTxType = type;
+      const tabOut = document.getElementById('sheet-tab-out');
+      const tabIn = document.getElementById('sheet-tab-in');
+      if (tabOut && tabIn) {
+        if (type === 'in') {
+          tabIn.className = 'tx-seg-btn is-active-in py-2 rounded-xl text-xs font-bold';
+          tabOut.className = 'tx-seg-btn py-2 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-400';
+        } else {
+          tabOut.className = 'tx-seg-btn is-active-out py-2 rounded-xl text-xs font-bold';
+          tabIn.className = 'tx-seg-btn py-2 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-400';
+        }
+      }
+      applySheetTheme(type, Boolean(editingTxId));
+      renderSheetChips(type);
+    };
+
+    window.onMobileFabClick = function() {
+      if (activeTab === 'note') {
+        window.openNotePopup(null);
+      } else {
+        window.openTxSheet('out');
+      }
+    };
+
+    function showTxSheetAnimated() {
+      const overlay = document.getElementById('sheet-tx');
+      if (!overlay) return;
+      overlay.classList.remove('hidden', 'sheet-closing');
+      void overlay.offsetWidth;
+      overlay.classList.add('sheet-opening');
+    }
+
+    window.openTxSheet = function(type = 'out') {
+      sheetTargetEventId = currentEventId || null;
+      if (sheetTargetEventId && !isAdmin() && isEventClosedForUser(sheetTargetEventId, currentUser?.uid)) {
+        return showToast('Laporan akun Anda sudah ditutup (Closed)');
+      }
+      editingTxId = null;
+      rawAmount = '';
       selectedNotaFile = null; existingNotaUrl = '';
       document.getElementById('nota-file-input').value = '';
+      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
       updateNotaUI();
+      updateSheetEventLabel();
       const amountInput = document.getElementById('tx-amount-input');
       if (amountInput) amountInput.value = '';
       document.getElementById('tx-category').value = '';
-      applySheetTheme(type, false); renderSheetChips(type);
-      document.getElementById('sheet-tx').classList.remove('hidden');
+      window.switchTxSheetType(type || 'out');
+      showTxSheetAnimated();
     };
 
     window.editTx = function(txId) {
@@ -3517,16 +3697,27 @@
       const amountInput = document.getElementById('tx-amount-input');
       if (amountInput) amountInput.value = formatAmountInput(String(tx.amount));
       document.getElementById('tx-category').value = tx.category;
-      applySheetTheme(tx.type, true); renderSheetChips(tx.type);
-      document.getElementById('sheet-tx').classList.remove('hidden');
+      sheetTargetEventId = currentEventId;
+      updateSheetEventLabel();
+      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
+      window.switchTxSheetType(tx.type);
+      showTxSheetAnimated();
     };
 
     window.closeTxSheet = () => {
       editingTxId = null; selectedNotaFile = null;
+      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
       const txOverlay = document.getElementById('sheet-tx');
+      if (!txOverlay || txOverlay.classList.contains('hidden')) return;
       const active = document.activeElement;
-      if (active && txOverlay?.contains(active) && typeof active.blur === 'function') active.blur();
-      txOverlay?.classList.add('hidden');
+      if (active && txOverlay.contains(active) && typeof active.blur === 'function') active.blur();
+      txOverlay.classList.remove('sheet-opening');
+      txOverlay.classList.add('sheet-closing');
+      clearTimeout(window._sheetCloseTimer);
+      window._sheetCloseTimer = setTimeout(() => {
+        txOverlay.classList.add('hidden');
+        txOverlay.classList.remove('sheet-closing');
+      }, 230);
     };
     window.selectChip = (cat) => { document.getElementById('tx-category').value = cat; };
     function formatAmountInput(digits) {
@@ -3564,10 +3755,12 @@
       if (amount <= 0) return showToast('Masukkan nominal dulu');
       if (!category) return showToast('Pilih atau ketik kategori');
 
-      const ev = events.find(e => e.id === currentEventId);
-      if (!ev) return;
+      const targetEventId = sheetTargetEventId || currentEventId;
+      if (!targetEventId) return showToast('Pilih event terlebih dahulu');
+      const ev = events.find(e => e.id === targetEventId);
+      if (!ev) return showToast('Event tidak ditemukan');
 
-      if (isCurrentEventClosed()) {
+      if (!isAdmin() && isEventClosedForUser(targetEventId, currentUser?.uid)) {
         return showToast('Laporan sudah dikunci (Closed). Crew tidak bisa mengubah transaksi.');
       }
 
@@ -3592,7 +3785,7 @@
 
       btn.textContent = 'Menyimpan...';
       try {
-        const txCol = collection(db, 'events', currentEventId, 'transactions');
+        const txCol = collection(db, 'events', targetEventId, 'transactions');
         if (editingTxId) {
           await updateDoc(doc(txCol, editingTxId), { category, amount, receiptUrl });
         } else {
