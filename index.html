@@ -952,65 +952,93 @@
       overscroll-behavior-y: contain;
     }
 
-    /* === DESKTOP SIDEBAR CONNECTED ACTIVE TAB === */
+    /* === DESKTOP SIDEBAR GLASSMORPHISM === */
     .app-shell.desktop-mode #desktop-sidebar {
-      padding-right: 0 !important;
-      border-right: 0 !important;
+      background: rgba(255, 255, 255, 0.72) !important;
+      backdrop-filter: blur(24px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+      border-right: 1px solid rgba(24, 24, 27, 0.08) !important;
+      box-shadow: 4px 0 28px rgba(0, 0, 0, 0.04) !important;
+      color: #18181B !important;
+      padding: 1.25rem !important;
     }
-    .app-shell.desktop-mode #desktop-sidebar > div:first-child {
-      padding-right: 1.25rem;
+    html.dark .app-shell.desktop-mode #desktop-sidebar {
+      background: rgba(22, 22, 26, 0.72) !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+      box-shadow: 4px 0 32px rgba(0, 0, 0, 0.35) !important;
+      color: #F4F4F5 !important;
     }
     .app-shell.desktop-mode #desktop-sidebar .side-nav-group {
-      margin-right: -1.25rem;
-      padding-right: 0;
+      margin-right: 0 !important;
+      padding-right: 0 !important;
     }
     .app-shell.desktop-mode #desktop-sidebar .side-nav-btn {
       position: relative;
-      border-radius: 16px 0 0 16px;
-      padding-right: 1.25rem;
-      transition: background-color 0.22s ease, color 0.22s ease, transform 0.18s ease;
+      border-radius: 14px !important;
+      padding: 0.65rem 0.9rem !important;
+      color: #52525B !important;
+      background: transparent;
+      border: 1px solid transparent;
+      transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
     }
-    .app-shell.desktop-mode #desktop-sidebar .side-nav-btn-active {
-      background-color: #F5F5F7 !important;
+    html.dark .app-shell.desktop-mode #desktop-sidebar .side-nav-btn {
+      color: #A1A1AA !important;
+    }
+    .app-shell.desktop-mode #desktop-sidebar .side-nav-btn:hover:not(.side-nav-btn-active) {
+      background: rgba(24, 24, 27, 0.05) !important;
       color: #18181B !important;
-      border: 0 !important;
-      box-shadow: none !important;
-      border-radius: 18px 0 0 18px !important;
-      margin-right: 0 !important;
-      z-index: 2;
     }
-    html.dark .app-shell.desktop-mode #desktop-sidebar .side-nav-btn-active {
-      background-color: #0D0D0F !important;
+    html.dark .app-shell.desktop-mode #desktop-sidebar .side-nav-btn:hover:not(.side-nav-btn-active) {
+      background: rgba(255, 255, 255, 0.08) !important;
       color: #F4F4F5 !important;
     }
-    /* Subtle inverse corner curves on desktop sidebar active tab */
+    .app-shell.desktop-mode #desktop-sidebar .side-nav-btn-active {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.92) 0%, rgba(234, 88, 12, 0.96) 100%) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow: 0 8px 20px -6px rgba(234, 88, 12, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      border-radius: 14px !important;
+    }
+    html.dark .app-shell.desktop-mode #desktop-sidebar .side-nav-btn-active {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.88) 0%, rgba(234, 88, 12, 0.92) 100%) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      box-shadow: 0 8px 22px -6px rgba(234, 88, 12, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    }
     .app-shell.desktop-mode #desktop-sidebar .side-nav-btn-active::before,
     .app-shell.desktop-mode #desktop-sidebar .side-nav-btn-active::after {
-      content: '';
-      position: absolute;
-      right: 0;
-      width: 18px;
-      height: 18px;
-      pointer-events: none;
+      display: none !important;
+      content: none !important;
     }
-    .app-shell.desktop-mode #desktop-sidebar .side-nav-btn-active::before {
-      top: -18px;
-      border-bottom-right-radius: 18px;
-      box-shadow: 6px 6px 0 6px #F5F5F7;
+    .app-shell.desktop-mode #desktop-sidebar .bg-white\/\[0\.06\] {
+      background: rgba(24, 24, 27, 0.04) !important;
+      border-color: rgba(24, 24, 27, 0.08) !important;
     }
-    .app-shell.desktop-mode #desktop-sidebar .side-nav-btn-active::after {
-      bottom: -18px;
-      border-top-right-radius: 18px;
-      box-shadow: 6px -6px 0 6px #F5F5F7;
+    html.dark .app-shell.desktop-mode #desktop-sidebar .bg-white\/\[0\.06\] {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
     }
-    html.dark .app-shell.desktop-mode #desktop-sidebar .side-nav-btn-active::before {
-      box-shadow: 6px 6px 0 6px #0D0D0F;
+    .app-shell.desktop-mode #desktop-sidebar .border-t.border-white\/10 {
+      border-color: rgba(24, 24, 27, 0.08) !important;
     }
-    html.dark .app-shell.desktop-mode #desktop-sidebar .side-nav-btn-active::after {
-      box-shadow: 6px -6px 0 6px #0D0D0F;
+    html.dark .app-shell.desktop-mode #desktop-sidebar .border-t.border-white\/10 {
+      border-color: rgba(255, 255, 255, 0.1) !important;
     }
-    .app-shell.desktop-mode #desktop-sidebar > div:last-child {
-      padding-right: 1.25rem;
+
+    /* === MOBILE FIXED HERO FOR SUMMARY, NOTE, SETTING === */
+    #app:not(.desktop-mode) #summary-fixed-header,
+    #app:not(.desktop-mode) #note-fixed-header,
+    #app:not(.desktop-mode) #setting-fixed-header {
+      position: relative !important;
+      top: auto !important;
+      flex-shrink: 0 !important;
+    }
+    #app:not(.desktop-mode) #setting-scroll-area {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
     }
 
     /* === MOBILE NOTA BOTTOM SHEET === */
@@ -1484,7 +1512,7 @@
 
         <!-- ===== TAB 3: SUMMARY ===== -->
         <section id="tab-summary" class="hidden flex-1 flex flex-col">
-          <div id="summary-scroll-area" data-pull-refresh="true" class="flex-1 px-4 desktop-inner-pad safe-top pb-28 main-scroll-pad space-y-4">
+          <div id="summary-fixed-header" class="px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20 shrink-0">
             <div class="hero-gradient rounded-[28px] p-5 text-white flex items-center justify-between gap-3">
               <div>
                 <p class="text-[10px] font-bold uppercase tracking-widest text-white/75">Reimburse & Operasional</p>
@@ -1499,7 +1527,9 @@
                 </svg>
               </button>
             </div>
+          </div>
 
+          <div id="summary-scroll-area" data-pull-refresh="true" class="flex-1 px-4 desktop-inner-pad pt-2 pb-28 main-scroll-pad space-y-4">
             <div class="summary-grid flex flex-col gap-4">
               <div class="rounded-3xl bg-rose-500/[0.06] border border-rose-500/25 p-4 flex flex-col">
                 <div class="flex items-center justify-between mb-3">
@@ -1522,7 +1552,7 @@
 
         <!-- ===== TAB 3B: NOTE (PRIVAT PER AKUN - 3 KOLOM DESKTOP) ===== -->
         <section id="tab-note" class="hidden flex-1 flex flex-col relative">
-          <div id="note-scroll-area" data-pull-refresh="true" class="flex-1 px-4 desktop-inner-pad safe-top pb-36 main-scroll-pad space-y-4">
+          <div id="note-fixed-header" class="px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20 shrink-0">
             <div class="hero-gradient rounded-[28px] p-5 text-white flex items-center justify-between gap-3">
               <div>
                 <p class="text-[10px] font-bold uppercase tracking-widest text-white/75">Catatan Pribadi</p>
@@ -1531,7 +1561,9 @@
               </div>
               <span class="glass-pill text-[10px] font-bold px-3 py-1 rounded-full shrink-0">Privat</span>
             </div>
+          </div>
 
+          <div id="note-scroll-area" data-pull-refresh="true" class="flex-1 px-4 desktop-inner-pad pt-2 pb-36 main-scroll-pad space-y-4">
             <div id="note-list" class="note-cards-grid space-y-2.5">
               <div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-xs">Memuat catatan...</div>
             </div>
@@ -1547,7 +1579,7 @@
 
         <!-- ===== TAB 4: SETTING ===== -->
         <section id="tab-setting" class="hidden flex-1 flex flex-col">
-          <div class="flex-1 px-4 desktop-inner-pad safe-top pb-28 main-scroll-pad space-y-4">
+          <div id="setting-fixed-header" class="px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20 shrink-0">
             <div class="hero-gradient rounded-[28px] p-5 text-white">
               <h1 class="text-xl font-bold tracking-tight mb-4">Pengaturan</h1>
               <div class="flex items-center gap-3.5 glass-pill rounded-2xl p-3.5">
@@ -1560,7 +1592,9 @@
                 <span id="set-role-badge" class="bg-white text-zinc-900 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shrink-0">Crew</span>
               </div>
             </div>
+          </div>
 
+          <div id="setting-scroll-area" class="flex-1 px-4 desktop-inner-pad pt-2 pb-28 main-scroll-pad space-y-4">
             <div>
               <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 px-1 mb-2">Tampilan & Aplikasi</h2>
               <div class="surface-card rounded-3xl overflow-hidden divide-y divide-zinc-200/70 dark:divide-zinc-800">
