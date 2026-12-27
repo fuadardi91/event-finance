@@ -936,62 +936,23 @@
       background-color: #0D0D0F;
     }
 
-    /* === APP SHELL FIXED HERO (MOBILE MODE, 100dvh FLEXBOX; SETTING SCROLLABLE) === */
+    /* === APP SHELL NORMAL FLOW (NO 100dvh / overflow:hidden LOCK) === */
     #app:not(.desktop-mode) {
-      height: 100dvh;
-      max-height: 100dvh;
-      overflow: hidden;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
-    #app:not(.desktop-mode) #main-shell {
-      min-height: 0;
-      height: 100%;
-      overflow: hidden;
-    }
-    #app:not(.desktop-mode) #main-shell > .flex-1 {
-      min-height: 0;
-      height: 100%;
-      overflow: hidden;
-    }
-    #app:not(.desktop-mode) #tab-event,
-    #app:not(.desktop-mode) #tab-transaksi,
-    #app:not(.desktop-mode) #tx-active-content,
-    #app:not(.desktop-mode) #tx-scroll-area,
-    #app:not(.desktop-mode) #tab-summary,
-    #app:not(.desktop-mode) #tab-note {
-      min-height: 0;
-      height: 100%;
-      overflow: hidden;
-    }
-    #app:not(.desktop-mode) #tab-setting {
-      min-height: 0;
-      height: 100%;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
-    }
     #app:not(.desktop-mode) #event-mobile-header,
     #app:not(.desktop-mode) #tx-fixed-header {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 20;
+    }
+    #app:not(.desktop-mode) #summary-fixed-header,
+    #app:not(.desktop-mode) #note-fixed-header,
+    #app:not(.desktop-mode) #setting-fixed-header {
       position: relative !important;
       top: auto !important;
-      flex-shrink: 0 !important;
-    }
-    #app:not(.desktop-mode) #event-scroll-area,
-    #app:not(.desktop-mode) #tx-list-scroll-area,
-    #app:not(.desktop-mode) #tx-empty-state,
-    #app:not(.desktop-mode) #summary-scroll-area,
-    #app:not(.desktop-mode) #note-scroll-area {
-      flex: 1 1 0%;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
-    }
-    #app:not(.desktop-mode) #tab-setting > div {
-      flex: none;
-      min-height: 0;
-      overflow-y: visible;
     }
 
     /* === DESKTOP SIDEBAR GLASSMORPHISM === */
@@ -2177,17 +2138,11 @@
       }
     }
 
-    eventScrollEl?.addEventListener('scroll', () => {
-      if (!isDesktopMode()) handleEventCompactScroll(eventScrollEl.scrollTop);
-    }, { passive: true });
-    txListScrollEl?.addEventListener('scroll', () => {
-      if (!isDesktopMode()) handleTxCompactScroll(txListScrollEl.scrollTop);
-    }, { passive: true });
     window.addEventListener('scroll', () => {
-      if (!isDesktopMode()) return;
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       handleTxCompactScroll(y);
       handleEventCompactScroll(y);
+      if (!isDesktopMode()) handleNavHideOnScroll(y);
     }, { passive: true });
 
     function getFirstName(name) {
@@ -2491,10 +2446,7 @@
     document.getElementById('tab-setting')?.addEventListener('scroll', (e) => {
       if (!isDesktopMode()) handleNavHideOnScroll(e.currentTarget.scrollTop);
     }, { passive: true });
-    window.addEventListener('scroll', () => {
-      if (!isDesktopMode()) return;
-      handleNavHideOnScroll(window.scrollY || document.documentElement.scrollTop || 0);
-    }, { passive: true });
+
 
     function initializeMobileNavigationBehaviors() {
       ['event-scroll-area', 'tx-empty-state', 'tx-list-scroll-area', 'summary-scroll-area', 'note-scroll-area'].forEach(id => {
