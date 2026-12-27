@@ -1574,6 +1574,7 @@
                       <div id="share-menu" class="hidden absolute right-0 top-11 z-30 w-48 surface-card text-zinc-900 dark:text-zinc-100 rounded-2xl shadow-2xl overflow-hidden text-xs">
                         <button onclick="copyWhatsAppReport()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 19.5 1-3M8 9.5c.5 2.8 3.7 5.8 6.5 6.5l1.5-1.5-2.5-1.5-1.2 1c-1.2-.6-2.3-1.7-2.9-2.9l1-1.2L8.9 7 7.5 8.5z"/></svg> Share ke WA</button>
                         <button id="btn-notify-finance-wa" onclick="window.notifyFinanceWhatsApp()" class="hidden w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold text-emerald-600 dark:text-emerald-400 border-t border-zinc-200/70 dark:border-zinc-800"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 20l1.9-4.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 9.5c.5 2 2 3.5 4 4"/></svg> Kabari Admin</button>
+                        <button id="btn-move-report" onclick="window.openMoveReportModal()" class="hidden w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold text-orange-600 dark:text-orange-400 border-t border-zinc-200/70 dark:border-zinc-800"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg> Pindah Laporan</button>
                         <button onclick="exportXLSX()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/><path d="m11 11 2 6m0-6-2 6"/></svg> Export XLSX</button>
                         <button onclick="exportCSV()" class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2 font-semibold border-t border-zinc-200/70 dark:border-zinc-800"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5m0 15h17"/><rect x="7" y="12" width="3" height="5" rx=".5"/><rect x="13" y="8" width="3" height="9" rx=".5"/><rect x="19" y="4" width="2" height="13" rx=".5"/></svg> Export CSV</button>
                       </div>
@@ -1914,6 +1915,29 @@
       </div>
     </div>
 
+    <!-- ==================== MODAL: PINDAH LAPORAN ==================== -->
+    <div id="modal-move-report" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4" onclick="if (event.target === this) window.closeMoveReportModal()">
+      <div class="w-full max-w-md surface-card rounded-[28px] p-5 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+        <h3 class="text-base font-bold mb-1">Pindah Laporan</h3>
+        <p id="move-report-source-info" class="text-xs text-zinc-500 dark:text-zinc-400 mb-3">Dari: -</p>
+
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Event Tujuan</label>
+        <select id="move-target-event" class="w-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-3.5 py-3 text-sm mb-3 focus:outline-none focus:border-orange-500"></select>
+
+        <label class="flex items-center gap-2.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 mb-4 cursor-pointer">
+          <input id="move-delete-source" type="checkbox" checked class="w-4 h-4 accent-orange-500 rounded" />
+          <span>Hapus transaksi di event asal setelah dipindah (uncheck untuk duplikat saja)</span>
+        </label>
+
+        <p id="move-report-progress" class="text-[11px] text-orange-600 dark:text-orange-400 font-semibold mb-3 hidden"></p>
+
+        <div class="flex gap-2.5">
+          <button type="button" onclick="window.closeMoveReportModal()" id="btn-cancel-move-report" class="flex-1 bg-zinc-200 dark:bg-zinc-800 py-3 rounded-2xl text-sm font-semibold">Batal</button>
+          <button type="button" onclick="window.executeMoveReport()" id="btn-confirm-move-report" class="flex-1 orange-btn text-white py-3 rounded-2xl text-sm font-bold">Pindah Sekarang</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ==================== MODAL: INPUT / EDIT TRANSAKSI ==================== -->
     <div id="sheet-tx" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4" onclick="if (event.target === this) window.closeTxSheet()">
       <div class="tx-sheet-panel w-full max-w-md surface-card rounded-[28px] p-4 max-h-[92vh] overflow-y-auto no-scrollbar" role="document" onclick="event.stopPropagation(); if(!event.target.closest('#sheet-event-btn')) document.getElementById('sheet-event-dropdown')?.classList.add('hidden');">
@@ -2168,11 +2192,18 @@
       return digits;
     }
 
+    function syncMoveReportButton() {
+      const btn = document.getElementById('btn-move-report');
+      if (!btn) return;
+      btn.classList.toggle('hidden', !(isAdmin() && Boolean(currentEventId)));
+    }
+
     function syncShareNotifyButton() {
       const btn = document.getElementById('btn-notify-finance-wa');
       if (!btn) return;
       const showForCrewClosed = Boolean(currentUser) && !isAdmin() && Boolean(currentEventId) && isCurrentEventClosed();
       btn.classList.toggle('hidden', !showForCrewClosed);
+      syncMoveReportButton();
     }
 
     function subscribeFinanceConfig() {
@@ -4058,6 +4089,132 @@
       syncShareNotifyButton();
       switchTab('transaksi');
       showToast('Event dihapus');
+    };
+
+    async function duplicateNotaInDrive(receiptUrl, targetEventName, fileName) {
+      const fileId = extractDriveFileId(receiptUrl);
+      if (!fileId) return receiptUrl;
+
+      const res = await fetch(DRIVE_UPLOAD_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'copy',
+          fileId,
+          sourceUrl: receiptUrl,
+          targetEventName,
+          fileName
+        })
+      });
+      const json = JSON.parse(await res.text());
+      if (!json.ok || !json.url) {
+        throw new Error(json.error || 'Gagal menduplikasi nota di Drive');
+      }
+      return json.url;
+    }
+
+    window.openMoveReportModal = function() {
+      if (!isAdmin()) return showToast('Hanya Admin yang dapat memindahkan laporan');
+      if (!currentEventId) return showToast('Pilih event terlebih dahulu');
+
+      const sourceEv = events.find(e => e.id === currentEventId);
+      const targets = events.filter(e => e.id !== currentEventId);
+      if (!targets.length) return showToast('Belum ada event tujuan lain');
+
+      document.getElementById('share-menu')?.classList.add('hidden');
+      document.getElementById('move-report-source-info').textContent =
+        `Dari: ${sourceEv?.name || '-'} (${currentTransactions.length} transaksi)`;
+
+      const sel = document.getElementById('move-target-event');
+      sel.innerHTML = targets.map(ev => `<option value="${ev.id}">${escapeHtml(ev.name)}</option>`).join('');
+
+      const prog = document.getElementById('move-report-progress');
+      prog.classList.add('hidden');
+      prog.textContent = '';
+
+      document.getElementById('modal-move-report').classList.remove('hidden');
+    };
+
+    window.closeMoveReportModal = function() {
+      document.getElementById('modal-move-report')?.classList.add('hidden');
+    };
+
+    window.executeMoveReport = async function() {
+      if (!isAdmin() || !currentEventId) return;
+
+      const targetEventId = document.getElementById('move-target-event')?.value;
+      const deleteSource = Boolean(document.getElementById('move-delete-source')?.checked);
+      const sourceEv = events.find(e => e.id === currentEventId);
+      const targetEv = events.find(e => e.id === targetEventId);
+      if (!sourceEv || !targetEv || targetEventId === currentEventId) {
+        return showToast('Pilih event tujuan yang valid');
+      }
+
+      const sourceCol = collection(db, 'events', currentEventId, 'transactions');
+      const snap = await getDocs(sourceCol);
+      const sourceTxDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!sourceTxDocs.length) return showToast('Tidak ada transaksi untuk dipindahkan');
+
+      const confirmMsg = deleteSource
+        ? `Pindahkan ${sourceTxDocs.length} transaksi beserta duplikat nota dari "${sourceEv.name}" ke "${targetEv.name}"? Data di event asal akan dihapus.`
+        : `Salin ${sourceTxDocs.length} transaksi beserta duplikat nota dari "${sourceEv.name}" ke "${targetEv.name}"?`;
+      if (!confirm(confirmMsg)) return;
+
+      const btnConfirm = document.getElementById('btn-confirm-move-report');
+      const btnCancel = document.getElementById('btn-cancel-move-report');
+      const prog = document.getElementById('move-report-progress');
+      btnConfirm.disabled = true;
+      btnCancel.disabled = true;
+      prog.classList.remove('hidden');
+
+      const targetCol = collection(db, 'events', targetEventId, 'transactions');
+      let movedCount = 0;
+
+      try {
+        for (let i = 0; i < sourceTxDocs.length; i++) {
+          const tx = sourceTxDocs[i];
+          prog.textContent = `Memproses ${i + 1}/${sourceTxDocs.length}: ${tx.category || 'Transaksi'}...`;
+
+          let newReceiptUrl = tx.receiptUrl || '';
+          if (tx.receiptUrl) {
+            const safeCat = String(tx.category || 'nota').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
+            newReceiptUrl = await duplicateNotaInDrive(
+              tx.receiptUrl,
+              targetEv.name,
+              `${safeCat}_moved_${Date.now()}.jpg`
+            );
+          }
+
+          await addDoc(targetCol, {
+            type: tx.type || 'out',
+            category: tx.category || '-',
+            amount: Number(tx.amount || 0),
+            date: tx.date || new Date().toISOString().split('T')[0],
+            receiptUrl: newReceiptUrl,
+            ownerId: tx.ownerId || currentUser.uid,
+            ownerName: tx.ownerName || currentUser.displayName || currentUser.email,
+            createdAt: tx.createdAt || Date.now(),
+            movedFromEventId: currentEventId,
+            movedAt: Date.now()
+          });
+
+          if (deleteSource) {
+            await deleteDoc(doc(sourceCol, tx.id));
+          }
+          movedCount++;
+        }
+
+        await fetchEventBalances();
+        window.closeMoveReportModal();
+        showToast(`${deleteSource ? 'Dipindahkan' : 'Disalin'} ${movedCount} transaksi ke "${targetEv.name}"`);
+      } catch (err) {
+        console.error('Move report error:', err);
+        showToast(err.message || `Gagal memindah laporan (${movedCount}/${sourceTxDocs.length} selesai)`);
+      } finally {
+        btnConfirm.disabled = false;
+        btnCancel.disabled = false;
+      }
     };
 
     window.toggleShareMenu = () => {
