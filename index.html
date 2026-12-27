@@ -621,6 +621,10 @@
     .desktop-mode .tx-top-grid.crew-only {
       grid-template-columns: 1.6fr 0.8fr;
     }
+    .desktop-mode .tx-top-grid.crew-only #tx-desktop-chart-box,
+    .desktop-mode #tx-desktop-chart-box.hidden {
+      display: none !important;
+    }
     .desktop-mode .tx-cards-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0.625rem;
@@ -4739,8 +4743,8 @@
     }
     window.renderNotes = renderNotes;
 
-    // === GRABBER SWIPE-TO-CLOSE FOR BOTTOM SHEETS ===
-    function attachGrabberClose(sheetSelector, backdropSelector, onClose) {
+    // === GRABBER SWIPE-TO-CLOSE FOR BOTTOM SHEETS (NO FLICKER) ===
+    function attachGrabberClose(sheetSelector, backdropSelector, onInstantHide) {
       const sheet = document.querySelector(sheetSelector);
       const backdrop = document.querySelector(backdropSelector);
       if (!sheet) return;
@@ -4757,13 +4761,12 @@
         startY = clientY;
         deltaY = 0;
         dragging = true;
+        sheet.style.willChange = 'transform';
+        sheet.style.transition = 'none';
         if (backdrop) {
-          backdrop.classList.remove('sheet-opening');
-          backdrop.style.animation = 'none';
+          backdrop.style.willChange = 'opacity';
           backdrop.style.transition = 'none';
         }
-        sheet.style.animation = 'none';
-        sheet.style.transition = 'none';
       }
 
       function moveDrag(clientY) {
@@ -4771,7 +4774,18 @@
         deltaY = Math.max(0, clientY - startY);
         sheet.style.transform = `translate3d(0, ${deltaY}px, 0)`;
         if (backdrop) {
-          backdrop.style.opacity = Math.max(0.2, 1 - deltaY / 300);
+          backdrop.style.opacity = String(Math.max(0.15, 1 - deltaY / 320));
+        }
+      }
+
+      function resetInlineStyles() {
+        sheet.style.transform = '';
+        sheet.style.transition = '';
+        sheet.style.willChange = '';
+        if (backdrop) {
+          backdrop.style.opacity = '';
+          backdrop.style.transition = '';
+          backdrop.style.willChange = '';
         }
       }
 
@@ -4779,41 +4793,28 @@
         if (!dragging) return;
         dragging = false;
 
-        sheet.style.transition = 'transform 0.25s cubic-bezier(0.32, 0.72, 0, 1)';
-        if (backdrop) backdrop.style.transition = 'opacity 0.25s ease-out';
+        sheet.style.transition = 'transform 0.22s cubic-bezier(0.32, 0.72, 0, 1)';
+        if (backdrop) backdrop.style.transition = 'opacity 0.22s ease-out';
 
         if (deltaY >= THRESHOLD) {
           sheet.style.transform = 'translate3d(0, 100%, 0)';
           if (backdrop) backdrop.style.opacity = '0';
 
           setTimeout(() => {
-            if (typeof onClose === 'function') onClose();
-            sheet.style.transform = '';
-            sheet.style.transition = '';
-            sheet.style.animation = '';
             if (backdrop) {
-              backdrop.style.opacity = '';
-              backdrop.style.transition = '';
-              backdrop.style.animation = '';
+              backdrop.classList.remove('sheet-opening', 'sheet-closing');
+              backdrop.classList.add('hidden');
             }
+            if (typeof onInstantHide === 'function') onInstantHide();
+            resetInlineStyles();
           }, 220);
         } else {
           sheet.style.transform = 'translate3d(0, 0, 0)';
           if (backdrop) backdrop.style.opacity = '1';
-          setTimeout(() => {
-            sheet.style.transition = '';
-            sheet.style.transform = '';
-            sheet.style.animation = '';
-            if (backdrop) {
-              backdrop.style.transition = '';
-              backdrop.style.opacity = '';
-              backdrop.style.animation = '';
-            }
-          }, 250);
+          setTimeout(resetInlineStyles, 230);
         }
       }
 
-      // Touch (Mobile / PWA)
       grabber.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
         startDrag(e.touches[0].clientY);
@@ -4828,7 +4829,6 @@
       grabber.addEventListener('touchend', endDrag);
       grabber.addEventListener('touchcancel', endDrag);
 
-      // Mouse (Desktop / Chrome)
       grabber.addEventListener('mousedown', (e) => {
         startDrag(e.clientY);
         const onMouseMove = (ev) => moveDrag(ev.clientY);
@@ -4842,9 +4842,22 @@
       });
     }
 
-    attachGrabberClose('#sheet-tx > .tx-sheet-panel', '#sheet-tx', () => window.closeTxSheet());
-    attachGrabberClose('#note-editor-modal .note-popup-sheet', '#note-editor-modal', () => window.closeNotePopup());
-    attachGrabberClose('#nota-mobile-sheet > .nota-sheet-panel', '#nota-mobile-sheet', () => window.closeNotaMobileSheet());
+    attachGrabberClose('#sheet-tx > .tx-sheet-panel', '#sheet-tx', () => {
+      editingTxId = null;
+      selectedNotaFile = null;
+      document.getElementById('sheet-event-dropdown')?.classList.add('hidden');
+      document.getElementById('mobile-fab-btn')?.classList.remove('fab-cancel-state');
+    });
+    attachGrabberClose('#note-editor-modal .note-popup-sheet', '#note-editor-modal', () => {
+      editingNoteId = null;
+      initialNoteTitle = '';
+      initialNoteBody = '';
+      document.getElementById('mobile-fab-btn')?.classList.remove('fab-cancel-state');
+    });
+    attachGrabberClose('#nota-mobile-sheet > .nota-sheet-panel', '#nota-mobile-sheet', () => {
+      const bodyEl = document.getElementById('nota-mob-body');
+      if (bodyEl) bodyEl.innerHTML = '';
+    });
   </script>
 </body>
 </html>
