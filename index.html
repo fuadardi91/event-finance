@@ -192,24 +192,50 @@
       height: 44px;
       border-radius: 9999px;
       transform-origin: center center;
-      background: rgba(24, 24, 27, .94);
-      box-shadow: 0 4px 12px rgba(0,0,0,.22);
+      background: rgba(113, 113, 122, .92);
+      box-shadow: 0 4px 12px rgba(0,0,0,.18);
       transform: translate3d(0,0,0);
-      transition: transform .24s cubic-bezier(.22,.8,.25,1), opacity .18s ease;
+      transition: transform .24s cubic-bezier(.22,.8,.25,1), opacity .18s ease, background-color .25s ease;
       opacity: 1;
       pointer-events: none;
       will-change: transform;
     }
+    html.dark #mobile-bottom-nav .nav-slide-indicator {
+      background: rgba(212, 212, 216, .92);
+      box-shadow: 0 4px 12px rgba(0,0,0,.36);
+    }
     #mobile-bottom-nav .floating-nav.is-dragging .nav-slide-indicator {
       transition: none !important;
     }
-    /* Icons switch to white while the dark liquid indicator passes beneath them. */
+    /* Icons invert color while the indicator passes beneath them (white on light mode gray, dark on dark mode light gray). */
     #mobile-bottom-nav .mob-tab-btn.nav-icon-inverted svg {
-      color: #fff !important;
-      stroke: #fff !important;
+      color: #FFFFFF !important;
+      stroke: #FFFFFF !important;
     }
     #mobile-bottom-nav .mob-tab-btn.nav-icon-inverted svg * {
-      stroke: #fff !important;
+      stroke: #FFFFFF !important;
+    }
+    html.dark #mobile-bottom-nav .mob-tab-btn.nav-icon-inverted svg {
+      color: #18181B !important;
+      stroke: #18181B !important;
+    }
+    html.dark #mobile-bottom-nav .mob-tab-btn.nav-icon-inverted svg * {
+      stroke: #18181B !important;
+    }
+    /* When dragging, keep active tab icon un-inverted unless indicator actually covers it */
+    #mobile-bottom-nav .floating-nav.is-dragging .mob-tab-btn.mob-tab-active:not(.nav-icon-inverted) svg {
+      color: #52525B !important;
+      stroke: #52525B !important;
+    }
+    #mobile-bottom-nav .floating-nav.is-dragging .mob-tab-btn.mob-tab-active:not(.nav-icon-inverted) svg * {
+      stroke: #52525B !important;
+    }
+    html.dark #mobile-bottom-nav .floating-nav.is-dragging .mob-tab-btn.mob-tab-active:not(.nav-icon-inverted) svg {
+      color: #A1A1AA !important;
+      stroke: #A1A1AA !important;
+    }
+    html.dark #mobile-bottom-nav .floating-nav.is-dragging .mob-tab-btn.mob-tab-active:not(.nav-icon-inverted) svg * {
+      stroke: #A1A1AA !important;
     }
     #mobile-bottom-nav .mob-tab-btn {
       position: relative;
@@ -5251,7 +5277,7 @@
       let suppressClickUntil = 0;
       const indicator = nav.querySelector('.nav-slide-indicator');
       const BASE = 44;
-      const MAX_WIDTH = BASE * 1.5;
+      const MAX_WIDTH = BASE * 2;
       const getTabs = () => Array.from(nav.querySelectorAll('.mob-tab-btn')).filter(btn => {
         const style = getComputedStyle(btn);
         return style.display !== 'none' && style.visibility !== 'hidden' && btn.getBoundingClientRect().width > 0 && !btn.classList.contains('hidden');
@@ -5282,7 +5308,7 @@
         if (!tabs.length || !indicator) return;
         const navRect = nav.getBoundingClientRect();
         const direction = deltaX === 0 ? 1 : Math.sign(deltaX);
-        // More travel per frame produces a stronger liquid pull, capped at 150% width.
+        // More travel per frame produces a stronger liquid pull, capped at 200% width.
         const extra = Math.min(MAX_WIDTH - BASE, Math.abs(deltaX) * 1.65);
         const width = BASE + extra;
         const centerX = Math.max(BASE / 2 + 5, Math.min(navRect.width - BASE / 2 - 5, clientX - navRect.left));
