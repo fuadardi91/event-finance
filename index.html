@@ -1894,81 +1894,6 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       border-bottom-color: rgba(255, 255, 255, 0.06);
     }
 
-    /* === DESKTOP MODE: SCROLL-COLLAPSE HERO/BENTO + STICKY COMPACT SALDO BAR === */
-    #tx-desktop-compact-saldo {
-      display: none;
-    }
-    .app-shell.desktop-mode #tx-top-grid {
-      overflow: hidden;
-      max-height: 520px;
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-      transform-origin: top center;
-      transition: max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.24s ease,
-                  transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                  margin 0.32s ease;
-      will-change: transform, opacity, max-height;
-    }
-    .app-shell.desktop-mode #tx-active-content.desktop-tx-scrolled #tx-top-grid {
-      max-height: 0 !important;
-      opacity: 0 !important;
-      transform: translate3d(0, -28px, 0) !important;
-      margin-top: 0 !important;
-      margin-bottom: 0 !important;
-      pointer-events: none !important;
-    }
-
-    .app-shell.desktop-mode #tx-desktop-compact-saldo {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-      overflow: hidden;
-      max-height: 0;
-      opacity: 0;
-      transform: translate3d(0, 14px, 0);
-      padding-top: 0;
-      padding-bottom: 0;
-      border-bottom: 1px solid transparent;
-      transition: max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.26s ease,
-                  transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                  padding 0.32s ease,
-                  border-color 0.25s ease;
-      will-change: transform, opacity, max-height;
-      pointer-events: none;
-    }
-    .app-shell.desktop-mode #tx-active-content.desktop-tx-scrolled #tx-desktop-compact-saldo {
-      max-height: 92px;
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-      padding-top: 6px;
-      padding-bottom: 10px;
-      border-bottom-color: rgba(24, 24, 27, 0.08);
-      pointer-events: auto;
-    }
-    html.dark .app-shell.desktop-mode #tx-active-content.desktop-tx-scrolled #tx-desktop-compact-saldo {
-      border-bottom-color: rgba(255, 255, 255, 0.08);
-    }
-    .app-shell.desktop-mode #tx-active-content.desktop-tx-scrolled #tx-fixed-header {
-      padding-bottom: 0 !important;
-    }
-    .app-shell.desktop-mode #tx-active-content.desktop-tx-scrolled #tx-sticky-controls {
-      padding-top: 10px;
-    }
-    /* Selama hero/bento sedang collapse, biarkan kontrol transaksi tetap di alur normal.
-       Sticky baru aktif setelah tinggi header benar-benar selesai berubah. */
-    .app-shell.desktop-mode #tx-active-content.desktop-tx-collapsing #tx-sticky-controls {
-      position: relative !important;
-      top: auto !important;
-      z-index: 1 !important;
-    }
-    .app-shell.desktop-mode #tx-active-content:not(.desktop-tx-collapsing) #tx-sticky-controls {
-      z-index: 19;
-    }
-
-
 </style>
 </head>
 <body class="min-h-screen w-full flex justify-center">
@@ -2378,17 +2303,6 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
                     </div>
                   </div>
                   <div id="chart-user-legend" class="flex flex-wrap gap-x-3 gap-y-1 mt-3 pt-2 border-t border-zinc-200/70 dark:border-zinc-800 text-[10px]"></div>
-                </div>
-              </div>
-              <!-- Compact sticky saldo header (desktop-only, muncul saat scroll ke bawah, tanpa box) -->
-              <div id="tx-desktop-compact-saldo" aria-live="polite">
-                <div class="min-w-0">
-                  <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 leading-tight">Sisa Saldo :</p>
-                  <p id="desktop-compact-balance" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight tabular-nums mt-0.5">Rp. 0</p>
-                </div>
-                <div class="text-right shrink-0 space-y-0.5">
-                  <p class="text-xs font-semibold text-zinc-600 dark:text-zinc-300 tabular-nums">Pemasukan : <span id="desktop-compact-in" class="font-bold text-emerald-600 dark:text-emerald-400">Rp. 0</span></p>
-                  <p class="text-xs font-semibold text-zinc-600 dark:text-zinc-300 tabular-nums">Pengeluaran : <span id="desktop-compact-out" class="font-bold text-orange-600 dark:text-orange-400">Rp. 0</span></p>
                 </div>
               </div>
             </div>
@@ -3104,29 +3018,15 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       }
     }
     function handleTxCompactScroll(y) {
-      if (activeTab !== 'transaksi' || !txActiveContent) return;
-      if (isDesktopMode()) {
-        txActiveContent.classList.remove('tx-compact');
-        const shouldScrollCompact = y > 24;
-        const wasScrollCompact = txActiveContent.classList.contains('desktop-tx-scrolled');
-        if (shouldScrollCompact !== wasScrollCompact) {
-          txActiveContent.classList.add('desktop-tx-collapsing');
-          txActiveContent.classList.toggle('desktop-tx-scrolled', shouldScrollCompact);
+      if (activeTab === 'transaksi') {
+        const shouldCompact = y > 36;
+        const wasCompact = txActiveContent?.classList.contains('tx-compact');
+        if (shouldCompact !== wasCompact) {
+          txActiveContent?.classList.toggle('tx-compact', shouldCompact);
           syncFixedHeroOffsets();
-          requestAnimationFrame(syncFixedHeroOffsets);
           setTimeout(syncFixedHeroOffsets, 180);
-          setTimeout(syncFixedHeroOffsets, 380);
+          setTimeout(syncFixedHeroOffsets, 360);
         }
-        return;
-      }
-      txActiveContent.classList.remove('desktop-tx-scrolled');
-      const shouldCompact = y > 36;
-      const wasCompact = txActiveContent.classList.contains('tx-compact');
-      if (shouldCompact !== wasCompact) {
-        txActiveContent.classList.toggle('tx-compact', shouldCompact);
-        syncFixedHeroOffsets();
-        setTimeout(syncFixedHeroOffsets, 180);
-        setTimeout(syncFixedHeroOffsets, 360);
       }
     }
 
@@ -3540,28 +3440,6 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       });
     }
     window.syncFixedHeroOffsets = syncFixedHeroOffsets;
-
-    // Sinkronkan offset sticky setiap tinggi header transaksi berubah (termasuk animasi Bento).
-    const txHeaderForObserver = document.getElementById('tx-fixed-header');
-    if (txHeaderForObserver && 'ResizeObserver' in window) {
-      const txHeaderResizeObserver = new ResizeObserver(() => {
-        if (isDesktopMode()) syncFixedHeroOffsets();
-      });
-      txHeaderResizeObserver.observe(txHeaderForObserver);
-    }
-
-    const txTopGridForTransition = document.getElementById('tx-top-grid');
-    if (txTopGridForTransition && txActiveContent) {
-      txTopGridForTransition.addEventListener('transitionend', (event) => {
-        if (event.propertyName !== 'max-height') return;
-        // Beri browser satu frame untuk menerapkan tinggi akhir sebelum sticky diaktifkan.
-        requestAnimationFrame(() => {
-          syncFixedHeroOffsets();
-          txActiveContent.classList.remove('desktop-tx-collapsing');
-        });
-      });
-    }
-
     window.addEventListener('resize', () => requestAnimationFrame(syncFixedHeroOffsets), { passive: true });
     window.addEventListener('orientationchange', () => setTimeout(syncFixedHeroOffsets, 120), { passive: true });
 
@@ -3649,7 +3527,7 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       if (setScroll) setScroll.scrollTop = 0;
       lastWindowScrollTop = 0;
       eventTab?.classList.remove('event-compact');
-      txActiveContent?.classList.remove('tx-compact', 'desktop-tx-scrolled');
+      txActiveContent?.classList.remove('tx-compact');
 
       const fabBtn = document.getElementById('mobile-fab-btn');
       const fabPlus = document.getElementById('mobile-fab-icon-plus');
@@ -4802,13 +4680,6 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       document.getElementById('detail-balance').textContent = formatRp(netBalance);
       document.getElementById('detail-in').textContent = formatRp(tin);
       document.getElementById('detail-out').textContent = formatRp(tout);
-      const formatRpDot = (n) => (Number(n || 0) < 0 ? '-Rp. ' : 'Rp. ') + Math.abs(Number(n || 0)).toLocaleString('id-ID');
-      const dcb = document.getElementById('desktop-compact-balance');
-      const dci = document.getElementById('desktop-compact-in');
-      const dco = document.getElementById('desktop-compact-out');
-      if (dcb) dcb.textContent = formatRpDot(netBalance);
-      if (dci) dci.textContent = formatRpDot(tin);
-      if (dco) dco.textContent = formatRpDot(tout);
       renderSettlementBanner(netBalance);
 
       const list = document.getElementById('tx-list');
