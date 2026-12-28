@@ -3010,7 +3010,7 @@
         }
       });
       document.getElementById('share-menu')?.classList.add('hidden');
-      requestAnimationFrame(() => window.syncSlidingNavIndicator?.());
+      requestAnimationFrame(() => window.syncSlidingNavIndicator?.(false));
       window.scrollTo({ top: 0, behavior: 'instant' });
       ['event-scroll-area', 'tx-list-scroll-area', 'summary-scroll-area', 'note-scroll-area'].forEach(id => {
         const el = document.getElementById(id);
@@ -5296,9 +5296,9 @@
         if (instant) requestAnimationFrame(() => { indicator.style.transition = ''; });
         clearInvertedIcons();
       };
-      const syncIndicator = () => {
+      const syncIndicator = (instant = true) => {
         const active = nav.querySelector('.mob-tab-btn.mob-tab-active:not(#nav-back-to-event)');
-        if (active) placeIndicator(active, true);
+        if (active) placeIndicator(active, instant);
       };
       window.syncSlidingNavIndicator = syncIndicator;
       requestAnimationFrame(syncIndicator);
@@ -5347,14 +5347,17 @@
         const captureTarget = event.target.closest('.mob-tab-btn') || nav;
         try { captureTarget.setPointerCapture?.(pointerId); } catch (_) {}
         nav._slideCaptureTarget = captureTarget;
-        nav.classList.add('is-dragging');
-        updateFromX(event.clientX, 0);
       });
       nav.addEventListener('pointermove', (event) => {
         if (pointerId === null || event.pointerId !== pointerId) return;
         const delta = event.clientX - lastX;
-        if (Math.abs(event.clientX - startX) > 5) didDrag = true;
-        updateFromX(event.clientX, delta);
+        if (!didDrag && Math.abs(event.clientX - startX) > 5) {
+          didDrag = true;
+          nav.classList.add('is-dragging');
+        }
+        if (didDrag) {
+          updateFromX(event.clientX, delta);
+        }
         lastX = event.clientX;
       });
       function finishDrag(event, cancelled = false) {
@@ -5367,12 +5370,14 @@
         indicator.style.width = `${BASE}px`;
         indicator.style.transformOrigin = 'center center';
         clearInvertedIcons();
-        if (wasDrag) suppressClickUntil = Date.now() + 500;
-        if (target && wasDrag) {
-          const tabName = target.id.replace(/^nav-/, '');
-          if (['event','transaksi','summary','note','setting'].includes(tabName)) window.switchTab(tabName);
-        } else {
-          syncIndicator();
+        if (wasDrag) {
+          suppressClickUntil = Date.now() + 500;
+          if (target) {
+            const tabName = target.id.replace(/^nav-/, '');
+            if (['event','transaksi','summary','note','setting'].includes(tabName)) window.switchTab(tabName);
+          } else {
+            syncIndicator(false);
+          }
         }
         nav._slideTarget = null;
       }
