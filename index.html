@@ -1696,7 +1696,112 @@
       padding-top: 16px !important;
     }
 
-  </style>
+  
+/* === DESKTOP PILLBOX V3: GLASSMORPHISM + INVERTED TOGGLES + SEARCH BOX === */
+.app-shell.desktop-mode #desktop-sidebar {
+  background: rgba(18, 18, 22, 0.52) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  color: #F4F4F5 !important;
+}
+.app-shell.desktop-mode #desktop-sidebar:hover {
+  background: rgba(18, 18, 22, 0.66) !important;
+  box-shadow: 0 28px 64px -10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+html.dark .app-shell.desktop-mode #desktop-sidebar {
+  background: rgba(255, 255, 255, 0.58) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  color: #18181B !important;
+}
+html.dark .app-shell.desktop-mode #desktop-sidebar:hover {
+  background: rgba(255, 255, 255, 0.72) !important;
+  box-shadow: 0 28px 64px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Inverted Toggle & View Mode Segment inside #desktop-sidebar */
+.app-shell.desktop-mode #desktop-sidebar .mode-switch:not(.is-on) {
+  background: rgba(255, 255, 255, 0.20) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+.app-shell.desktop-mode #desktop-sidebar .view-mode-seg {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+.app-shell.desktop-mode #desktop-sidebar .view-mode-seg button:not(.is-active) {
+  color: #E4E4E7 !important;
+}
+html.dark .app-shell.desktop-mode #desktop-sidebar .mode-switch:not(.is-on) {
+  background: rgba(24, 24, 27, 0.18) !important;
+  border-color: rgba(24, 24, 27, 0.24) !important;
+}
+html.dark .app-shell.desktop-mode #desktop-sidebar .view-mode-seg {
+  background: rgba(24, 24, 27, 0.10) !important;
+  border-color: rgba(24, 24, 27, 0.14) !important;
+}
+html.dark .app-shell.desktop-mode #desktop-sidebar .view-mode-seg button:not(.is-active) {
+  color: #3F3F46 !important;
+}
+.app-shell.desktop-mode #desktop-sidebar .mode-switch.is-on {
+  background: #F97316 !important;
+  border-color: #EA580C !important;
+}
+.app-shell.desktop-mode #desktop-sidebar .mode-switch.is-on .mode-switch-thumb {
+  background: #FFFFFF !important;
+}
+
+/* Desktop Glassmorphism Title Row & Search Box */
+.desktop-title-row {
+  display: none;
+}
+.app-shell.desktop-mode .desktop-title-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  margin-bottom: 18px !important;
+}
+.app-shell.desktop-mode .desktop-title-row .desktop-page-title {
+  margin-bottom: 0 !important;
+}
+.desktop-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 260px;
+  padding: 9px 14px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(24, 24, 27, 0.10);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+html.dark .desktop-search-box {
+  background: rgba(24, 24, 27, 0.62);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.desktop-search-box input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 13px;
+  color: inherit;
+}
+.desktop-search-box input::placeholder {
+  color: #71717A;
+}
+html.dark .desktop-search-box input::placeholder {
+  color: #A1A1AA;
+}
+
+</style>
 </head>
 <body class="min-h-screen w-full flex justify-center">
 
@@ -1857,7 +1962,14 @@
           <div id="event-scroll-area" data-pull-refresh="true" class="flex-1 px-4 desktop-inner-pad pt-1.5 pb-28 main-scroll-pad">
             <div id="event-layout-grid" class="event-layout-grid">
               <div class="min-w-0">
-                <h1 id="desktop-event-title" class="desktop-page-title">Welcome, <span id="desktop-welcome-name">User</span></h1>
+                <div class="desktop-title-row">
+                  <h1 id="desktop-event-title" class="desktop-page-title">Welcome, <span id="desktop-welcome-name">User</span></h1>
+                  <div class="desktop-search-box">
+                    <svg class="w-4 h-4 text-zinc-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+                    <input id="event-search-input" type="text" placeholder="cari event..." autocomplete="off" oninput="window.onEventSearch(this.value)" />
+                    <button id="event-search-clear" type="button" onclick="window.onEventSearch('', true)" class="hidden text-zinc-400 hover:text-zinc-700 dark:hover:text-white text-base leading-none">&times;</button>
+                  </div>
+                </div>
                 <div id="event-top-grid" class="desktop-only-block event-top-grid grid-cols-1 gap-4 mb-5">
                   <div class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between">
                     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -1997,7 +2109,14 @@
 
           <div id="tx-active-content" class="flex-1 flex flex-col relative">
             <div id="tx-fixed-header" class="sticky top-0 px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20">
-              <h1 id="desktop-tx-title" class="desktop-page-title">Laporan Event</h1>
+              <div class="desktop-title-row">
+                <h1 id="desktop-tx-title" class="desktop-page-title">Laporan Event</h1>
+                <div class="desktop-search-box">
+                  <svg class="w-4 h-4 text-zinc-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+                  <input id="tx-search-input" type="text" placeholder="cari transaksi..." autocomplete="off" oninput="window.onTxSearch(this.value)" />
+                  <button id="tx-search-clear" type="button" onclick="window.onTxSearch('', true)" class="hidden text-zinc-400 hover:text-zinc-700 dark:hover:text-white text-base leading-none">&times;</button>
+                </div>
+              </div>
               <div id="tx-top-grid" class="tx-top-grid grid grid-cols-1 gap-4">
                 <div id="tx-hero-box" class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between relative">
                   <div class="flex items-start justify-between gap-3">
@@ -3913,7 +4032,8 @@
         const d = new Date(startStr + 'T00:00:00');
         const yMatch = yearFilter === 'all' || String(d.getFullYear()) === yearFilter;
         const mMatch = monthFilter === 'all' || String(d.getMonth()) === monthFilter;
-        return yMatch && mMatch;
+        const qMatch = !eventSearchQuery || String(ev.name || '').toLowerCase().includes(eventSearchQuery);
+        return yMatch && mMatch && qMatch;
       });
 
       const activeCount = filtered.filter(e => (e.status || 'Aktif') === 'Aktif').length;
@@ -4430,7 +4550,14 @@
       renderSettlementBanner(netBalance);
 
       const list = document.getElementById('tx-list');
-      const filtered = baseList.filter(t => currentFilter === 'all' ? true : t.type === currentFilter);
+      const filtered = baseList.filter(t => {
+        const typeOk = currentFilter === 'all' ? true : t.type === currentFilter;
+        const qOk = !txSearchQuery ||
+          String(t.category || '').toLowerCase().includes(txSearchQuery) ||
+          String(t.ownerName || '').toLowerCase().includes(txSearchQuery) ||
+          String(t.date || '').toLowerCase().includes(txSearchQuery);
+        return typeOk && qOk;
+      });
 
       if (filtered.length === 0) {
         list.innerHTML = `<div class="surface-card rounded-3xl text-center text-zinc-500 text-xs py-10 col-span-full">Belum ada transaksi di sini.</div>`;
@@ -5804,6 +5931,28 @@
       const bodyEl = document.getElementById('nota-mob-body');
       if (bodyEl) bodyEl.innerHTML = '';
     });
+  
+    let eventSearchQuery = '';
+    let txSearchQuery = '';
+
+    window.onEventSearch = function(val, clear = false) {
+      eventSearchQuery = String(val || '').trim().toLowerCase();
+      const input = document.getElementById('event-search-input');
+      const btn = document.getElementById('event-search-clear');
+      if (clear && input) { input.value = ''; input.focus(); }
+      if (btn) btn.classList.toggle('hidden', !eventSearchQuery);
+      renderDashboard();
+    };
+
+    window.onTxSearch = function(val, clear = false) {
+      txSearchQuery = String(val || '').trim().toLowerCase();
+      const input = document.getElementById('tx-search-input');
+      const btn = document.getElementById('tx-search-clear');
+      if (clear && input) { input.value = ''; input.focus(); }
+      if (btn) btn.classList.toggle('hidden', !txSearchQuery);
+      renderDetail();
+    };
+
   </script>
 </body>
 </html>
