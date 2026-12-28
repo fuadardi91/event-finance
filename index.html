@@ -191,6 +191,7 @@
       width: 44px;
       height: 44px;
       border-radius: 9999px;
+      transform-origin: center center;
       background: rgba(24, 24, 27, .94);
       box-shadow: 0 4px 12px rgba(0,0,0,.22);
       transform: translate3d(0,0,0);
@@ -201,7 +202,14 @@
     }
     #mobile-bottom-nav .floating-nav.is-dragging .nav-slide-indicator {
       transition: none !important;
-      transform: translate3d(var(--nav-drag-x, 0px),0,0);
+    }
+    /* Icons switch to white while the dark liquid indicator passes beneath them. */
+    #mobile-bottom-nav .mob-tab-btn.nav-icon-inverted svg {
+      color: #fff !important;
+      stroke: #fff !important;
+    }
+    #mobile-bottom-nav .mob-tab-btn.nav-icon-inverted svg * {
+      stroke: #fff !important;
     }
     #mobile-bottom-nav .mob-tab-btn {
       position: relative;
@@ -5231,29 +5239,36 @@
     }
     window.renderNotes = renderNotes;
 
-    // Mobile navbar: elastic tap feedback + finger-tracked sliding active indicator.
+    // Mobile navbar: liquid, directionally-stretching finger-tracked indicator.
     (() => {
       const nav = document.querySelector('#mobile-bottom-nav .floating-nav');
       const shell = document.getElementById('mobile-bottom-nav');
       if (!nav || !shell) return;
       let pointerId = null;
       let startX = 0;
+      let lastX = 0;
       let didDrag = false;
       let suppressClickUntil = 0;
       const indicator = nav.querySelector('.nav-slide-indicator');
+      const BASE = 44;
+      const MAX_WIDTH = BASE * 1.5;
       const getTabs = () => Array.from(nav.querySelectorAll('.mob-tab-btn')).filter(btn => {
         const style = getComputedStyle(btn);
         return style.display !== 'none' && style.visibility !== 'hidden' && btn.getBoundingClientRect().width > 0 && !btn.classList.contains('hidden');
       });
+      const clearInvertedIcons = () => getTabs().forEach(tab => tab.classList.remove('nav-icon-inverted'));
       const placeIndicator = (tab, instant = false) => {
         if (!indicator || !tab || shell.classList.contains('nav-back-mode') || shell.classList.contains('nav-collapsed')) return;
         const navRect = nav.getBoundingClientRect();
         const tabRect = tab.getBoundingClientRect();
-        const x = tabRect.left + tabRect.width / 2 - navRect.left - indicator.offsetWidth / 2;
+        const x = tabRect.left + tabRect.width / 2 - navRect.left;
+        indicator.style.width = `${BASE}px`;
+        indicator.style.transformOrigin = 'center center';
         if (instant) indicator.style.transition = 'none';
-        nav.style.setProperty('--nav-drag-x', `${x - 5}px`);
-        indicator.style.transform = `translate3d(${x - 5}px,0,0)`;
+        nav.style.setProperty('--nav-drag-x', `${x - BASE / 2 - 5}px`);
+        indicator.style.transform = `translate3d(${x - BASE / 2 - 5}px,0,0)`;
         if (instant) requestAnimationFrame(() => { indicator.style.transition = ''; });
+        clearInvertedIcons();
       };
       const syncIndicator = () => {
         const active = nav.querySelector('.mob-tab-btn.mob-tab-active:not(#nav-back-to-event)');
@@ -5262,28 +5277,32 @@
       window.syncSlidingNavIndicator = syncIndicator;
       requestAnimationFrame(syncIndicator);
 
-      nav.addEventListener('pointerdown', (event) => {
-        if (shell.classList.contains('nav-back-mode') || shell.classList.contains('nav-collapsed')) return;
-        if (event.pointerType === 'mouse' && event.button !== 0) return;
-        const tabs = getTabs();
-        if (!tabs.length) return;
-        pointerId = event.pointerId;
-        startX = event.clientX;
-        didDrag = false;
-        const captureTarget = event.target.closest('.mob-tab-btn') || nav;
-        try { captureTarget.setPointerCapture?.(pointerId); } catch (_) {}
-        nav._slideCaptureTarget = captureTarget;
-        nav.classList.add('is-dragging');
-        updateFromX(event.clientX);
-      });
-      function updateFromX(clientX) {
+      function updateFromX(clientX, deltaX = 0) {
         const tabs = getTabs();
         if (!tabs.length || !indicator) return;
         const navRect = nav.getBoundingClientRect();
-        const half = indicator.offsetWidth / 2;
-        const x = Math.max(half + 5, Math.min(navRect.width - half - 5, clientX - navRect.left));
-        nav.style.setProperty('--nav-drag-x', `${x - half - 5}px`);
-        indicator.style.transform = `translate3d(${x - half - 5}px,0,0)`;
+        const direction = deltaX === 0 ? 1 : Math.sign(deltaX);
+        // More travel per frame produces a stronger liquid pull, capped at 150% width.
+        const extra = Math.min(MAX_WIDTH - BASE, Math.abs(deltaX) * 1.65);
+        const width = BASE + extra;
+        const centerX = Math.max(BASE / 2 + 5, Math.min(navRect.width - BASE / 2 - 5, clientX - navRect.left));
+        // Stretch forward in the direction of travel while keeping the trailing edge anchored.
+        const left = direction >= 0 ? centerX - BASE / 2 - 5 : centerX - BASE / 2 - extra - 5;
+        indicator.style.width = `${width}px`;
+        indicator.style.transformOrigin = 'center center';
+        nav.style.setProperty('--nav-drag-x', `${left}px`);
+        indicator.style.transform = `translate3d(${left}px,0,0)`;
+
+        // Invert each icon only while the dark indicator physically covers its center.
+        const indicatorLeft = navRect.left + left + 5;
+        const indicatorRight = indicatorLeft + width;
+        tabs.forEach(tab => {
+          const icon = tab.querySelector('svg');
+          if (!icon) return;
+          const iconRect = icon.getBoundingClientRect();
+          const iconCenter = iconRect.left + iconRect.width / 2;
+          tab.classList.toggle('nav-icon-inverted', iconCenter >= indicatorLeft && iconCenter <= indicatorRight);
+        });
         const nearest = tabs.reduce((best, tab) => {
           const r = tab.getBoundingClientRect();
           const d = Math.abs(clientX - (r.left + r.width / 2));
@@ -5291,10 +5310,26 @@
         }, null);
         nav._slideTarget = nearest?.tab || null;
       }
+      nav.addEventListener('pointerdown', (event) => {
+        if (shell.classList.contains('nav-back-mode') || shell.classList.contains('nav-collapsed')) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        const tabs = getTabs();
+        if (!tabs.length) return;
+        pointerId = event.pointerId;
+        startX = lastX = event.clientX;
+        didDrag = false;
+        const captureTarget = event.target.closest('.mob-tab-btn') || nav;
+        try { captureTarget.setPointerCapture?.(pointerId); } catch (_) {}
+        nav._slideCaptureTarget = captureTarget;
+        nav.classList.add('is-dragging');
+        updateFromX(event.clientX, 0);
+      });
       nav.addEventListener('pointermove', (event) => {
         if (pointerId === null || event.pointerId !== pointerId) return;
+        const delta = event.clientX - lastX;
         if (Math.abs(event.clientX - startX) > 5) didDrag = true;
-        updateFromX(event.clientX);
+        updateFromX(event.clientX, delta);
+        lastX = event.clientX;
       });
       function finishDrag(event, cancelled = false) {
         if (pointerId === null || (event && event.pointerId !== pointerId)) return;
@@ -5303,6 +5338,9 @@
         pointerId = null;
         nav.classList.remove('is-dragging');
         nav._slideCaptureTarget = null;
+        indicator.style.width = `${BASE}px`;
+        indicator.style.transformOrigin = 'center center';
+        clearInvertedIcons();
         if (wasDrag) suppressClickUntil = Date.now() + 500;
         if (target && wasDrag) {
           const tabName = target.id.replace(/^nav-/, '');
