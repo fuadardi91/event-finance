@@ -5372,6 +5372,9 @@
         clearInvertedIcons();
         if (wasDrag) {
           suppressClickUntil = Date.now() + 500;
+          nav.classList.remove('nav-pill-bounce');
+          void nav.offsetWidth;
+          nav.classList.add('nav-pill-bounce');
           if (target) {
             const tabName = target.id.replace(/^nav-/, '');
             if (['event','transaksi','summary','note','setting'].includes(tabName)) window.switchTab(tabName);
