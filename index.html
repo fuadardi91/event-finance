@@ -1801,6 +1801,74 @@ html.dark .desktop-search-box input::placeholder {
   color: #A1A1AA;
 }
 
+
+/* === REVISI V4: KONTRAS PILLBOX LIGHT MODE + JUDUL BARU === */
+/* Light mode pillbox: lebih gelap & kontras tapi tetap transparan glass */
+.app-shell.desktop-mode #desktop-sidebar {
+  background: rgba(12, 12, 16, 0.72) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  color: #F4F4F5 !important;
+}
+.app-shell.desktop-mode #desktop-sidebar:hover {
+  background: rgba(12, 12, 16, 0.84) !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
+  box-shadow: 0 28px 64px -10px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+.app-shell.desktop-mode #desktop-sidebar .side-nav-btn {
+  color: #D4D4D8 !important;
+}
+.app-shell.desktop-mode #desktop-sidebar .side-nav-group > p,
+.app-shell.desktop-mode #desktop-sidebar #side-email,
+.app-shell.desktop-mode #desktop-sidebar > div:first-child > div:first-child > div:nth-child(2) p {
+  color: #B4B4BC !important;
+}
+
+/* Dark mode tetap terang glass */
+html.dark .app-shell.desktop-mode #desktop-sidebar {
+  background: rgba(255, 255, 255, 0.58) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  color: #18181B !important;
+}
+html.dark .app-shell.desktop-mode #desktop-sidebar:hover {
+  background: rgba(255, 255, 255, 0.72) !important;
+}
+
+/* Gaya Judul Desktop Baru */
+.desktop-title-stack {
+  display: none;
+}
+.app-shell.desktop-mode .desktop-title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.app-shell.desktop-mode .desktop-title-sub {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #71717A;
+  margin: 0;
+}
+html.dark .app-shell.desktop-mode .desktop-title-sub {
+  color: #A1A1AA;
+}
+.app-shell.desktop-mode .desktop-title-main {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #18181B;
+  margin: 0;
+}
+html.dark .app-shell.desktop-mode .desktop-title-main {
+  color: #F4F4F5;
+}
+
 </style>
 </head>
 <body class="min-h-screen w-full flex justify-center">
@@ -1963,7 +2031,10 @@ html.dark .desktop-search-box input::placeholder {
             <div id="event-layout-grid" class="event-layout-grid">
               <div class="min-w-0">
                 <div class="desktop-title-row">
-                  <h1 id="desktop-event-title" class="desktop-page-title">Welcome, <span id="desktop-welcome-name">User</span></h1>
+                  <div class="desktop-title-stack">
+                    <p class="desktop-title-sub">Welcome back</p>
+                    <h1 id="desktop-welcome-name" class="desktop-title-main truncate">User</h1>
+                  </div>
                   <div class="desktop-search-box">
                     <svg class="w-4 h-4 text-zinc-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
                     <input id="event-search-input" type="text" placeholder="cari event..." autocomplete="off" oninput="window.onEventSearch(this.value)" />
@@ -2110,7 +2181,10 @@ html.dark .desktop-search-box input::placeholder {
           <div id="tx-active-content" class="flex-1 flex flex-col relative">
             <div id="tx-fixed-header" class="sticky top-0 px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20">
               <div class="desktop-title-row">
-                <h1 id="desktop-tx-title" class="desktop-page-title">Laporan Event</h1>
+                <div class="desktop-title-stack">
+                  <h1 id="desktop-tx-title" class="desktop-title-main">Laporan Event</h1>
+                  <p id="desktop-tx-event-name" class="desktop-title-sub truncate">Nama Event</p>
+                </div>
                 <div class="desktop-search-box">
                   <svg class="w-4 h-4 text-zinc-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
                   <input id="tx-search-input" type="text" placeholder="cari transaksi..." autocomplete="off" oninput="window.onTxSearch(this.value)" />
@@ -3478,6 +3552,13 @@ html.dark .desktop-search-box input::placeholder {
       showToast('Berhasil keluar');
     };
 
+    function capitalizeWords(str) {
+      return String(str || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\b\w/g, char => char.toUpperCase());
+    }
+
     function populateUserProfile(user) {
       const name = user.displayName || user.email || 'User';
       const initial = name.charAt(0).toUpperCase();
@@ -3486,7 +3567,7 @@ html.dark .desktop-search-box input::placeholder {
       document.getElementById('set-email').textContent = user.email || '';
       document.getElementById('side-name').textContent = name;
       const dwName = document.getElementById('desktop-welcome-name');
-      if (dwName) dwName.textContent = name;
+      if (dwName) dwName.textContent = capitalizeWords(name);
       document.getElementById('side-email').textContent = user.email || '';
 
       ['dash-avatar', 'set-avatar', 'side-avatar'].forEach(id => {
@@ -4407,6 +4488,8 @@ html.dark .desktop-search-box input::placeholder {
       if (!ev) return;
       const closed = !isAdmin() && isEventClosedForUser(ev.id, currentUser?.uid);
       document.getElementById('detail-title').textContent = ev.name;
+      const deskTxEvName = document.getElementById('desktop-tx-event-name');
+      if (deskTxEvName) deskTxEvName.textContent = ev.name;
       document.getElementById('detail-status-badge').textContent = ev.status || 'Aktif';
 
       const closeBtn = document.getElementById('btn-close-report');
