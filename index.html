@@ -4341,6 +4341,7 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
     (() => {
       const detail = document.getElementById('tx-active-content');
       const detailTab = document.getElementById('tab-transaksi');
+      const eventTabEl = document.getElementById('tab-event');
       if (!detail || !detailTab) return;
 
       const EDGE_WIDTH = 28;
@@ -4383,6 +4384,7 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
         detail.classList.add('edge-swipe-back-settle');
         detail.style.transform = '';
         detail.style.boxShadow = '';
+        if (eventTabEl) { eventTabEl.style.cssText = eventTabEl._swipeOriginalStyle || ''; eventTabEl.classList.add('hidden'); }
         window.setTimeout(() => detail.classList.remove('edge-swipe-back-settle'), 260);
         startX = startY = lastX = lastTime = deltaX = deltaY = 0;
       };
@@ -4399,6 +4401,17 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
         deltaX = deltaY = 0;
         detail.classList.remove('edge-swipe-back-settle');
         detail.classList.add('edge-swipe-back-active');
+        if (eventTabEl) {
+          eventTabEl._swipeOriginalStyle = eventTabEl.getAttribute('style') || '';
+          eventTabEl.classList.remove('hidden');
+          Object.assign(eventTabEl.style, {
+            position: 'fixed', inset: '0', width: '100%', height: '100dvh',
+            overflow: 'hidden', zIndex: '1', opacity: '0',
+            pointerEvents: 'none', display: 'flex'
+          });
+          detail.style.position = 'relative';
+          detail.style.zIndex = '2';
+        }
       }, { passive: true });
 
       detail.addEventListener('touchmove', event => {
@@ -4416,6 +4429,7 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
 
         if (event.cancelable) event.preventDefault();
         const resistedX = Math.min(deltaX, window.innerWidth * 0.92);
+        if (eventTabEl) eventTabEl.style.opacity = String(Math.min(1, resistedX / Math.max(1, window.innerWidth)));
         detail.style.transform = `translate3d(${resistedX}px, 0, 0)`;
         detail.style.boxShadow = `${-Math.max(2, resistedX * 0.045)}px 0 28px rgba(0,0,0,${Math.min(.18, .06 + resistedX / 1800)})`;
 
@@ -4436,6 +4450,7 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
         detail.classList.add('edge-swipe-back-settle');
 
         if (shouldGoBack) {
+          if (eventTabEl) eventTabEl.style.opacity = '1';
           detail.style.transform = `translate3d(${window.innerWidth}px, 0, 0)`;
           detail.style.boxShadow = '-18px 0 32px rgba(0,0,0,.02)';
           window.setTimeout(() => {
@@ -4443,8 +4458,10 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
             detail.style.transform = '';
             detail.style.boxShadow = '';
             window.switchTab('event');
+            if (eventTabEl) { eventTabEl.style.cssText = eventTabEl._swipeOriginalStyle || ''; }
           }, 245);
         } else {
+          if (eventTabEl) { eventTabEl.style.cssText = eventTabEl._swipeOriginalStyle || ''; eventTabEl.classList.add('hidden'); }
           detail.style.transform = '';
           detail.style.boxShadow = '';
           window.setTimeout(() => detail.classList.remove('edge-swipe-back-settle'), 260);
