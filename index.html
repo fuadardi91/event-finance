@@ -748,6 +748,21 @@
       gap: 0.75rem;
       align-items: start;
     }
+    /* === IPAD MODE (641px - 1024px) === */
+    .app-shell.ipad-mode .event-layout-grid.admin-notif-enabled {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .app-shell.ipad-mode .event-layout-grid.admin-notif-enabled #event-notif-panel,
+    .app-shell.ipad-mode #event-notif-panel {
+      display: none !important;
+    }
+    .app-shell.ipad-mode .tx-cards-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .app-shell.ipad-mode .ev-cards-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
 
     .desktop-only-block { display: none; }
     .desktop-mode .desktop-only-block { display: flex; }
@@ -832,7 +847,7 @@
 
 
     /* Denser mobile event and transaction lists */
-    @media (max-width: 767px) {
+    @media (max-width: 640px) {
       .app-shell:not(.desktop-mode) #event-mobile-section-title {
         font-size: 14px !important;
         line-height: 1.2 !important;
@@ -971,7 +986,7 @@
     .mode-switch:active .mode-switch-thumb { width: 21px; }
 
     /* Native-style bottom sheets on mobile, fixed inset-0 with overflow-y-auto inside content */
-    @media (max-width: 767px) {
+    @media (max-width: 640px) {
       .app-shell:not(.desktop-mode) #sheet-tx,
       .app-shell:not(.desktop-mode) #note-editor-modal {
         position: fixed;
@@ -1044,7 +1059,7 @@
       html.dark .native-sheet-handle span { background: #52525B; }
     }
 
-    @media (max-width: 767px) {
+    @media (max-width: 640px) {
       .app-shell:not(.desktop-mode) #note-editor-modal.hidden,
       .app-shell:not(.desktop-mode) #sheet-tx.hidden {
         display: none !important;
@@ -1397,7 +1412,7 @@
     }
 
     /* Space at bottom-right of sheets so Save button sits right beside fixed FAB X */
-    @media (max-width: 767px) {
+    @media (max-width: 640px) {
       .app-shell:not(.desktop-mode) #sheet-tx > .tx-sheet-panel .tx-sheet-footer-row,
       .app-shell:not(.desktop-mode) #note-editor-modal .note-popup-footer-row {
         padding-right: 68px;
@@ -3058,18 +3073,31 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       };
     }
 
-    const desktopMediaQuery = window.matchMedia('(min-width: 768px)');
+    const desktopMediaQuery = window.matchMedia('(min-width: 641px)');
+    const ipadMediaQuery = window.matchMedia('(min-width: 641px) and (max-width: 1024px)');
+    const desktopOnlyMediaQuery = window.matchMedia('(min-width: 1025px)');
 
     function getViewMode() {
       const saved = localStorage.getItem('ef_view_mode');
       return (saved === 'mobile' || saved === 'desktop' || saved === 'auto') ? saved : 'auto';
     }
 
-    function isDesktopMode() {
+    function getEffectiveViewMode() {
       const mode = getViewMode();
-      if (mode === 'desktop') return true;
-      if (mode === 'mobile') return false;
-      return desktopMediaQuery.matches;
+      if (mode === 'desktop') return 'desktop';
+      if (mode === 'mobile') return 'mobile';
+      if (desktopOnlyMediaQuery.matches) return 'desktop';
+      if (ipadMediaQuery.matches) return 'ipad';
+      return 'mobile';
+    }
+
+    function isIpadMode() {
+      return getEffectiveViewMode() === 'ipad';
+    }
+
+    function isDesktopMode() {
+      const eff = getEffectiveViewMode();
+      return eff === 'desktop' || eff === 'ipad';
     }
 
     function updateViewModeButtons(mode, isDesktop) {
@@ -3163,21 +3191,26 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       if (sideThemeLabel) sideThemeLabel.textContent = isDark ? 'Dark Mode' : 'Light Mode';
 
       const viewMode = getViewMode();
-      const isDesktop = isDesktopMode();
+      const effectiveMode = getEffectiveViewMode();
+      const isDesktop = effectiveMode === 'desktop' || effectiveMode === 'ipad';
+      const isIpad = effectiveMode === 'ipad';
       const shell = document.getElementById('app');
       const dLabel = document.getElementById('desktop-status-label');
       if (isDesktop) {
         shell.classList.add('desktop-mode');
+        shell.classList.toggle('ipad-mode', isIpad);
         shell.classList.remove('max-w-md');
       } else {
-        shell.classList.remove('desktop-mode');
+        shell.classList.remove('desktop-mode', 'ipad-mode');
         shell.classList.add('max-w-md');
         window.closeNotaSidePopup?.();
       }
 
+      const modeDisplayName = effectiveMode === 'ipad' ? 'iPad' : (effectiveMode === 'desktop' ? 'Desktop' : 'Mobile');
+      const modeShortName = effectiveMode === 'ipad' ? 'iPad' : (effectiveMode === 'desktop' ? 'Desk' : 'Mob');
       if (dLabel) {
         if (viewMode === 'auto') {
-          dLabel.textContent = `Otomatis (${isDesktop ? 'Desktop' : 'Mobile'} aktif)`;
+          dLabel.textContent = `Otomatis (${modeDisplayName} aktif)`;
         } else if (viewMode === 'desktop') {
           dLabel.textContent = 'Dipaksa mode Desktop';
         } else {
@@ -3188,7 +3221,7 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       const sideDesktopLabel = document.getElementById('side-desktop-label');
       if (sideDesktopLabel) {
         sideDesktopLabel.textContent = viewMode === 'auto'
-          ? `Layout: Auto (${isDesktop ? 'Desk' : 'Mob'})`
+          ? `Layout: Auto (${modeShortName})`
           : `Layout: ${viewMode === 'desktop' ? 'Desktop' : 'Mobile'}`;
       }
 
@@ -3229,11 +3262,13 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
         applyPreferences();
       }
     };
-    if (desktopMediaQuery.addEventListener) {
-      desktopMediaQuery.addEventListener('change', handleViewportModeChange);
-    } else if (desktopMediaQuery.addListener) {
-      desktopMediaQuery.addListener(handleViewportModeChange);
-    }
+    [desktopMediaQuery, ipadMediaQuery, desktopOnlyMediaQuery].forEach(mq => {
+      if (mq.addEventListener) {
+        mq.addEventListener('change', handleViewportModeChange);
+      } else if (mq.addListener) {
+        mq.addListener(handleViewportModeChange);
+      }
+    });
 
     applyPreferences();
 
@@ -4277,7 +4312,7 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       let deltaY = 0;
 
       const isMobileViewport = () =>
-        window.matchMedia('(max-width: 767px)').matches ||
+        window.matchMedia('(max-width: 640px)').matches ||
         window.matchMedia('(pointer: coarse)').matches;
 
       const isDetailActive = () =>
