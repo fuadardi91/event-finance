@@ -152,6 +152,8 @@
     }
 
     #mobile-bottom-nav .floating-nav {
+      position: relative;
+      isolation: isolate;
       height: 56px;
       min-height: 56px;
       padding: 5px;
@@ -179,6 +181,43 @@
       padding: 5px !important;
       gap: 0 !important;
       justify-content: center !important;
+    }
+    /* Sliding active indicator: the pill follows the finger, then snaps to a tab. */
+    #mobile-bottom-nav .nav-slide-indicator {
+      position: absolute;
+      z-index: 0;
+      left: 5px;
+      top: 5px;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background: rgba(24, 24, 27, .94);
+      box-shadow: 0 4px 12px rgba(0,0,0,.22);
+      transform: translate3d(0,0,0);
+      transition: transform .24s cubic-bezier(.22,.8,.25,1), opacity .18s ease;
+      opacity: 1;
+      pointer-events: none;
+      will-change: transform;
+    }
+    #mobile-bottom-nav .floating-nav.is-dragging .nav-slide-indicator {
+      transition: none !important;
+      transform: translate3d(var(--nav-drag-x, 0px),0,0);
+    }
+    #mobile-bottom-nav .mob-tab-btn {
+      position: relative;
+      z-index: 1;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #mobile-bottom-nav .mob-tab-btn.mob-tab-active {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    #mobile-bottom-nav.nav-collapsed .nav-slide-indicator,
+    #mobile-bottom-nav.nav-back-mode .nav-slide-indicator { opacity: 0; }
+    #mobile-bottom-nav.nav-collapsed .mob-tab-btn.mob-tab-active {
+      background: transparent !important;
     }
     .mob-tab-btn {
       appearance: none;
@@ -1965,6 +2004,7 @@
     <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR ===== -->
     <div id="mobile-bottom-nav" class="fixed bottom-4 left-0 right-0 z-40 flex justify-center pointer-events-none">
        <nav class="floating-nav w-full max-w-md rounded-3xl p-1 flex items-center gap-1 pointer-events-auto">
+        <span class="nav-slide-indicator" aria-hidden="true"></span>
         <button type="button" onclick="switchTab('event')" id="nav-back-to-event" class="mob-tab-btn hidden" aria-label="Kembali ke Event" title="Kembali ke Event">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
         </button>
@@ -2936,6 +2976,7 @@
         }
       });
       document.getElementById('share-menu')?.classList.add('hidden');
+      requestAnimationFrame(() => window.syncSlidingNavIndicator?.());
       window.scrollTo({ top: 0, behavior: 'instant' });
       ['event-scroll-area', 'tx-list-scroll-area', 'summary-scroll-area', 'note-scroll-area'].forEach(id => {
         const el = document.getElementById(id);
@@ -5190,19 +5231,103 @@
     }
     window.renderNotes = renderNotes;
 
-    // Whole-pill elastic feedback whenever a mobile navigation item is tapped.
+    // Mobile navbar: elastic tap feedback + finger-tracked sliding active indicator.
     (() => {
       const nav = document.querySelector('#mobile-bottom-nav .floating-nav');
-      if (!nav) return;
+      const shell = document.getElementById('mobile-bottom-nav');
+      if (!nav || !shell) return;
+      let pointerId = null;
+      let startX = 0;
+      let didDrag = false;
+      let suppressClickUntil = 0;
+      const indicator = nav.querySelector('.nav-slide-indicator');
+      const getTabs = () => Array.from(nav.querySelectorAll('.mob-tab-btn')).filter(btn => {
+        const style = getComputedStyle(btn);
+        return style.display !== 'none' && style.visibility !== 'hidden' && btn.getBoundingClientRect().width > 0 && !btn.classList.contains('hidden');
+      });
+      const placeIndicator = (tab, instant = false) => {
+        if (!indicator || !tab || shell.classList.contains('nav-back-mode') || shell.classList.contains('nav-collapsed')) return;
+        const navRect = nav.getBoundingClientRect();
+        const tabRect = tab.getBoundingClientRect();
+        const x = tabRect.left + tabRect.width / 2 - navRect.left - indicator.offsetWidth / 2;
+        if (instant) indicator.style.transition = 'none';
+        nav.style.setProperty('--nav-drag-x', `${x - 5}px`);
+        indicator.style.transform = `translate3d(${x - 5}px,0,0)`;
+        if (instant) requestAnimationFrame(() => { indicator.style.transition = ''; });
+      };
+      const syncIndicator = () => {
+        const active = nav.querySelector('.mob-tab-btn.mob-tab-active:not(#nav-back-to-event)');
+        if (active) placeIndicator(active, true);
+      };
+      window.syncSlidingNavIndicator = syncIndicator;
+      requestAnimationFrame(syncIndicator);
+
+      nav.addEventListener('pointerdown', (event) => {
+        if (shell.classList.contains('nav-back-mode') || shell.classList.contains('nav-collapsed')) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        const tabs = getTabs();
+        if (!tabs.length) return;
+        pointerId = event.pointerId;
+        startX = event.clientX;
+        didDrag = false;
+        const captureTarget = event.target.closest('.mob-tab-btn') || nav;
+        try { captureTarget.setPointerCapture?.(pointerId); } catch (_) {}
+        nav._slideCaptureTarget = captureTarget;
+        nav.classList.add('is-dragging');
+        updateFromX(event.clientX);
+      });
+      function updateFromX(clientX) {
+        const tabs = getTabs();
+        if (!tabs.length || !indicator) return;
+        const navRect = nav.getBoundingClientRect();
+        const half = indicator.offsetWidth / 2;
+        const x = Math.max(half + 5, Math.min(navRect.width - half - 5, clientX - navRect.left));
+        nav.style.setProperty('--nav-drag-x', `${x - half - 5}px`);
+        indicator.style.transform = `translate3d(${x - half - 5}px,0,0)`;
+        const nearest = tabs.reduce((best, tab) => {
+          const r = tab.getBoundingClientRect();
+          const d = Math.abs(clientX - (r.left + r.width / 2));
+          return !best || d < best.distance ? { tab, distance: d } : best;
+        }, null);
+        nav._slideTarget = nearest?.tab || null;
+      }
+      nav.addEventListener('pointermove', (event) => {
+        if (pointerId === null || event.pointerId !== pointerId) return;
+        if (Math.abs(event.clientX - startX) > 5) didDrag = true;
+        updateFromX(event.clientX);
+      });
+      function finishDrag(event, cancelled = false) {
+        if (pointerId === null || (event && event.pointerId !== pointerId)) return;
+        const target = cancelled ? null : nav._slideTarget;
+        const wasDrag = didDrag;
+        pointerId = null;
+        nav.classList.remove('is-dragging');
+        nav._slideCaptureTarget = null;
+        if (wasDrag) suppressClickUntil = Date.now() + 500;
+        if (target && wasDrag) {
+          const tabName = target.id.replace(/^nav-/, '');
+          if (['event','transaksi','summary','note','setting'].includes(tabName)) window.switchTab(tabName);
+        } else {
+          syncIndicator();
+        }
+        nav._slideTarget = null;
+      }
+      nav.addEventListener('pointerup', e => finishDrag(e));
+      nav.addEventListener('pointercancel', e => finishDrag(e, true));
+      nav.addEventListener('lostpointercapture', e => finishDrag(e, true));
       nav.addEventListener('click', (event) => {
+        if (Date.now() < suppressClickUntil) {
+          event.preventDefault(); event.stopPropagation(); return;
+        }
         if (!event.target.closest('.mob-tab-btn')) return;
         nav.classList.remove('nav-pill-bounce');
         void nav.offsetWidth;
         nav.classList.add('nav-pill-bounce');
-      });
+      }, true);
       nav.addEventListener('animationend', (event) => {
         if (event.animationName === 'navPillBounce') nav.classList.remove('nav-pill-bounce');
       });
+      window.addEventListener('resize', () => requestAnimationFrame(syncIndicator), { passive: true });
     })();
 
     // Swipe dismissal reuses the same closing keyframes as the Cancel buttons.
