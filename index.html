@@ -1572,6 +1572,130 @@
     .mob-tab-btn:active {
       transform: scale(0.88);
     }
+  
+    /* === DESKTOP PILLBOX V2: INVERTED THEME, CENTERED COLLAPSED LOGO/AVATAR & PAGE TITLES === */
+    /* Light Mode -> Dark/Black Pillbox */
+    .app-shell.desktop-mode #desktop-sidebar {
+      background: rgba(18, 18, 22, 0.90) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      color: #F4F4F5 !important;
+    }
+    .app-shell.desktop-mode #desktop-sidebar:hover {
+      background: rgba(18, 18, 22, 0.94) !important;
+      box-shadow: 0 28px 64px -10px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    }
+    .app-shell.desktop-mode #desktop-sidebar .side-nav-btn {
+      color: #A1A1AA !important;
+    }
+    .app-shell.desktop-mode #desktop-sidebar .side-nav-btn:hover:not(.side-nav-btn-active) {
+      background: rgba(255, 255, 255, 0.12) !important;
+      color: #FFFFFF !important;
+    }
+    .app-shell.desktop-mode #desktop-sidebar .side-nav-group > p,
+    .app-shell.desktop-mode #desktop-sidebar #side-email,
+    .app-shell.desktop-mode #desktop-sidebar > div:first-child > div:first-child > div:nth-child(2) p {
+      color: #A1A1AA !important;
+    }
+    .app-shell.desktop-mode #desktop-sidebar > div:last-child,
+    .app-shell.desktop-mode #desktop-sidebar .border-t.border-white\/10 {
+      border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    .app-shell.desktop-mode #desktop-sidebar:hover > div:first-child > div:nth-child(2) {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+
+    /* Dark Mode -> Light/White Pillbox */
+    html.dark .app-shell.desktop-mode #desktop-sidebar {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+      color: #18181B !important;
+    }
+    html.dark .app-shell.desktop-mode #desktop-sidebar:hover {
+      background: rgba(255, 255, 255, 0.96) !important;
+      box-shadow: 0 28px 64px -10px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+    }
+    html.dark .app-shell.desktop-mode #desktop-sidebar .side-nav-btn {
+      color: #52525B !important;
+    }
+    html.dark .app-shell.desktop-mode #desktop-sidebar .side-nav-btn:hover:not(.side-nav-btn-active) {
+      background: rgba(24, 24, 27, 0.08) !important;
+      color: #18181B !important;
+    }
+    html.dark .app-shell.desktop-mode #desktop-sidebar .side-nav-group > p,
+    html.dark .app-shell.desktop-mode #desktop-sidebar #side-email,
+    html.dark .app-shell.desktop-mode #desktop-sidebar > div:first-child > div:first-child > div:nth-child(2) p {
+      color: #71717A !important;
+    }
+    html.dark .app-shell.desktop-mode #desktop-sidebar > div:last-child,
+    html.dark .app-shell.desktop-mode #desktop-sidebar .border-t.border-white\/10 {
+      border-color: rgba(24, 24, 27, 0.12) !important;
+    }
+    html.dark .app-shell.desktop-mode #desktop-sidebar:hover > div:first-child > div:nth-child(2) {
+      background: rgba(24, 24, 27, 0.06) !important;
+      border-color: rgba(24, 24, 27, 0.10) !important;
+    }
+
+    /* Collapsed: center logo horizontally inside pillbox (no gap pushing it off-center) */
+    .app-shell.desktop-mode #desktop-sidebar:not(:hover) > div:first-child > div:first-child {
+      justify-content: center !important;
+      align-items: center !important;
+      gap: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+    }
+    .app-shell.desktop-mode #desktop-sidebar:not(:hover) > div:first-child > div:first-child > div:nth-child(2) {
+      display: none !important;
+    }
+
+    /* Collapsed: profile area shows ONLY the centered account photo (no box/background/border/text) */
+    .app-shell.desktop-mode #desktop-sidebar:not(:hover) > div:first-child > div:nth-child(2),
+    html.dark .app-shell.desktop-mode #desktop-sidebar:not(:hover) > div:first-child > div:nth-child(2) {
+      justify-content: center !important;
+      align-items: center !important;
+      gap: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      width: 100% !important;
+    }
+    .app-shell.desktop-mode #desktop-sidebar:not(:hover) > div:first-child > div:nth-child(2) > div:nth-child(3) {
+      display: none !important;
+    }
+    .app-shell.desktop-mode #desktop-sidebar:not(:hover) #side-avatar,
+    .app-shell.desktop-mode #desktop-sidebar:not(:hover) #side-avatar-fallback {
+      margin: 0 auto !important;
+    }
+
+    /* Desktop big page titles aligned with top edge of pillbox (top: 16px) */
+    .desktop-page-title {
+      display: none;
+    }
+    .app-shell.desktop-mode .desktop-page-title {
+      display: block !important;
+      font-size: 2rem !important;
+      font-weight: 800 !important;
+      line-height: 1.15 !important;
+      letter-spacing: -0.025em !important;
+      color: #18181B !important;
+      margin: 0 0 18px 0 !important;
+      padding: 0 !important;
+    }
+    html.dark .app-shell.desktop-mode .desktop-page-title {
+      color: #F4F4F5 !important;
+    }
+    .app-shell.desktop-mode #event-scroll-area {
+      padding-top: 16px !important;
+    }
+    .app-shell.desktop-mode #tx-fixed-header {
+      padding-top: 16px !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen w-full flex justify-center">
@@ -1733,6 +1857,7 @@
           <div id="event-scroll-area" data-pull-refresh="true" class="flex-1 px-4 desktop-inner-pad pt-1.5 pb-28 main-scroll-pad">
             <div id="event-layout-grid" class="event-layout-grid">
               <div class="min-w-0">
+                <h1 id="desktop-event-title" class="desktop-page-title">Welcome, <span id="desktop-welcome-name">User</span></h1>
                 <div id="event-top-grid" class="desktop-only-block event-top-grid grid-cols-1 gap-4 mb-5">
                   <div class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between">
                     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -1872,6 +1997,7 @@
 
           <div id="tx-active-content" class="flex-1 flex flex-col relative">
             <div id="tx-fixed-header" class="sticky top-0 px-4 desktop-inner-pad safe-top pb-2 bg-[#F5F5F7] dark:bg-[#0D0D0F] z-20">
+              <h1 id="desktop-tx-title" class="desktop-page-title">Laporan Event</h1>
               <div id="tx-top-grid" class="tx-top-grid grid grid-cols-1 gap-4">
                 <div id="tx-hero-box" class="hero-gradient rounded-[28px] p-5 text-white flex flex-col justify-between relative">
                   <div class="flex items-start justify-between gap-3">
@@ -3240,6 +3366,8 @@
       document.getElementById('set-name').textContent = name;
       document.getElementById('set-email').textContent = user.email || '';
       document.getElementById('side-name').textContent = name;
+      const dwName = document.getElementById('desktop-welcome-name');
+      if (dwName) dwName.textContent = name;
       document.getElementById('side-email').textContent = user.email || '';
 
       ['dash-avatar', 'set-avatar', 'side-avatar'].forEach(id => {
