@@ -133,6 +133,24 @@
     @media (prefers-reduced-motion: reduce) {
       #mobile-bottom-nav .floating-nav.nav-pill-bounce { animation-duration: .01ms; }
     }
+    /* iOS-like edge-swipe back: only on the event detail screen. */
+    #tx-active-content.edge-swipe-back-active {
+      touch-action: pan-y;
+      will-change: transform;
+      transition: none !important;
+      box-shadow: -10px 0 28px rgba(0, 0, 0, 0.10);
+      border-radius: 0 18px 18px 0;
+    }
+    #tx-active-content.edge-swipe-back-settle {
+      transition: transform 240ms cubic-bezier(.22, .8, .25, 1),
+                  box-shadow 240ms ease !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #tx-active-content.edge-swipe-back-settle {
+        transition-duration: 1ms !important;
+      }
+    }
+
     #mobile-bottom-nav .floating-nav {
       height: 56px;
       min-height: 56px;
@@ -3647,6 +3665,128 @@
         btn.disabled = false; btn.textContent = '+ Buat Event';
       }
     };
+
+    // Edge-swipe back gesture: detail event -> event list only.
+    // Works in mobile browsers and installed PWA; does not replace browser/system navigation.
+    (() => {
+      const detail = document.getElementById('tx-active-content');
+      const detailTab = document.getElementById('tab-transaksi');
+      if (!detail || !detailTab) return;
+
+      const EDGE_WIDTH = 28;
+      const COMMIT_DISTANCE = 92;
+      const COMMIT_VELOCITY = 0.42; // px/ms
+      let tracking = false;
+      let startX = 0;
+      let startY = 0;
+      let lastX = 0;
+      let lastTime = 0;
+      let deltaX = 0;
+      let deltaY = 0;
+
+      const isMobileViewport = () =>
+        window.matchMedia('(max-width: 767px)').matches ||
+        window.matchMedia('(pointer: coarse)').matches;
+
+      const isDetailActive = () =>
+        isMobileViewport() &&
+        activeTab === 'transaksi' &&
+        Boolean(currentEventId) &&
+        !detailTab.classList.contains('hidden') &&
+        Boolean(document.getElementById('tx-empty-state')?.classList.contains('hidden'));
+
+      const hasBlockingOverlay = () => {
+        const selectors = [
+          '#modal-event:not(.hidden)',
+          '#modal-tx:not(.hidden)',
+          '#note-editor-modal:not(.hidden)',
+          '#nota-mobile-sheet:not(.hidden)',
+          '#sheet-tx:not(.hidden)',
+          '#share-menu:not(.hidden)'
+        ];
+        return selectors.some(selector => document.querySelector(selector));
+      };
+
+      const resetGesture = () => {
+        tracking = false;
+        detail.classList.remove('edge-swipe-back-active');
+        detail.classList.add('edge-swipe-back-settle');
+        detail.style.transform = '';
+        detail.style.boxShadow = '';
+        window.setTimeout(() => detail.classList.remove('edge-swipe-back-settle'), 260);
+        startX = startY = lastX = lastTime = deltaX = deltaY = 0;
+      };
+
+      detail.addEventListener('touchstart', event => {
+        if (!isDetailActive() || hasBlockingOverlay() || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        if (touch.clientX > EDGE_WIDTH) return;
+
+        tracking = true;
+        startX = lastX = touch.clientX;
+        startY = touch.clientY;
+        lastTime = performance.now();
+        deltaX = deltaY = 0;
+        detail.classList.remove('edge-swipe-back-settle');
+        detail.classList.add('edge-swipe-back-active');
+      }, { passive: true });
+
+      detail.addEventListener('touchmove', event => {
+        if (!tracking || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        deltaX = Math.max(0, touch.clientX - startX);
+        deltaY = touch.clientY - startY;
+
+        // If the movement is primarily vertical, leave normal page scrolling untouched.
+        if (Math.abs(deltaY) > 12 && Math.abs(deltaY) > deltaX * 0.8) {
+          resetGesture();
+          return;
+        }
+        if (deltaX <= 0) return;
+
+        if (event.cancelable) event.preventDefault();
+        const resistedX = Math.min(deltaX, window.innerWidth * 0.92);
+        detail.style.transform = `translate3d(${resistedX}px, 0, 0)`;
+        detail.style.boxShadow = `${-Math.max(2, resistedX * 0.045)}px 0 28px rgba(0,0,0,${Math.min(.18, .06 + resistedX / 1800)})`;
+
+        const now = performance.now();
+        detail._edgeSwipeVelocity = (touch.clientX - lastX) / Math.max(1, now - lastTime);
+        lastX = touch.clientX;
+        lastTime = now;
+      }, { passive: false });
+
+      const finishGesture = () => {
+        if (!tracking) return;
+        const shouldGoBack =
+          deltaX >= COMMIT_DISTANCE ||
+          (deltaX >= 42 && (detail._edgeSwipeVelocity || 0) >= COMMIT_VELOCITY);
+
+        tracking = false;
+        detail.classList.remove('edge-swipe-back-active');
+        detail.classList.add('edge-swipe-back-settle');
+
+        if (shouldGoBack) {
+          detail.style.transform = `translate3d(${window.innerWidth}px, 0, 0)`;
+          detail.style.boxShadow = '-18px 0 32px rgba(0,0,0,.02)';
+          window.setTimeout(() => {
+            detail.classList.remove('edge-swipe-back-settle');
+            detail.style.transform = '';
+            detail.style.boxShadow = '';
+            window.switchTab('event');
+          }, 245);
+        } else {
+          detail.style.transform = '';
+          detail.style.boxShadow = '';
+          window.setTimeout(() => detail.classList.remove('edge-swipe-back-settle'), 260);
+        }
+
+        deltaX = deltaY = 0;
+        detail._edgeSwipeVelocity = 0;
+      };
+
+      detail.addEventListener('touchend', finishGesture, { passive: true });
+      detail.addEventListener('touchcancel', resetGesture, { passive: true });
+    })();
 
     window.openEvent = function(id) {
       window.closeNotaSidePopup?.();
