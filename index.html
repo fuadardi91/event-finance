@@ -119,6 +119,21 @@
       will-change: transform;
     }
     #mobile-bottom-nav.hidden { display: none !important; }
+    @keyframes navPillBounce {
+      0% { transform: scale(1); }
+      22% { transform: scale(.91); }
+      48% { transform: scale(1.075); }
+      70% { transform: scale(.975); }
+      86% { transform: scale(1.018); }
+      100% { transform: scale(1); }
+    }
+    #mobile-bottom-nav .floating-nav.nav-pill-bounce {
+      animation: navPillBounce .52s cubic-bezier(.22,.8,.25,1);
+      transform-origin: center center;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #mobile-bottom-nav .floating-nav.nav-pill-bounce { animation-duration: .01ms; }
+    }
     #mobile-bottom-nav .floating-nav {
       height: 56px;
       min-height: 56px;
@@ -2208,7 +2223,7 @@
         overlay.classList.add('hidden');
         overlay.classList.remove('sheet-closing');
         if (bodyEl) bodyEl.innerHTML = '';
-      }, 230);
+      }, 260);
     };
 
     function runStaggerReveal(tab) {
@@ -4448,7 +4463,7 @@
         txOverlay.classList.add('hidden');
         txOverlay.classList.remove('sheet-closing');
         document.getElementById('mobile-fab-btn')?.classList.remove('fab-cancel-state');
-      }, 230);
+      }, 260);
     };
     window.selectChip = (cat) => { const el = document.getElementById('tx-category'); if (el) { el.value = cat; clearFieldInvalid(el); } };
     function formatAmountInput(digits) {
@@ -4850,7 +4865,7 @@
         editingNoteId = null;
         initialNoteTitle = '';
         initialNoteBody = '';
-      }, 230);
+      }, 260);
     };
 
     window.saveNotePopup = async function() {
@@ -5016,7 +5031,22 @@
     }
     window.renderNotes = renderNotes;
 
-    // === GRABBER SWIPE-TO-CLOSE FOR BOTTOM SHEETS (NO FLICKER) ===
+    // Whole-pill elastic feedback whenever a mobile navigation item is tapped.
+    (() => {
+      const nav = document.querySelector('#mobile-bottom-nav .floating-nav');
+      if (!nav) return;
+      nav.addEventListener('click', (event) => {
+        if (!event.target.closest('.mob-tab-btn')) return;
+        nav.classList.remove('nav-pill-bounce');
+        void nav.offsetWidth;
+        nav.classList.add('nav-pill-bounce');
+      });
+      nav.addEventListener('animationend', (event) => {
+        if (event.animationName === 'navPillBounce') nav.classList.remove('nav-pill-bounce');
+      });
+    })();
+
+    // Swipe dismissal reuses the same closing keyframes as the Cancel buttons.
     function attachGrabberClose(sheetSelector, backdropSelector, onInstantHide) {
       const sheet = document.querySelector(sheetSelector);
       const backdrop = document.querySelector(backdropSelector);
@@ -5066,25 +5096,32 @@
         if (!dragging) return;
         dragging = false;
 
-        sheet.style.transition = 'transform 0.22s cubic-bezier(0.32, 0.72, 0, 1)';
-        if (backdrop) backdrop.style.transition = 'opacity 0.22s ease-out';
-
         if (deltaY >= THRESHOLD) {
-          sheet.style.transform = 'translate3d(0, 100%, 0)';
-          if (backdrop) backdrop.style.opacity = '0';
-
-          setTimeout(() => {
-            if (backdrop) {
-              backdrop.classList.remove('sheet-opening', 'sheet-closing');
+          // Clear gesture styles, then run the exact same CSS dismissal as Cancel.
+          sheet.style.transform = '';
+          sheet.style.transition = '';
+          sheet.style.willChange = '';
+          if (backdrop) {
+            backdrop.style.opacity = '';
+            backdrop.style.transition = '';
+            backdrop.style.willChange = '';
+            backdrop.classList.remove('sheet-opening');
+            void backdrop.offsetWidth;
+            backdrop.classList.add('sheet-closing');
+            clearTimeout(backdrop._grabberCloseTimer);
+            backdrop._grabberCloseTimer = setTimeout(() => {
               backdrop.classList.add('hidden');
-            }
-            if (typeof onInstantHide === 'function') onInstantHide();
-            resetInlineStyles();
-          }, 220);
+              backdrop.classList.remove('sheet-opening', 'sheet-closing');
+              if (typeof onInstantHide === 'function') onInstantHide();
+              resetInlineStyles();
+            }, 260);
+          }
         } else {
+          sheet.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+          if (backdrop) backdrop.style.transition = 'opacity 0.24s ease';
           sheet.style.transform = 'translate3d(0, 0, 0)';
           if (backdrop) backdrop.style.opacity = '1';
-          setTimeout(resetInlineStyles, 230);
+          setTimeout(resetInlineStyles, 250);
         }
       }
 
