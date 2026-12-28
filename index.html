@@ -1957,108 +1957,17 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
     .app-shell.desktop-mode #tx-active-content.desktop-tx-scrolled #tx-sticky-controls {
       padding-top: 10px;
     }
-
-
-
-    /* === FIX V4.3.4.3: ANTI-CLIPPING, STICKY OFFSET, ANTI-LOCK SCROLL === */
-    :root {
-      --top-sticky-offset: 0px;
-      --tx-header-h: 0px;
-      --tx-sticky-controls-h: 0px;
+    /* Selama hero/bento sedang collapse, biarkan kontrol transaksi tetap di alur normal.
+       Sticky baru aktif setelah tinggi header benar-benar selesai berubah. */
+    .app-shell.desktop-mode #tx-active-content.desktop-tx-collapsing #tx-sticky-controls {
+      position: relative !important;
+      top: auto !important;
+      z-index: 1 !important;
+    }
+    .app-shell.desktop-mode #tx-active-content:not(.desktop-tx-collapsing) #tx-sticky-controls {
+      z-index: 19;
     }
 
-    /* Guard Anti-Lock Scroll (Desktop & Mobile): jangan pernah kunci overflow: hidden di body/wrapper utama */
-    html, body, #app, #main-shell {
-      overflow-x: hidden;
-      overflow-y: auto;
-    }
-    .app-shell.desktop-mode #tx-active-content,
-    .app-shell.desktop-mode #tx-scroll-area,
-    .app-shell.desktop-mode #tx-list-scroll-area {
-      overflow: visible !important;
-    }
-
-    /* Struktur Layer & Offset Tetap */
-    .app-shell.desktop-mode #tx-fixed-header {
-      position: sticky !important;
-      top: 0 !important;
-      z-index: 25 !important;
-      background-color: #F5F5F7 !important;
-    }
-    html.dark .app-shell.desktop-mode #tx-fixed-header {
-      background-color: #0D0D0F !important;
-    }
-
-    /* Sticky filter user & Riwayat Transaksi (Semua | Masuk | Keluar) */
-    #tx-sticky-controls {
-      position: sticky !important;
-      top: var(--top-sticky-offset, var(--tx-header-h, 0px)) !important;
-      z-index: 20 !important;
-      background-color: #F5F5F7 !important;
-    }
-    html.dark #tx-sticky-controls {
-      background-color: #0D0D0F !important;
-    }
-    .app-shell.desktop-mode #tx-sticky-controls {
-      margin-left: -24px;
-      margin-right: -24px;
-      padding: 10px 24px 10px 24px;
-      border-bottom: 1px solid rgba(24, 24, 27, 0.08);
-    }
-    html.dark .app-shell.desktop-mode #tx-sticky-controls {
-      border-bottom-color: rgba(255, 255, 255, 0.08);
-    }
-
-    /* Grid Daftar Transaksi: ruang napas 12px & scroll-margin-top sesuai offset gabungan */
-    .app-shell.desktop-mode #tx-list-scroll-area {
-      padding-top: 12px !important;
-      scroll-margin-top: calc(var(--top-sticky-offset, 0px) + var(--tx-sticky-controls-h, 64px) + 12px) !important;
-    }
-    .app-shell.desktop-mode #tx-list {
-      scroll-margin-top: calc(var(--top-sticky-offset, 0px) + var(--tx-sticky-controls-h, 64px) + 12px) !important;
-    }
-
-    /* Transisi Bento -> Compact menggunakan transform + max-height (tanpa lonjakan display: none) */
-    .app-shell.desktop-mode #tx-top-grid {
-      overflow: hidden;
-      max-height: 520px;
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-      transform-origin: top center;
-      transition: max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.22s ease,
-                  transform 0.30s cubic-bezier(0.22, 1, 0.36, 1),
-                  margin 0.30s ease;
-      will-change: transform, opacity, max-height;
-    }
-    .app-shell.desktop-mode #tx-active-content.desktop-tx-scrolled #tx-top-grid {
-      max-height: 0 !important;
-      opacity: 0 !important;
-      transform: translate3d(0, -24px, 0) !important;
-      margin-top: 0 !important;
-      margin-bottom: 0 !important;
-      pointer-events: none !important;
-    }
-    .app-shell.desktop-mode #tx-desktop-compact-saldo {
-      overflow: hidden;
-      max-height: 0;
-      opacity: 0;
-      transform: translate3d(0, 10px, 0);
-      transition: max-height 0.30s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.22s ease,
-                  transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  padding 0.28s ease;
-      will-change: transform, opacity, max-height;
-      pointer-events: none;
-    }
-    .app-shell.desktop-mode #tx-active-content.desktop-tx-scrolled #tx-desktop-compact-saldo {
-      max-height: 88px;
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-      padding-top: 6px;
-      padding-bottom: 10px;
-      pointer-events: auto;
-    }
 
 </style>
 </head>
@@ -3201,8 +3110,10 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
         const shouldScrollCompact = y > 24;
         const wasScrollCompact = txActiveContent.classList.contains('desktop-tx-scrolled');
         if (shouldScrollCompact !== wasScrollCompact) {
+          txActiveContent.classList.add('desktop-tx-collapsing');
           txActiveContent.classList.toggle('desktop-tx-scrolled', shouldScrollCompact);
           syncFixedHeroOffsets();
+          requestAnimationFrame(syncFixedHeroOffsets);
           setTimeout(syncFixedHeroOffsets, 180);
           setTimeout(syncFixedHeroOffsets, 380);
         }
@@ -3629,6 +3540,28 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       });
     }
     window.syncFixedHeroOffsets = syncFixedHeroOffsets;
+
+    // Sinkronkan offset sticky setiap tinggi header transaksi berubah (termasuk animasi Bento).
+    const txHeaderForObserver = document.getElementById('tx-fixed-header');
+    if (txHeaderForObserver && 'ResizeObserver' in window) {
+      const txHeaderResizeObserver = new ResizeObserver(() => {
+        if (isDesktopMode()) syncFixedHeroOffsets();
+      });
+      txHeaderResizeObserver.observe(txHeaderForObserver);
+    }
+
+    const txTopGridForTransition = document.getElementById('tx-top-grid');
+    if (txTopGridForTransition && txActiveContent) {
+      txTopGridForTransition.addEventListener('transitionend', (event) => {
+        if (event.propertyName !== 'max-height') return;
+        // Beri browser satu frame untuk menerapkan tinggi akhir sebelum sticky diaktifkan.
+        requestAnimationFrame(() => {
+          syncFixedHeroOffsets();
+          txActiveContent.classList.remove('desktop-tx-collapsing');
+        });
+      });
+    }
+
     window.addEventListener('resize', () => requestAnimationFrame(syncFixedHeroOffsets), { passive: true });
     window.addEventListener('orientationchange', () => setTimeout(syncFixedHeroOffsets, 120), { passive: true });
 
@@ -6281,119 +6214,6 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       if (btn) btn.classList.toggle('hidden', !txSearchQuery);
       renderDetail();
     };
-
-  
-    // === V4.3.4.3: STICKY OFFSET, INTERSECTION OBSERVER SNAP & ANTI-LOCK GUARD ===
-    (function setupDesktopTxSnapAndOffsets() {
-      let isSnapping = false;
-      let isProgrammaticScroll = false;
-      let txBentoObserver = null;
-
-      function updateStickyOffsets() {
-        const header = document.getElementById('tx-fixed-header');
-        const controls = document.getElementById('tx-sticky-controls');
-        const headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
-        const controlsH = controls ? Math.ceil(controls.getBoundingClientRect().height) : 0;
-        document.documentElement.style.setProperty('--tx-header-h', headerH + 'px');
-        document.documentElement.style.setProperty('--top-sticky-offset', headerH + 'px');
-        document.documentElement.style.setProperty('--tx-sticky-controls-h', controlsH + 'px');
-      }
-
-      function snapToTxListTop() {
-        const listWrap = document.getElementById('tx-list-scroll-area');
-        if (!listWrap || isProgrammaticScroll) return;
-        const header = document.getElementById('tx-fixed-header');
-        const controls = document.getElementById('tx-sticky-controls');
-        const totalOffset =
-          (header ? Math.ceil(header.getBoundingClientRect().height) : 0) +
-          (controls ? Math.ceil(controls.getBoundingClientRect().height) : 0) + 12;
-
-        const rect = listWrap.getBoundingClientRect();
-        const currentY = window.scrollY || document.documentElement.scrollTop || 0;
-        const targetY = Math.max(0, currentY + rect.top - totalOffset);
-
-        if (Math.abs(currentY - targetY) < 6) return;
-        isProgrammaticScroll = true;
-        isSnapping = true;
-        window.scrollTo({ top: targetY, behavior: 'smooth' });
-        setTimeout(() => {
-          isProgrammaticScroll = false;
-          isSnapping = false;
-          updateStickyOffsets();
-        }, 380);
-      }
-
-      function initTxBentoObserver() {
-        if (txBentoObserver) {
-          txBentoObserver.disconnect();
-          txBentoObserver = null;
-        }
-        const bento = document.getElementById('tx-top-grid');
-        const activeContent = document.getElementById('tx-active-content');
-        if (!bento || !activeContent || typeof IntersectionObserver === 'undefined') return;
-
-        const header = document.getElementById('tx-fixed-header');
-        const headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
-
-        txBentoObserver = new IntersectionObserver((entries) => {
-          if (!window.matchMedia('(min-width: 768px)').matches) return;
-          if (!document.getElementById('app')?.classList.contains('desktop-mode')) return;
-          if (isSnapping || isProgrammaticScroll) return;
-
-          const entry = entries[0];
-          const y = window.scrollY || document.documentElement.scrollTop || 0;
-
-          if (!entry.isIntersecting && y > 24) {
-            if (!activeContent.classList.contains('desktop-tx-scrolled')) {
-              activeContent.classList.add('desktop-tx-scrolled');
-              updateStickyOffsets();
-              setTimeout(updateStickyOffsets, 180);
-              snapToTxListTop();
-            }
-          } else if (entry.isIntersecting && y <= 24) {
-            if (activeContent.classList.contains('desktop-tx-scrolled')) {
-              activeContent.classList.remove('desktop-tx-scrolled');
-              updateStickyOffsets();
-              setTimeout(updateStickyOffsets, 180);
-            }
-          }
-        }, {
-          root: null,
-          threshold: 0.05,
-          rootMargin: `-${headerH}px 0px 0px 0px`
-        });
-
-        txBentoObserver.observe(bento);
-      }
-
-      // Override scroll handler safety for desktop compact transition
-      window.addEventListener('scroll', () => {
-        if (isSnapping || isProgrammaticScroll) return;
-        const activeContent = document.getElementById('tx-active-content');
-        if (!activeContent) return;
-        const isDesktop = document.getElementById('app')?.classList.contains('desktop-mode');
-        const y = window.scrollY || document.documentElement.scrollTop || 0;
-        if (isDesktop && y <= 16 && activeContent.classList.contains('desktop-tx-scrolled')) {
-          activeContent.classList.remove('desktop-tx-scrolled');
-          updateStickyOffsets();
-        }
-      }, { passive: true });
-
-      window.addEventListener('resize', () => {
-        updateStickyOffsets();
-        initTxBentoObserver();
-      }, { passive: true });
-
-      document.addEventListener('DOMContentLoaded', () => {
-        updateStickyOffsets();
-        initTxBentoObserver();
-      });
-
-      setTimeout(() => {
-        updateStickyOffsets();
-        initTxBentoObserver();
-      }, 250);
-    })();
 
   </script>
 </body>
