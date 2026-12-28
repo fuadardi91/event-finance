@@ -3506,7 +3506,27 @@
           list.innerHTML = `<div class="surface-card rounded-3xl p-6 text-center text-zinc-500 text-sm">${isAdmin() ? 'Belum ada event. Tekan <b>+ Buat Event</b>.' : 'Belum ada event.'}</div>`;
           return;
         }
-        list.innerHTML = events.map(ev => buildEventCardHtml(ev)).join('');
+        // Mobile-only ordering: Aktif -> Selesai -> Lunas.
+        // Within each status group, the newest event start date comes first.
+        const mobileStatusPriority = {
+          'aktif': 0,
+          'selesai': 1,
+          'lunas': 2
+        };
+        const mobileSortedEvents = [...events].sort((a, b) => {
+          const statusA = String(a.status || 'Aktif').trim().toLowerCase();
+          const statusB = String(b.status || 'Aktif').trim().toLowerCase();
+          const priorityA = mobileStatusPriority[statusA] ?? 3;
+          const priorityB = mobileStatusPriority[statusB] ?? 3;
+
+          if (priorityA !== priorityB) return priorityA - priorityB;
+
+          const dateA = getEventStartDateStr(a) || '';
+          const dateB = getEventStartDateStr(b) || '';
+          return dateB.localeCompare(dateA);
+        });
+
+        list.innerHTML = mobileSortedEvents.map(ev => buildEventCardHtml(ev)).join('');
         return;
       }
 
