@@ -1870,10 +1870,10 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
 }
 
 
-    /* Sticky filter user & Riwayat Transaksi */
+    /* Sticky filter user & Riwayat Transaksi (Mobile & Desktop) */
     #tx-sticky-controls {
       position: sticky;
-      top: 0;
+      top: var(--tx-header-h, 0px);
       z-index: 15;
       background-color: #F5F5F7;
     }
@@ -1881,13 +1881,17 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
       background-color: #0D0D0F;
     }
     .app-shell.desktop-mode #tx-sticky-controls {
+      top: var(--tx-header-h, 0px);
       margin-left: -24px;
       margin-right: -24px;
       padding-left: 24px;
       padding-right: 24px;
+      padding-top: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(24, 24, 27, 0.06);
     }
-    .app-shell:not(.desktop-mode) #tx-sticky-controls {
-      top: var(--tx-header-h, 0px);
+    html.dark .app-shell.desktop-mode #tx-sticky-controls {
+      border-bottom-color: rgba(255, 255, 255, 0.06);
     }
 
 </style>
@@ -3420,7 +3424,10 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
         if (!scroller) return;
         if (isDesktop || !header) {
           scroller.style.paddingTop = '';
-          if (headerId === 'tx-fixed-header') {
+          if (headerId === 'tx-fixed-header' && header) {
+            const h = Math.ceil(header.getBoundingClientRect().height);
+            document.documentElement.style.setProperty('--tx-header-h', `${h}px`);
+          } else if (headerId === 'tx-fixed-header') {
             document.documentElement.style.setProperty('--tx-header-h', '0px');
           }
         } else {
