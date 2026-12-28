@@ -1243,6 +1243,40 @@
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
     }
+
+    /* === TRANSAKSI TAB: NAVBAR SHRINKS TO CIRCLE WITH BACK ICON === */
+    #mobile-bottom-nav.nav-back-mode .floating-nav {
+      width: 56px !important;
+      padding: 5px !important;
+      gap: 0 !important;
+      justify-content: center !important;
+    }
+    #mobile-bottom-nav.nav-back-mode .mob-tab-btn:not(#nav-back-to-event) {
+      display: none !important;
+    }
+    #mobile-bottom-nav.nav-back-mode #nav-back-to-event {
+      display: flex !important;
+      width: 44px !important;
+      height: 44px !important;
+      flex: 0 0 44px !important;
+      opacity: 1 !important;
+      color: #18181B !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      pointer-events: auto !important;
+    }
+    html.dark #mobile-bottom-nav.nav-back-mode #nav-back-to-event {
+      color: #F4F4F5 !important;
+    }
+    #mobile-bottom-nav:not(.nav-back-mode) #nav-back-to-event {
+      display: none !important;
+    }
+    #nav-transaksi {
+      display: none !important;
+    }
+    #side-nav-transaksi {
+      display: none !important;
+    }
   </style>
 </head>
 <body class="min-h-screen w-full flex justify-center">
@@ -1306,7 +1340,7 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
               <span>Event</span>
             </button>
-            <button onclick="switchTab('transaksi')" id="side-nav-transaksi" class="side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
+            <button onclick="switchTab('transaksi')" id="side-nav-transaksi" class="side-nav-btn hidden items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
               <span>Transaksi</span>
             </button>
@@ -1861,11 +1895,14 @@
     <!-- ===== MOBILE FLOATING BOTTOM NAVIGATION BAR ===== -->
     <div id="mobile-bottom-nav" class="fixed bottom-4 left-0 right-0 z-40 flex justify-center pointer-events-none">
        <nav class="floating-nav w-full max-w-md rounded-3xl p-1 flex items-center gap-1 pointer-events-auto">
+        <button type="button" onclick="switchTab('event')" id="nav-back-to-event" class="mob-tab-btn hidden" aria-label="Kembali ke Event" title="Kembali ke Event">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+        </button>
         <button onclick="switchTab('event')" id="nav-event" class="mob-tab-btn mob-tab-active">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
           <span>Event</span>
         </button>
-        <button onclick="switchTab('transaksi')" id="nav-transaksi" class="mob-tab-btn">
+        <button onclick="switchTab('transaksi')" id="nav-transaksi" class="mob-tab-btn hidden" style="display:none !important;">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
           <span>Transaksi</span>
         </button>
@@ -2682,7 +2719,12 @@
 
     function setMobileNavHidden(hidden) {
       const nav = document.getElementById('mobile-bottom-nav');
-      nav?.classList.toggle('nav-collapsed', Boolean(hidden));
+      if (!nav) return;
+      if (nav.classList.contains('nav-back-mode')) {
+        nav.classList.remove('nav-collapsed');
+        return;
+      }
+      nav.classList.toggle('nav-collapsed', Boolean(hidden));
     }
 
     let lastWindowScrollTop = 0;
@@ -2779,6 +2821,11 @@
       }
       window.closeNotaSidePopup?.();
       activeTab = tab;
+      if (mobNav) {
+        const isTxTab = tab === 'transaksi';
+        mobNav.classList.toggle('nav-back-mode', isTxTab);
+        if (isTxTab) mobNav.classList.remove('nav-collapsed');
+      }
       setMobileNavHidden(false);
       ['event', 'transaksi', 'summary', 'note', 'setting'].forEach(k => {
         const sec = document.getElementById('tab-' + k);
@@ -2786,12 +2833,12 @@
         const sideNav = document.getElementById('side-nav-' + k);
         if (k === tab) {
           sec.classList.remove('hidden');
-          if (nav) nav.className = 'mob-tab-btn mob-tab-active';
-          if (sideNav) sideNav.className = 'side-nav-btn side-nav-btn-active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left';
+          if (nav && k !== 'transaksi') nav.className = 'mob-tab-btn mob-tab-active';
+          if (sideNav && k !== 'transaksi') sideNav.className = 'side-nav-btn side-nav-btn-active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left';
         } else {
           sec.classList.add('hidden');
-          if (nav) nav.className = 'mob-tab-btn';
-          if (sideNav) sideNav.className = 'side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left';
+          if (nav && k !== 'transaksi') nav.className = 'mob-tab-btn';
+          if (sideNav && k !== 'transaksi') sideNav.className = 'side-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold w-full text-left';
         }
       });
       document.getElementById('share-menu')?.classList.add('hidden');
