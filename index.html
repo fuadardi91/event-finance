@@ -756,6 +756,12 @@
     .app-shell.ipad-mode #event-notif-panel {
       display: none !important;
     }
+    .app-shell.ipad-mode .tx-top-grid {
+      grid-template-columns: 1.6fr 0.8fr !important;
+    }
+    .app-shell.ipad-mode #tx-desktop-chart-box {
+      display: none !important;
+    }
     .app-shell.ipad-mode .tx-cards-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
@@ -4520,7 +4526,7 @@ html.dark .app-shell.desktop-mode .desktop-title-main {
     }
 
     function renderCharts() {
-      if (!isDesktopMode() || !isAdmin()) return;
+      if (!isDesktopMode() || isIpadMode() || !isAdmin()) return;
       const outMap = {};
       const inMap = {};
       const allUsers = new Set();
